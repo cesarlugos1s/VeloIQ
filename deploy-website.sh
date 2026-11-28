@@ -39,6 +39,29 @@ else
   echo "WARNING: $AD_WEBSITE not found — deploying without Advanced Development pages."
 fi
 
+# Integration Hub is also a separate repo, deployed as peer pages on this same
+# domain (veloiq.dev/integration-hub.html), renamed the same way as Advanced Development.
+IH_WEBSITE="../Integration_hub_extension/website"
+if [ -d "$IH_WEBSITE" ]; then
+  cp "$IH_WEBSITE/index.html" /tmp/veloiq-website-deploy/integration-hub.html
+  cp "$IH_WEBSITE/showcase.html" /tmp/veloiq-website-deploy/integration-hub-showcase.html
+  cp "$IH_WEBSITE/llms.txt" /tmp/veloiq-website-deploy/integration-hub-llms.txt
+  rm -rf /tmp/veloiq-website-deploy/integration-hub-assets
+  cp -r "$IH_WEBSITE/showcase-assets" /tmp/veloiq-website-deploy/integration-hub-assets
+  # Raw frames of the demo video are never deployed.
+  rm -rf /tmp/veloiq-website-deploy/integration-hub-assets/demo-video/frames /tmp/veloiq-website-deploy/integration-hub-assets/demo-video/processed
+  # The hub pages use their own styles.css and analytics.js, which would collide with this site's: they are
+  # not copied, and the pages use the framework site's (the hub-only rules are in this site's styles.css).
+  sed -i \
+    -e 's#showcase-assets/#integration-hub-assets/#g' \
+    -e 's#href="showcase\.html"#href="integration-hub-showcase.html"#g' \
+    -e 's#href="index\.html\#\([a-z]*\)"#href="integration-hub.html\#\1"#g' \
+    -e 's#href="index\.html"#href="integration-hub.html"#g' \
+    /tmp/veloiq-website-deploy/integration-hub.html /tmp/veloiq-website-deploy/integration-hub-showcase.html
+else
+  echo "WARNING: $IH_WEBSITE not found — deploying without Integration Hub pages."
+fi
+
 # Switch to gh-pages, always return to main on exit
 git checkout gh-pages
 trap "git checkout -f main" EXIT
@@ -78,8 +101,20 @@ if [ -d "$AD_WEBSITE" ]; then
   cp -r /tmp/veloiq-website-deploy/advanced-development-assets .
 fi
 
+# Integration Hub pages (pulled from the sibling repo above, if present)
+if [ -d "$IH_WEBSITE" ]; then
+  cp /tmp/veloiq-website-deploy/integration-hub.html .
+  cp /tmp/veloiq-website-deploy/integration-hub-showcase.html .
+  cp /tmp/veloiq-website-deploy/integration-hub-llms.txt .
+  rm -rf integration-hub-assets
+  cp -r /tmp/veloiq-website-deploy/integration-hub-assets .
+fi
+
 # Stage only website files
 git add index.html showcase.html pricing.html contact.html thank-you.html solutions.html enterprise-extensions.html enterprise-extensions-showcase.html styles.css analytics.js showcase-assets enterprise-extensions-assets "VeloIQ-suite-assets"
+if [ -d "$IH_WEBSITE" ]; then
+  git add integration-hub.html integration-hub-showcase.html integration-hub-llms.txt integration-hub-assets
+fi
 if [ -d "$AD_WEBSITE" ]; then
   git add advanced-development.html advanced-development-showcase.html advanced-development-llms.txt advanced-development-assets
 fi
