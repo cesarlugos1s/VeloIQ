@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FV2WK2VW5K"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-FV2WK2VW5K');
+  </script>
+  <script src="analytics.js" defer></script>
+  <title>VeloIQ Integration Hub — Connect your apps with flows you can see, run and trust</title>
+  <meta name="description" content="VeloIQ Integration Hub: design integration flows on a canvas, map fields with business rule expressions, run them as durable jobs with retries, dead letters and replay, and follow every run — an extension package for VeloIQ apps.">
+  <meta property="og:title" content="VeloIQ™ Integration Hub">
+  <meta property="og:url" content="https://veloiq.dev/integration-hub.html">
+  <link rel="canonical" href="https://veloiq.dev/integration-hub.html">
+  <meta property="og:description" content="Flows, field mappings, durable runs with retries and dead letters, and a run view — one extension package for VeloIQ apps.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .section { padding: 36px 0; }
+    .section-header { margin-bottom: 24px; }
+    .ext-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+    /* The capability boxes keep their width and the last, shorter row is centered */
+    #capabilities .ext-grid { display: flex; flex-wrap: wrap; justify-content: center; }
+    #capabilities .ext-grid .feature-card { flex: 0 1 calc((100% - 44px) / 3); min-width: 280px; }
+    .demo-video { width: 100%; max-width: 1000px; margin: 0 auto; display: block; border-radius: 10px; border: 1px solid var(--border); background: #000; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="integration-hub.html" class="nav-logo">Velo<span class="accent">IQ</span>™ Integration Hub</a>
+    <div class="nav-links" onclick="document.querySelector('nav').classList.remove('nav-open')">
+      <a href="integration-hub.html#audience">Who it is for</a>
+      <a href="integration-hub.html#benefits">Benefits</a>
+      <a href="integration-hub.html#capabilities">Capabilities</a>
+      <a href="integration-hub.html#demo">Demo video</a>
+      <a href="integration-hub-showcase.html">Showcase</a>
+      <a href="https://veloiq.dev" target="_blank" class="nav-external" title="The open-source FastAPI + SQLModel + React framework">VeloIQ ↗</a>
+    </div>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" onclick="var n=document.querySelector('nav'); n.classList.toggle('nav-open'); this.setAttribute('aria-expanded', n.classList.contains('nav-open'))">☰</button>
+  </div>
+</nav>
+
+<section class="section" style="text-align:center;padding-top:24px;padding-bottom:16px">
+  <div class="container">
+    <div class="hero-badge"><span class="dot"></span>VeloIQ Integration Hub &nbsp;·&nbsp; Extension package for VeloIQ apps</div>
+    <h1 style="font-size:clamp(2rem,4.5vw,3rem);font-weight:700;line-height:1.15;letter-spacing:-0.03em;max-width:820px;margin:0 auto 12px">Connect your apps with flows you can <span class="highlight">see, run and trust</span></h1>
+    <p style="max-width:680px;margin:0 auto 8px;color:var(--text-muted)">
+      Design a flow as steps on a canvas, map fields with business rule expressions, and run it as durable jobs
+      that retry what failed and keep what could not be delivered, so nothing is lost and every run can be explained.
+    </p>
+    <a href="#demo" class="btn-primary" style="margin-top:8px;display:inline-block">▶ Watch the demo →</a>
+  </div>
+</section>
+
+<section class="section" id="audience">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:10px">
+      <span class="section-tag">Who it is for</span>
+      <h2>Made for the people who keep systems talking</h2>
+    </div>
+    <p id="audience-roles" style="max-width:760px;color:var(--text-muted)">Integration administrators, application owners and operations teams who connect ERPs, CRMs, stores and in-house applications to each other and to applications built with VeloIQ.</p>
+  </div>
+</section>
+
+<section class="section" id="benefits" style="background:var(--bg-card);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle)">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:10px">
+      <span class="section-tag">Benefits</span>
+      <h2>Integrations that explain themselves</h2>
+    </div>
+    <div class="ext-grid">
+      <div class="feature-card"><span class="feature-icon">🧭</span><h3>Design without code</h3><p>Build a flow from read, transform and write steps on a canvas, with each step's settings in a form generated from its schema.</p></div>
+      <div class="feature-card"><span class="feature-icon">🛡️</span><h3>Nothing is lost</h3><p>Failed records are retried with growing waits, then kept as dead letters you can inspect and replay in one click.</p></div>
+      <div class="feature-card"><span class="feature-icon">🔎</span><h3>Every run explained</h3><p>A run view shows each step's records in, out and failed, and a banner tells operators when runs fail.</p></div>
+      <div class="feature-card"><span class="feature-icon">🧪</span><h3>Test before you run</h3><p>Try a field mapping on a sample record and check an expression while you type, before any data moves.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="capabilities">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:10px">
+      <span class="section-tag">Capabilities</span>
+      <h2>What is in the package</h2>
+    </div>
+    <div class="ext-grid">
+      <div class="feature-card"><span class="feature-icon">🧱</span><h3>Flow Builder</h3><p>A canvas with side panels, a step palette of the connections and operations you have, and a settings panel for each step.</p></div>
+      <div class="feature-card"><span class="feature-icon">🔀</span><h3>Field mappings and expressions</h3><p>Rename, default, require and convert fields with business rule expressions and safe type conversion, tested on a sample record.</p></div>
+      <div class="feature-card"><span class="feature-icon">🔌</span><h3>Shared registry of connections</h3><p>REST and OpenAPI APIs, databases, files and SFTP, webhooks and inbound endpoints, with secrets kept encrypted and a test button for every connection.</p></div>
+      <div class="feature-card"><span class="feature-icon">⏱️</span><h3>Triggers</h3><p>Start a flow on an interval or cron schedule, from an incoming signed webhook or API call, on a change event, or by hand.</p></div>
+      <div class="feature-card"><span class="feature-icon">⚙️</span><h3>Durable runs</h3><p>Runs execute as background jobs with retries, dead letters, replay, run history and waits for long external jobs.</p></div>
+      <div class="feature-card"><span class="feature-icon">🔄</span><h3>Catalog synchronization</h3><p>Keep stores, products and other catalogs equal between VeloIQ apps: changes, deletes and a nightly reconciliation, matched by natural key.</p></div>
+      <div class="feature-card"><span class="feature-icon">🗄️</span><h3>Databases and files</h3><p>Read-only SQL reads with limits, CSV, Excel and JSON files, SFTP with host key checks, and writes to models or any REST API.</p></div>
+      <div class="feature-card"><span class="feature-icon">🧩</span><h3>Connectivity packs</h3><p>Odoo, SAP OData, change data capture with Debezium, and Kafka and AMQP messaging, each licensed apart. Oracle Fusion is planned.</p></div>
+      <div class="feature-card"><span class="feature-icon">📤</span><h3>Exposed flows</h3><p>Serve a flow's latest successful result to other systems as paged JSON.</p></div>
+      <div class="feature-card"><span class="feature-icon">🪪</span><h3>Per-group licensing</h3><p>Six license groups with a grace period: the base hub and each pack are licensed separately.</p></div>
+    </div>
+    <p style="margin-top:18px;color:var(--text-muted);font-size:0.9rem">Part of the VeloIQ family: it runs inside any <a href="https://veloiq.dev" target="_blank" style="color:var(--accent)">VeloIQ</a> app, next to <a href="https://veloiq.dev/advanced-development.html" target="_blank" style="color:var(--accent)">Advanced Development</a>, whose job queue it uses. See the <a href="https://veloiq.dev/pricing.html" target="_blank" style="color:var(--accent)">pricing</a>.</p>
+  </div>
+</section>
+
+<section class="section" id="demo" style="background:var(--bg-card);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle)">
+  <div class="container" style="text-align:center">
+    <div class="section-header" style="margin-bottom:14px">
+      <span class="section-tag">Demo video</span>
+      <h2>Design a flow, connect systems, keep apps in sync, diagnose a failure</h2>
+      <p>A real browser driving real running VeloIQ™ apps: a task manager, a franchise HQ app and a retail store app. Pause, resume and scrub as you like.</p>
+    </div>
+    <video class="demo-video" controls preload="metadata" poster="integration-hub-assets/demo-video/integration-hub-demo-poster.jpg">
+      <source src="integration-hub-assets/demo-video/integration-hub-demo.mp4" type="video/mp4">
+      Your browser does not play this video.
+    </video>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <span class="footer-logo">Velo<span class="accent">IQ</span>™</span>
+      <div class="footer-links"><a href="integration-hub-showcase.html">Showcase</a><a href="https://veloiq.dev" target="_blank">VeloIQ</a><a href="https://veloiq.dev/pricing.html" target="_blank">Pricing</a><a href="https://github.com/cesarlugos1s/Integration_hub_extension" target="_blank">GitHub</a></div>
+      <span class="footer-copy">© 2026 JuiceMantics</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

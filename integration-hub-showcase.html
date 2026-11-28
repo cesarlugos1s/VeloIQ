@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FV2WK2VW5K"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-FV2WK2VW5K');
+  </script>
+  <script src="analytics.js" defer></script>
+  <title>VeloIQ Integration Hub — Showcase</title>
+  <meta name="description" content="VeloIQ Integration Hub: design integration flows on a canvas, map fields with business rule expressions, run them as durable jobs with retries, dead letters and replay, and follow every run — an extension package for VeloIQ apps.">
+  <meta property="og:title" content="VeloIQ™ Integration Hub">
+  <meta property="og:url" content="https://veloiq.dev/integration-hub-showcase.html">
+  <link rel="canonical" href="https://veloiq.dev/integration-hub-showcase.html">
+  <meta property="og:description" content="Flows, field mappings, durable runs with retries and dead letters, and a run view — one extension package for VeloIQ apps.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .section { padding: 36px 0; }
+    .section-header { margin-bottom: 24px; }
+    .ext-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+    .gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:22px; }
+    .gallery-grid img { width:100%; display:block; border-radius:8px 8px 0 0; }
+    .demo-video { width: 100%; max-width: 1000px; margin: 0 auto; display: block; border-radius: 10px; border: 1px solid var(--border); background: #000; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="integration-hub.html" class="nav-logo">Velo<span class="accent">IQ</span>™ Integration Hub</a>
+    <div class="nav-links" onclick="document.querySelector('nav').classList.remove('nav-open')">
+      <a href="integration-hub.html#audience">Who it is for</a>
+      <a href="integration-hub.html#benefits">Benefits</a>
+      <a href="integration-hub.html#capabilities">Capabilities</a>
+      <a href="integration-hub.html#demo">Demo video</a>
+      <a href="integration-hub-showcase.html">Showcase</a>
+      <a href="https://veloiq.dev" target="_blank" class="nav-external" title="The open-source FastAPI + SQLModel + React framework">VeloIQ ↗</a>
+    </div>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" onclick="var n=document.querySelector('nav'); n.classList.toggle('nav-open'); this.setAttribute('aria-expanded', n.classList.contains('nav-open'))">☰</button>
+  </div>
+</nav>
+
+<section class="showcase-hero">
+  <div class="container">
+    <div class="hero-badge"><span class="dot"></span>Real app, real screens &nbsp;·&nbsp; Nothing staged</div>
+    <h1>The Integration Hub, <span class="highlight">in action</span></h1>
+    <p>Every picture below is a real browser driving a real running VeloIQ™ app, with the hub enabled in a sample host.</p>
+  </div>
+</section>
+
+<section class="showcase-section" id="video">
+  <div class="container" style="text-align:center">
+    <div class="section-header"><span class="section-tag">Demo video</span><h2>Design a flow, run it, diagnose a failure</h2></div>
+    <video class="demo-video" controls preload="metadata" poster="integration-hub-assets/demo-video/integration-hub-demo-poster.jpg">
+      <source src="integration-hub-assets/demo-video/integration-hub-demo.mp4" type="video/mp4">
+    </video>
+  </div>
+</section>
+
+<section class="showcase-section" id="gallery">
+  <div class="container">
+    <div class="section-header"><span class="section-tag">Gallery</span><h2>The pages of the hub</h2>
+      <p>Lists and show pages are generated from the hub's models; the Flow Builder and the run view are its own pages.</p></div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </div>
+</section>
+
+<script src="integration-hub-assets/gallery/gallery.js"></script>
+<script>
+  // The pictures and their captions come from integration-hub-assets/gallery/gallery.js, written by the capture script.
+  // It is a script file, not a fetch, so the page also works when it is opened from disk.
+  (function (items) {
+    const grid = document.getElementById("gallery-grid");
+    items.forEach(item => {
+      const figure = document.createElement("figure");
+      figure.className = "ui-shot";
+      const frame = document.createElement("div");
+      frame.className = "shot-frame";
+      const image = document.createElement("img");
+      image.src = "integration-hub-assets/gallery/" + item.file; image.alt = item.caption; image.loading = "lazy";
+      frame.appendChild(image);
+      const caption = document.createElement("figcaption");
+      caption.className = "shot-body";
+      const text = document.createElement("p");
+      text.textContent = item.caption;
+      caption.appendChild(text);
+      figure.append(frame, caption);
+      grid.appendChild(figure);
+    });
+  })(window.HUB_GALLERY || []);
+</script>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <span class="footer-logo">Velo<span class="accent">IQ</span>™</span>
+      <div class="footer-links"><a href="integration-hub.html">Integration Hub</a><a href="https://github.com/cesarlugos1s/Integration_hub_extension" target="_blank">GitHub</a></div>
+      <span class="footer-copy">© 2026 JuiceMantics</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

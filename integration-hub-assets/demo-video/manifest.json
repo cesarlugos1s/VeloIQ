@@ -1,0 +1,452 @@
+[
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow",
+    "title": "Design a flow",
+    "roles": "Integration administrators, application owners",
+    "benefits": [
+      "Build an integration without writing code",
+      "See exactly what each step does",
+      "Test a mapping before any data moves"
+    ],
+    "features": [
+      "Flow Builder canvas with side panels",
+      "Settings form generated for each step",
+      "Field mappings with expressions and a sample test"
+    ],
+    "hold_ms": 15000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/design-a-flow-flow-list-01.png",
+    "caption": "All flows in one list: name, enabled state and what each flow is for.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/design-a-flow-flow-show-01.png",
+    "caption": "A flow's page keeps its steps, triggers and run history together.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/design-a-flow-flow-show-02.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/design-a-flow-flow-show-03.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/design-a-flow-flow-show-04.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/design-a-flow-builder-read-01.png",
+    "caption": "The Flow Builder: a read step with its folder, file pattern and delimiter.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/design-a-flow-builder-transform-01.png",
+    "caption": "The transform step maps fields with expressions and checks them as you type.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/design-a-flow-builder-write-01.png",
+    "caption": "The write step: one result file per run, named with the run number.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow complete",
+    "title": "Design a flow",
+    "roles": "",
+    "benefits": [
+      "The flow is defined: read the CSV files, convert their text to typed fields, write the result file."
+    ],
+    "features": [],
+    "hold_ms": 4000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow",
+    "title": "Run a flow and follow it",
+    "roles": "Integration administrators, operations teams",
+    "benefits": [
+      "Start a flow with one click",
+      "Know how many records each step handled",
+      "Keep a history of every run"
+    ],
+    "features": [
+      "Run now from the list or the builder",
+      "Run view with the result of each step",
+      "Run history per flow"
+    ],
+    "hold_ms": 15000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/follow-a-run-run-list-01.png",
+    "caption": "Every run is listed with its status, trigger and the records read and written.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/follow-a-run-run-view-01.png",
+    "caption": "The run view shows each step's records in, out and failed.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/follow-a-run-run-view-02.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/follow-a-run-run-view-03.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/follow-a-run-run-view-04.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/follow-a-run-run-steps-01.png",
+    "caption": "Step results keep the history of what each step did.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow complete",
+    "title": "Run a flow and follow it",
+    "roles": "",
+    "benefits": [
+      "The run is finished and recorded: every step shows its records in, out and failed."
+    ],
+    "features": [],
+    "hold_ms": 4000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow",
+    "title": "Diagnose a failed run and replay it",
+    "roles": "Operations teams, application owners",
+    "benefits": [
+      "See failures as soon as they happen",
+      "Understand why a record failed",
+      "Replay without starting over"
+    ],
+    "features": [
+      "Failed flow runs banner",
+      "Retries with growing waits",
+      "Dead letters with replay"
+    ],
+    "hold_ms": 15000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/diagnose-a-failure-failed-run-01.png",
+    "caption": "A failed run says which step failed and why.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/diagnose-a-failure-failed-run-02.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/diagnose-a-failure-failed-run-03.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/diagnose-a-failure-failed-run-04.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/diagnose-a-failure-dead-letters-01.png",
+    "caption": "Records that could not be delivered are kept as dead letters.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/diagnose-a-failure-dead-letter-show-01.png",
+    "caption": "A dead letter keeps the record as it was read, ready to replay.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow complete",
+    "title": "Diagnose a failed run and replay it",
+    "roles": "",
+    "benefits": [
+      "Nothing is lost: failed records wait as dead letters until they are replayed."
+    ],
+    "features": [],
+    "hold_ms": 4000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow",
+    "title": "Connect your systems",
+    "roles": "Integration administrators, application owners",
+    "benefits": [
+      "Keep every connection in one registry, with its secrets encrypted",
+      "Import the operations of an API from its OpenAPI description",
+      "Test a connection before a flow uses it"
+    ],
+    "features": [
+      "REST and OpenAPI, database, file, SFTP and webhook connections",
+      "Operations with their paths, methods and parameters",
+      "Connection test and usage selection"
+    ],
+    "hold_ms": 15000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/connect-your-systems-connections-01.png",
+    "caption": "The shared registry lists each connection to another system or app.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/connect-your-systems-connections-02.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/connect-your-systems-connection-show-01.png",
+    "caption": "A connection keeps its address, login and the operations imported from the API.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/connect-your-systems-connection-show-02.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/connect-your-systems-operations-01.png",
+    "caption": "The operations of the API, ready to be read or called by a flow.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/connect-your-systems-operations-02.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow complete",
+    "title": "Connect your systems",
+    "roles": "",
+    "benefits": [
+      "Each system is a connection that every flow in the app can use."
+    ],
+    "features": [],
+    "hold_ms": 4000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow",
+    "title": "Keep two apps in sync",
+    "roles": "Data stewards, application owners",
+    "benefits": [
+      "One catalog of stores, products or categories in every app",
+      "Changes, deletes and a nightly repair, with no code",
+      "See every synchronization as a run"
+    ],
+    "features": [
+      "Catalog flow: owner app, target apps, natural key, reconcile schedule",
+      "Key map between each app's own record ids",
+      "Generated flows for changes and for reconciliation"
+    ],
+    "hold_ms": 15000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/keep-apps-in-sync-catalog-flows-01.png",
+    "caption": "A catalog flow names the owner app, the target apps and the natural key.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/keep-apps-in-sync-catalog-flows-02.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/keep-apps-in-sync-key-map-01.png",
+    "caption": "The key map links a store's natural key to its id in each app.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/keep-apps-in-sync-key-map-02.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/keep-apps-in-sync-sync-runs-01.png",
+    "caption": "Each change the owner announces is a run you can follow.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/keep-apps-in-sync-sync-runs-02.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/keep-apps-in-sync-sync-run-show-01.png",
+    "caption": "A finished synchronization run: the records it read and wrote.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/keep-apps-in-sync-sync-run-show-02.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/keep-apps-in-sync-sync-run-show-03.png",
+    "caption": null,
+    "hold_ms": 5000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow complete",
+    "title": "Keep two apps in sync",
+    "roles": "",
+    "benefits": [
+      "A store created, changed or deleted in the owner app is created, changed or deleted in the other app."
+    ],
+    "features": [],
+    "hold_ms": 4000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow",
+    "title": "The owner app announces its changes",
+    "roles": "Application owners",
+    "benefits": [
+      "The owner app tells the hub when a record changes",
+      "Deliveries are signed and retried",
+      "See what was delivered and when"
+    ],
+    "features": [
+      "Webhook subscription of the owner app",
+      "Delivery log with status and attempts",
+      "The owner's own store list"
+    ],
+    "hold_ms": 15000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/owner-app-announces-stores-01.png",
+    "caption": "Franchise Matrix, the owner app: its stores are the master data.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/owner-app-announces-subscriptions-01.png",
+    "caption": "A webhook subscription sends the store events to the hub.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/owner-app-announces-deliveries-01.png",
+    "caption": "Every delivery is recorded with its status, and retried when it fails.",
+    "hold_ms": 10000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Workflow complete",
+    "title": "The owner app announces its changes",
+    "roles": "",
+    "benefits": [
+      "Franchise Matrix announces each store change and Omnichannel Retail receives it."
+    ],
+    "features": [],
+    "hold_ms": 4000
+  },
+  {
+    "type": "title_card",
+    "eyebrow": "Every page of the hub",
+    "title": "The records behind the flows",
+    "roles": "",
+    "benefits": [
+      "Every record the hub keeps has its own page, generated from the model"
+    ],
+    "features": [
+      "Flow steps",
+      "Field mappings",
+      "Step result",
+      "Flow run",
+      "Exposed flow endpoints",
+      "Connectivity packs"
+    ],
+    "hold_ms": 15000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/reference-steps-01.png",
+    "caption": "Flow steps",
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/reference-mappings-01.png",
+    "caption": "Field mappings",
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/reference-step-result-01.png",
+    "caption": "Step result",
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/reference-run-show-01.png",
+    "caption": "Flow run",
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/reference-exposed-01.png",
+    "caption": "Exposed flow endpoints",
+    "hold_ms": 5000
+  },
+  {
+    "type": "frame",
+    "frame": "frames/reference-packs-01.png",
+    "caption": "Connectivity packs",
+    "hold_ms": 5000
+  }
+]

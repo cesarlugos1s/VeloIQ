@@ -1,0 +1,11 @@
+# VeloIQ Integration Hub
+
+> An extension package for VeloIQ apps that connects ERPs, CRMs, stores and in-house apps to each other and to applications built with VeloIQ.
+> Design a flow as read, transform and write steps on a canvas, map fields with business rule expressions, and run it as durable jobs with
+> retries, dead letters, replay and a run view. Part of the VeloIQ family: https://veloiq.dev. Source: https://github.com/cesarlugos1s/Integration_hub_extension
+
+Built: Flow Builder, field mappings with expressions and a sample test, a shared registry of connections and operations (REST and OpenAPI, databases,
+files and SFTP, webhooks, inbound endpoints) with encrypted secrets and connection tests, schedule, webhook, API, change and manual triggers, durable runs
+with retries, dead letters, replay and run history, exposed flows, catalog synchronization between VeloIQ apps (changes, deletes, nightly reconciliation,
+natural-key map), per-group licensing, and connectivity packs: Odoo, SAP OData, change data capture (Debezium) and messaging (Kafka, AMQP).
+Planned: Oracle Fusion pack, SAP batch requests, mapping of models and fields between catalogs. Pricing: https://veloiq.dev/pricing.html
