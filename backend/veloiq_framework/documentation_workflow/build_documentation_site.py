@@ -250,6 +250,20 @@ def _archived_changes(openspec_folder: Path) -> list[tuple[str, Path]]:
     return [(ARCHIVE_DATE_PREFIX_PATTERN.sub("", folder.name), folder) for folder in sorted(archive_folder.iterdir()) if folder.is_dir()]
 
 
+def _pending_changes(openspec_folder: Path) -> list[tuple[str, Path]]:
+    """Return (change name, folder) pairs of the changes that are written but not applied yet (not in the archive), by name."""
+    changes_folder = openspec_folder / CHANGES_FOLDER_NAME
+    if not changes_folder.exists():
+        return []
+    return [(folder.name, folder) for folder in sorted(changes_folder.iterdir())
+            if folder.is_dir() and folder.name != ARCHIVE_FOLDER_NAME and (folder / "proposal.md").exists()]
+
+
+def _all_changes(openspec_folder: Path) -> list[tuple[str, Path]]:
+    """The archived changes, then the pending ones."""
+    return _archived_changes(openspec_folder) + _pending_changes(openspec_folder)
+
+
 def _collect_link_targets(openspec_folder: Path) -> LinkTargets:
     links = LinkTargets()
     specifications_root = openspec_folder / SPECIFICATIONS_FOLDER_NAME
@@ -259,7 +273,7 @@ def _collect_link_targets(openspec_folder: Path) -> LinkTargets:
             for element_folder in type_folder.iterdir():
                 if (element_folder / SPECIFICATION_FILE_NAME).exists():
                     links.elements[element_folder.name] = f"{element_type}/{element_folder.name}.md"
-    for change_name, archived_folder in _archived_changes(openspec_folder):
+    for change_name, archived_folder in _all_changes(openspec_folder):
         links.changes[change_name] = f"changes/{change_name}/index.md"
         for epic_file in sorted((archived_folder / "epics").glob("*.md")):
             links.epics[epic_file.stem] = f"changes/{change_name}/epics/{epic_file.name}"
@@ -275,7 +289,8 @@ def _collect_link_targets(openspec_folder: Path) -> LinkTargets:
 def _stage_change_pages(openspec_folder: Path, docs_folder: Path, links: LinkTargets) -> list[str]:
     """Write one page per archived change (proposal, epics, stories, designs, tasks); return navigation lines."""
     navigation: list[str] = []
-    changes = _archived_changes(openspec_folder)
+    changes = _all_changes(openspec_folder)
+    pending_names = {name for name, _folder in _pending_changes(openspec_folder)}
     if not changes:
         return navigation
     navigation.append("  - Changes:")
@@ -312,9 +327,10 @@ def _stage_change_pages(openspec_folder: Path, docs_folder: Path, links: LinkTar
                 if using_stories:
                     elements_text = "\n\n## Stories built from this design\n\n" + "\n".join(
                         f"- {links.link('stories', story_name, page_path)}" for story_name in using_stories)
-            page.write_text(f"# {title}\n\n" + _metadata_table(front_matter, links, page_path) + body_text + elements_text, encoding="utf-8")
+            pending_note = "!!! warning \"Pending change\"\n    This change is written but not applied: the specification does not include it yet.\n\n" if change_name in pending_names else ""
+            page.write_text(f"# {title}\n\n" + pending_note + _metadata_table(front_matter, links, page_path) + body_text + elements_text, encoding="utf-8")
             change_pages.append((title, page_path))
-        navigation.append(f"    - {change_name}:")
+        navigation.append(f"    - {change_name + ' (pending)' if change_name in pending_names else change_name}:")
         navigation += [f"      - '{title}': {page_path}" for title, page_path in change_pages]
     return navigation
 

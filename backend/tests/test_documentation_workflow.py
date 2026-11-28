@@ -271,6 +271,17 @@ def test_site_shows_the_implementation_status_and_the_status_view_lists_it_by_ep
     assert "| implementation | 🕓 Planned, not implemented yet |" in (tmp_path / "build" / "docs" / "features" / "two-step-feature.md").read_text()
 
 
+def test_site_lists_a_change_that_is_written_but_not_applied_marked_as_pending(tmp_path):
+    openspec = tmp_path / "openspec"
+    write_element(openspec, "features", "two-step-feature", {"name": "two-step-feature", "type": "feature"}, TWO_REQUIREMENTS_BODY)
+    write_file(openspec / "CHANGELOG.md", "# Changelog\n")
+    write_file(openspec / "changes" / "future-request" / "proposal.md", "## Why\n\nA request for a future version of the product.\n")
+    stage_documentation_site(openspec, tmp_path / "build", "Demo 0.1.0")
+    page = (tmp_path / "build" / "docs" / "changes" / "future-request" / "index.md").read_text()
+    assert "Pending change" in page and "not applied" in page
+    assert "future-request (pending)" in (tmp_path / "build" / "mkdocs.yml").read_text()
+
+
 ENTITY_DEFINITION_TEXT = (
     "## Fields\n\n| Field | Description | Type | Required | Allowed values | Default |\n| --- | --- | --- | --- | --- | --- |\n"
     "| name | Name of the flow | text | yes | free | none |\n| max_attempts | Attempts before a record is dead-lettered | number | yes | 1 to 10 | 3 |\n"
