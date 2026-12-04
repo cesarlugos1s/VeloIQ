@@ -45,3 +45,6 @@ website/showcase-assets/demo-gif/frames/
 # Runtime artifacts: vector store and app logs
 chroma_db/
 logs/
+
+# Documentation site built from openspec/ (`veloiq docs site build`)
+documentation-site/

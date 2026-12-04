@@ -143,3 +143,27 @@ Each extension package includes its own license module (`modules/license/`) with
 - API responses include `eid` field (= `id`) for frontend compatibility
 - `AUTH_SECRET` env var must be set for JWT signing; `VELOIQ_AUTH_DISABLED=1` disables auth enforcement
 - `DATABASE_URL` env var controls the database connection (defaults to SQLite for development)
+
+## Product Specification (OpenSpec)
+
+Capabilities, features and their change requests (epics, user stories, technical designs) are documented in `openspec/` with the
+VeloIQ documentation workflow (`veloiq docs`).
+
+- The browsable HTML site is generated, not committed: `veloiq docs site build -C .` writes it to `documentation-site/site/<version>/`.
+- **Before creating or changing a specification, or changing code, read and follow `docs/specification-workflow.md`.** Propose
+  the change first and get approval before applying or building it.
+- Above each function or class that implements one requirement, add `# spec: <element-name> :: <Requirement name>`
+  (`// spec:` in TypeScript).
+- Record implementation status with `dev_tools/index_spec_code_markers.sh`, not `veloiq docs spec index-code`. `veloiq docs spec check` and
+  `spec generate-data-model` do not work in this repository.
+
+## Development rules
+
+- **Everything is in English, unless explicitly requested otherwise:** all models, their fields and relations; all names in the code (including classes, methods, parameters, functions, helpers, variables and constants); docstrings, comments, documentation and automated tests. This holds even when the data could be created in Spanish because that was requested.
+
+## Environment hints
+
+- Host applications built on VeloIQ persist their logs to `backend/logs/` by default. The `[logging]` section of `jm_config.ini`
+  (`log_to_file`, `log_dir`) switches this on or off and changes the log location within the backend directory.
+- A Plotly chart rendered in the backend that the frontend does not show is usually caused by the script that declares the Plotly
+  JavaScript library missing before the chart. Add that declaration before the chart is rendered, for example in an index page.
