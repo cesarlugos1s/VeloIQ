@@ -344,6 +344,9 @@ def test_entity_definitions_check_cardinalities_and_subject(tmp_path):
 def test_names_follow_the_conventions_of_the_applications():
     from veloiq_framework.documentation_workflow.data_specification_tables import read_entity_definition, snake_case_of_entity
     assert snake_case_of_entity("CashAccount") == "cash_account"
+    assert snake_case_of_entity("NLSentence") == "nl_sentence"
+    assert snake_case_of_entity("IMAddress") == "im_address"
+    assert snake_case_of_entity("S3Bucket") == "s3_bucket"
     bad_text = ("## Fields\n\n| Field | Description | Type | Required | Allowed values | Default |\n| --- | --- | --- | --- | --- | --- |\n"
                 "| Name | x | text | yes | free | none |\n| enabled | x | yes or no | yes | true, false | true |\n"
                 "| started | x | date and time | no | free | none |\n| ends | x | date | no | free | none |\n\n"

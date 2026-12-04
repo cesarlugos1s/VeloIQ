@@ -4,6 +4,11 @@ All notable changes to **veloiq-framework** and **@juicemantics/veloiq-ui** are 
 
 ## [Unreleased]
 
+### Fixed
+
+- **`veloiq docs` and entity names with acronyms** — relation names keep the capitals of an acronym together: an entity
+  `NLSentence` is `nl_sentence` in a relation name, not `n_l_sentence`.
+
 ### Added
 
 - **Shared connection registry** — connections to other systems with encrypted secrets, their operations (by hand, from an

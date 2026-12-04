@@ -38,6 +38,8 @@ REQUIREMENT_HEADING_PREFIX = "### Requirement:"
 ENTITY_NAME_PATTERN = re.compile(r"^[A-Z][a-z0-9]*(?:[A-Z][a-z0-9]*)*$")
 FIELD_NAME_PATTERN = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
 FIELD_REFERENCE_PATTERN = re.compile(r"^[A-Z][A-Za-z0-9]*\.[a-z][a-z0-9_]*$")
+# A new word starts at a capital after a lower-case letter or digit, or at the last capital of an acronym followed by a lower-case letter.
+WORD_BOUNDARY_IN_ENTITY_NAME_PATTERN = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 BOOLEAN_FIELD_TYPE = "yes or no"
 BOOLEAN_FIELD_PREFIXES = ("is_", "has_")
 TIMESTAMP_FIELD_TYPE = "date and time"
@@ -47,8 +49,8 @@ DATE_FIELD_SUFFIX = "_date"
 
 
 def snake_case_of_entity(entity_name: str) -> str:
-    """`CashAccount` -> `cash_account`."""
-    return re.sub(r"(?<!^)(?=[A-Z])", "_", entity_name).lower()
+    """`CashAccount` -> `cash_account`; the capitals of an acronym stay together: `NLSentence` -> `nl_sentence`."""
+    return WORD_BOUNDARY_IN_ENTITY_NAME_PATTERN.sub("_", entity_name).lower()
 
 
 def field_name_problems(entity_name: str, row: list[str]) -> list[str]:
