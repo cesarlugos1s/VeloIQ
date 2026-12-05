@@ -2,6 +2,12 @@
 
 This project was generated with the [VeloIQ™ framework](https://github.com/cesarlugos1s/veloiq).
 
+## Development standards
+
+**Read and follow these standards before writing application code.** They are mandatory.
+
+@docs/application-development-standards.md
+
 ## Project layout
 
 ```

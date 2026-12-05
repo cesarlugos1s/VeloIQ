@@ -8,6 +8,8 @@ alwaysApply: true
 
 This project was generated with the VeloIQ™ framework. Use the `veloiq` CLI for scaffolding; do not create module files manually.
 
+Before writing application code, read and follow `docs/application-development-standards.md` (mandatory).
+
 ## Adding a feature module
 
 ```bash

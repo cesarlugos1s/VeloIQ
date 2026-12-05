@@ -159,7 +159,17 @@ VeloIQ documentation workflow (`veloiq docs`).
 
 ## Development rules
 
-- **Everything is in English, unless explicitly requested otherwise:** all models, their fields and relations; all names in the code (including classes, methods, parameters, functions, helpers, variables and constants); docstrings, comments, documentation and automated tests. This holds even when the data could be created in Spanish because that was requested.
+**Read and follow these before writing code.** They are mandatory.
+
+- Application development standards, which `veloiq new` also copies into every application. Edit them there only:
+
+  @backend/veloiq_framework/scaffold/docs/application-development-standards.md
+
+- Rules for the framework and its extension packages (approvals, commits, shared code, rebuilding):
+
+  @docs/common-framework-and-extension-development-rules.md
+
+- Before adding or changing a view type: `docs/view-type-development-standard.md`.
 
 ## Environment hints
 

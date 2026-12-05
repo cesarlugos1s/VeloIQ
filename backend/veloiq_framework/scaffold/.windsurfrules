@@ -2,6 +2,8 @@
 
 This project was generated with the VeloIQ™ framework. Use the `veloiq` CLI for all scaffolding.
 
+Before writing application code, read and follow `docs/application-development-standards.md` (mandatory).
+
 ## Project layout
 
 ```

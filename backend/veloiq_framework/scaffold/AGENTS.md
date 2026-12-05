@@ -2,6 +2,10 @@
 
 This project was generated with the VeloIQ™ framework. Use the `veloiq` CLI — do not manually create files that the CLI generates.
 
+## Development standards
+
+**Before writing application code, read and follow `docs/application-development-standards.md`.** It is mandatory.
+
 ## Project layout
 
 ```

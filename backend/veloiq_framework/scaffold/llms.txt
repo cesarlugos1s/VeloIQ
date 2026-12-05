@@ -35,3 +35,5 @@ for this app:
    render as a clickable button, add a row to the document's related
    "Actions" list (`veloiq_help_action`: `label`, `action_key` from the
    fixed catalog, `order`) instead.
+
+Before writing application code, read and follow `docs/application-development-standards.md` (mandatory).

@@ -2,6 +2,8 @@
 
 This is a VeloIQ™ framework project. Follow these rules exactly.
 
+Before writing application code, read and follow `docs/application-development-standards.md` (mandatory).
+
 ## Always use the CLI
 
 - Add a module: `veloiq add-module <name>` — creates module with `custom_api.py` included (add `--with-admin` for SQLAdmin views)
