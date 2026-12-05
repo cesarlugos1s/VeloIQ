@@ -11,6 +11,9 @@ All notable changes to **veloiq-framework** and **@juicemantics/veloiq-ui** are 
 
 ### Added
 
+- **Specification writing rule: full names** — specifications write the full name of each thing, never a shortened one.
+- **`veloiq docs` and names that already exist in the code** — `[documentation] existing_names` in `veloiq.toml` lists
+  `Entity.name` entries for relations and fields that keep their names; the naming conventions are not applied to them.
 - **Shared connection registry** — connections to other systems with encrypted secrets, their operations (by hand, from an
   OpenAPI description or discovered from a URL), a REST connection test, and which usages (AI agents, the Integration Hub) may
   use each item. It is managed from **Connections** and **Operations** under Configurations › General Configuration

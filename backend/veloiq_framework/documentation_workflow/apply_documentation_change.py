@@ -243,7 +243,8 @@ def apply_documentation_change(project_root: Path, change_name: str, product_ver
     if not change_folder.exists():
         raise RuntimeError(f"Change {change_name!r} does not exist at {change_folder}")
 
-    problems = validate_documentation_change(change_folder, specifications_root, read_documentation_settings(project_root).require_feature_data)
+    settings = read_documentation_settings(project_root)
+    problems = validate_documentation_change(change_folder, specifications_root, settings.require_feature_data, settings.existing_names)
     if problems:
         raise RuntimeError("The change has problems:\n" + "\n".join(f"  - {problem}" for problem in problems))
     validation = run_openspec_command(project_root, ["validate", change_name])

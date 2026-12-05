@@ -37,7 +37,9 @@ RELATION_COLUMNS = ("Subject entity", "Relation", "Object entity", "Subject card
 REQUIREMENT_HEADING_PREFIX = "### Requirement:"
 ENTITY_NAME_PATTERN = re.compile(r"^[A-Z][a-z0-9]*(?:[A-Z][a-z0-9]*)*$")
 FIELD_NAME_PATTERN = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
-FIELD_REFERENCE_PATTERN = re.compile(r"^[A-Z][A-Za-z0-9]*\.[a-z][a-z0-9_]*$")
+# Any identifier is a possible field name: a declared existing field keeps the name it has in the code.
+FIELD_REFERENCE_PATTERN = re.compile(r"^[A-Z][A-Za-z0-9]*\.[A-Za-z_][A-Za-z0-9_]*$")
+EXISTING_NAME_ENTRY_PATTERN = FIELD_REFERENCE_PATTERN  # `Entity.name`
 # A new word starts at a capital after a lower-case letter or digit, or at the last capital of an acronym followed by a lower-case letter.
 WORD_BOUNDARY_IN_ENTITY_NAME_PATTERN = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 BOOLEAN_FIELD_TYPE = "yes or no"
@@ -82,6 +84,31 @@ def relation_name_problems(subject: str, relation: str, object_entity: str) -> l
             or len(relation) <= len(subject_part) + len(object_part) - 1:
         return [f"relation `{relation}` must be `{subject_part}<verb phrase>{object_part}`, lowercase words joined by underscores"]
     return []
+
+
+def is_declared_relation(subject: str, relation: str, object_entity: str, existing_names: frozenset[str]) -> bool:
+    """Whether the relation, or the relation it is the `_reverse` side of, is declared as an existing name of its subject."""
+    if f"{subject}.{relation}" in existing_names:
+        return True
+    return relation.endswith(REVERSE_SUFFIX) and f"{object_entity}.{relation[:-len(REVERSE_SUFFIX)]}" in existing_names
+
+
+# spec: accept-declared-existing-names-in-entity-definitions :: Report a wrong declaration
+def existing_name_problems(existing_names: tuple[str, ...], entities: dict[str, "EntityDefinition"]) -> list[str]:
+    """Return the problems of the declared entries: not `Entity.name`, or a name its entity definition does not list.
+
+    An entry for an entity without a definition is left alone: there is nothing to check it against yet.
+    """
+    problems: list[str] = []
+    for entry in existing_names:
+        if not EXISTING_NAME_ENTRY_PATTERN.match(entry):
+            problems.append(f"existing name `{entry}` is not `Entity.name`")
+            continue
+        entity_name, name = entry.split(".")
+        entity = entities.get(entity_name)
+        if entity and name not in entity.field_names and not any(relation[1] == name for relation in entity.relations):
+            problems.append(f"existing name `{entry}`: entity `{entity_name}` lists no such relation or field")
+    return problems
 
 
 @dataclass
@@ -132,8 +159,13 @@ def _is_placeholder(cell_text: str) -> bool:
     return cell_text.startswith("<") and cell_text.endswith(">")
 
 
-def read_entity_definition(entity_name: str, definition_text: str) -> tuple[EntityDefinition, list[str]]:
-    """Return the entity and the problems found in its definition text."""
+# spec: accept-declared-existing-names-in-entity-definitions :: Accept a declared name
+def read_entity_definition(entity_name: str, definition_text: str,
+                           existing_names: frozenset[str] = frozenset()) -> tuple[EntityDefinition, list[str]]:
+    """Return the entity and the problems found in its definition text.
+
+    The naming conventions are not applied to the `Entity.name` entries of `existing_names`.
+    """
     problems: list[str] = []
     entity = EntityDefinition(entity_name)
     if not ENTITY_NAME_PATTERN.match(entity_name):
@@ -148,7 +180,8 @@ def read_entity_definition(entity_name: str, definition_text: str) -> tuple[Enti
         elif any(_is_placeholder(cell) for cell in row):
             problems.append(f"field row `{row[0]}` still has placeholders")
         else:
-            problems += field_name_problems(entity_name, row)
+            if f"{entity_name}.{row[0]}" not in existing_names:
+                problems += field_name_problems(entity_name, row)
             entity.field_rows[row[0]] = row
     if not entity.field_rows:
         problems.append("an entity needs at least one field")
@@ -169,7 +202,8 @@ def read_entity_definition(entity_name: str, definition_text: str) -> tuple[Enti
         for side in (subject_side, object_side):
             if side not in RELATION_CARDINALITIES:
                 problems.append(f"relation `{relation}`: cardinality `{side}` is not one of {', '.join(RELATION_CARDINALITIES)}")
-        problems += relation_name_problems(subject, relation, object_entity)
+        if not is_declared_relation(subject, relation, object_entity, existing_names):
+            problems += relation_name_problems(subject, relation, object_entity)
         entity.relations.append((subject, relation, object_entity, subject_side, object_side))
     return entity, problems
 

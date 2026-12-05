@@ -94,6 +94,19 @@ reverse side is missing or differs.
 A relation is named from its subject: `Position` belongs to an `Investor` is `position_belongs_to_investor`, and the investor's side
 is `position_belongs_to_investor_reverse`. The verb phrase is always in the middle.
 
+### Names that already exist in the code
+
+Code written before these conventions keeps its names. List them in `veloiq.toml`, one `Entity.name` per relation or field:
+
+```toml
+[documentation]
+existing_names = ["Comment.refers_to_object", "Comment.pinned"]
+```
+
+The naming conventions are not applied to a listed name of that entity, nor to the `_reverse` side of a listed relation. Every
+other check still applies. Names that are not listed are checked as above. `veloiq docs change validate` fails on an entry that is
+not `Entity.name`, or that names an entity whose definition lists no such relation or field.
+
 ## Implementation status
 
 Whether an element is built, and in which product version, is computed from evidence and never typed:
@@ -142,6 +155,8 @@ features/add-event-id-timestamp-and-origin-to-webhook-events:
 A marker proves that code exists for a requirement, not that it works.
 
 ## Authoring a change
+
+Write the full name of each thing in the text, never a shortened one: "Exception Definition", not "definition".
 
 Create the files with the scaffold commands (`change new`, `epic new`, `story new`, `element new`): the front matter, dates,
 links and section headings are filled in, names are checked (descriptive kebab-case, never numbered) and parents must

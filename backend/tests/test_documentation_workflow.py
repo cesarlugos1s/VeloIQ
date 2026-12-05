@@ -1095,3 +1095,52 @@ def test_the_staged_site_carries_the_script_that_sorts_and_filters_the_list_page
     assert '"CHANGELOG.html"' in pages and '"implemented-by-module.html"' in pages and "index.html" not in pages and '"implemented-by-epic.html"' not in pages
     script = (assets / "site_tables.js").read_text()
     assert "veloiqSortableTablePages" in script and "http" not in script.replace("https://", "x").replace("http://", "x")          # nothing is fetched from the network
+
+
+# --------------------------------------------------------------------------- names that already exist in the code
+COMMENT_DEFINITION_TEXT = """## Fields
+
+| Field | Description | Type | Required | Allowed values | Default |
+| --- | --- | --- | --- | --- | --- |
+| pinned | Kept on top | yes or no | no | free | no |
+
+## Relations
+
+| Subject entity | Relation | Object entity | Subject cardinality | Object cardinality |
+| --- | --- | --- | --- | --- |
+| Comment | refers_to_object | Object | zero or more | zero or more |
+"""
+
+
+def test_declared_existing_names_skip_the_naming_conventions():
+    from veloiq_framework.documentation_workflow.data_specification_tables import read_entity_definition
+    _, problems = read_entity_definition("Comment", COMMENT_DEFINITION_TEXT)
+    assert len(problems) == 2
+    _, problems = read_entity_definition("Comment", COMMENT_DEFINITION_TEXT, frozenset({"Comment.refers_to_object", "Comment.pinned"}))
+    assert problems == []
+    _, problems = read_entity_definition("Note", COMMENT_DEFINITION_TEXT.replace("Comment", "Note"),
+                                         frozenset({"Comment.refers_to_object", "Comment.pinned"}))
+    assert len(problems) == 2
+
+
+def test_declared_relation_covers_its_reverse_side():
+    from veloiq_framework.documentation_workflow.data_specification_tables import is_declared_relation
+    declared = frozenset({"Comment.refers_to_object"})
+    assert is_declared_relation("Task", "refers_to_object_reverse", "Comment", declared)
+    assert not is_declared_relation("Task", "refers_to_object", "Comment", declared)
+
+
+def test_wrong_existing_name_entries_are_reported():
+    from veloiq_framework.documentation_workflow.data_specification_tables import existing_name_problems, read_entity_definition
+    entity, _ = read_entity_definition("Comment", COMMENT_DEFINITION_TEXT)
+    entries = ("Comment.refers_to_object", "Comment.refers_to_objet", "pinned", "Unknown.anything")
+    messages = existing_name_problems(entries, {"Comment": entity})
+    assert len(messages) == 2
+    assert "Comment.refers_to_objet" in messages[0] and "`pinned` is not `Entity.name`" in messages[1]
+
+
+def test_existing_names_are_read_from_the_project_settings(tmp_path):
+    from veloiq_framework.documentation_workflow.documentation_settings import read_documentation_settings
+    assert read_documentation_settings(tmp_path).existing_names == ()
+    (tmp_path / "veloiq.toml").write_text('[documentation]\nexisting_names = ["Comment.pinned"]\n', encoding="utf-8")
+    assert read_documentation_settings(tmp_path).existing_names == ("Comment.pinned",)

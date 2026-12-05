@@ -37,6 +37,15 @@ specified: user journeys and the "User Journeys as Dashboard Content" story, the
 view type and page configuration elements, the website, implementation elements, the Personalization business rules JSON file, and
 the list of models shared with other applications.
 
+## Names in the text
+
+Write the full name of each thing every time, never a shortened one: a shortened name makes the specification ambiguous.
+
+- For example, write "Exception Definition", not "definition"; "Exception Alert", not "alert"; "NL Sentence", not "sentence".
+- This applies to everything a reader sees: proposals, epics, stories, requirements, scenarios, diagrams, technical designs and
+  tasks. Where kinds of the same thing differ, keep the full name with the kind: "query-based Exception Definition".
+- Names that come from the code or are fixed text stay as they are: identifiers, relation names, element names and quoted examples.
+
 ## Diagrams
 
 When a requirement is complex enough that a picture helps the reader understand it, add a Mermaid diagram next to it.

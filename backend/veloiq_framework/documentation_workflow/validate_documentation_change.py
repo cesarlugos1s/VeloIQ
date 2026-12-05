@@ -5,8 +5,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from veloiq_framework.documentation_workflow.documentation_settings import PROJECT_SETTINGS_FILE_NAME
 from veloiq_framework.documentation_workflow.data_specification_tables import (
-    EntityDefinition, check_data_references, find_data_references, read_entity_definition, reverse_relation_problems,
+    EntityDefinition, check_data_references, existing_name_problems, find_data_references, read_entity_definition, reverse_relation_problems,
 )
 from veloiq_framework.documentation_workflow.specification_front_matter import read_front_matter_of_file
 from veloiq_framework.documentation_workflow.workflow_constants import (
@@ -78,7 +79,8 @@ def _find_requirement_cycle(requirements_by_element: dict[str, list[str]]) -> li
     return None
 
 
-def _entity_definitions(specifications_root: Path, change_specifications_folder: Path) -> tuple[dict[str, EntityDefinition], list[DocumentationProblem]]:
+def _entity_definitions(specifications_root: Path, change_specifications_folder: Path,
+                        existing_names: frozenset[str]) -> tuple[dict[str, EntityDefinition], list[DocumentationProblem]]:
     """Read the entity definitions of the product and of the change (the change's version wins), with the problems of the change's ones."""
     entities: dict[str, EntityDefinition] = {}
     problems: list[DocumentationProblem] = []
@@ -93,7 +95,7 @@ def _entity_definitions(specifications_root: Path, change_specifications_folder:
                 if is_change and (entity_folder / SPECIFICATION_FILE_NAME).exists() and DELTA_HEADING_ADDED in (entity_folder / SPECIFICATION_FILE_NAME).read_text(encoding="utf-8"):
                     problems.append(DocumentationProblem(location, f"an entity definition needs {ENTITY_DEFINITION_FILE_NAME} with its fields and relations"))
                 continue
-            entity, entity_problems = read_entity_definition(entity_folder.name, definition_file.read_text(encoding="utf-8"))
+            entity, entity_problems = read_entity_definition(entity_folder.name, definition_file.read_text(encoding="utf-8"), existing_names)
             entities[entity_folder.name] = entity
             if is_change:
                 problems += [DocumentationProblem(location, message) for message in entity_problems]
@@ -108,18 +110,22 @@ def problems_entity_names(change_specifications_folder: Path) -> list[str]:
     return sorted(path.name for path in type_folder.iterdir() if path.is_dir()) if type_folder.exists() else []
 
 
-def validate_documentation_change(change_folder: Path, specifications_root: Path, require_feature_data: bool = True) -> list[DocumentationProblem]:
+def validate_documentation_change(change_folder: Path, specifications_root: Path, require_feature_data: bool = True,
+                                  declared_existing_names: tuple[str, ...] = ()) -> list[DocumentationProblem]:
     """Return every problem found in a change folder; an empty list means the change passes.
 
     With `require_feature_data` (the project setting, default true) every feature that is added or modified must point to the shared
     data its requirements use (`Data:` and `Relation:` lines) or say why it has none with the front matter key `data-not-applicable`.
+    `declared_existing_names` (the project setting `existing_names`) are the `Entity.name` entries that keep their names in the code.
     """
     problems: list[DocumentationProblem] = []
     existing_names = _element_names_by_type(specifications_root)
     change_specifications_folder = change_folder / SPECIFICATIONS_FOLDER_NAME
     change_names = _element_names_by_type(change_specifications_folder)
-    entities, entity_problems = _entity_definitions(specifications_root, change_specifications_folder)
+    entities, entity_problems = _entity_definitions(specifications_root, change_specifications_folder, frozenset(declared_existing_names))
     problems += entity_problems
+    problems += [DocumentationProblem(PROJECT_SETTINGS_FILE_NAME, message)
+                 for message in existing_name_problems(declared_existing_names, entities)]
     generated_entity_names = existing_names.get("data-model", set())
 
     all_known_names: set[str] = set()

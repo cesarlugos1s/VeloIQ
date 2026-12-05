@@ -167,8 +167,9 @@ def validate_change(change_name, project_root_option):
     click.echo(openspec_result.combined_output)
     failed = openspec_result.exit_code != 0
     from veloiq_framework.documentation_workflow.documentation_settings import read_documentation_settings
+    settings = read_documentation_settings(project_root)
     problems = validate_documentation_change(openspec_root / CHANGES_FOLDER_NAME / change_name, openspec_root / SPECIFICATIONS_FOLDER_NAME,
-                                             read_documentation_settings(project_root).require_feature_data)
+                                             settings.require_feature_data, settings.existing_names)
     for problem in problems:
         click.echo(click.style(f"  ✗ {problem}", fg="red"))
     if problems or failed:

@@ -77,5 +77,8 @@ RELATION_REFERENCE_KEYWORD = "Relation:"    # Relation: Subject > relation name 
 DATA_NOT_APPLICABLE_KEY = "data-not-applicable"
 #: Project setting (`[documentation] require_feature_data` in veloiq.toml): features must point to their data or say why not.
 REQUIRE_FEATURE_DATA_SETTING = "require_feature_data"
+#: Project setting (`[documentation] existing_names` in veloiq.toml): `Entity.name` entries for relations and fields that
+#: already exist in the code and keep their names, whatever the naming conventions say.
+EXISTING_NAMES_SETTING = "existing_names"
 #: The cardinality of one side of a relation.
 RELATION_CARDINALITIES = ("one", "zero or one", "one or more", "zero or more")

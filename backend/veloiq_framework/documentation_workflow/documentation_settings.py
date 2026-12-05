@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from veloiq_framework.documentation_workflow.workflow_constants import REQUIRE_FEATURE_DATA_SETTING
+from veloiq_framework.documentation_workflow.workflow_constants import EXISTING_NAMES_SETTING, REQUIRE_FEATURE_DATA_SETTING
 
 PROJECT_SETTINGS_FILE_NAME = "veloiq.toml"
 DOCUMENTATION_TABLE_NAME = "documentation"
@@ -14,8 +14,11 @@ DOCUMENTATION_TABLE_NAME = "documentation"
 class DocumentationSettings:
     #: When true (the default), every feature carries its data (`data.md`) or says why it has none.
     require_feature_data: bool = True
+    #: `Entity.name` entries for relations and fields that keep the names they have in the code.
+    existing_names: tuple[str, ...] = ()
 
 
+# spec: accept-declared-existing-names-in-entity-definitions :: Declare existing names
 def read_documentation_settings(project_root: Path) -> DocumentationSettings:
     """Read the settings; a missing file, table or key gives the default."""
     settings_file = project_root / PROJECT_SETTINGS_FILE_NAME
@@ -23,4 +26,8 @@ def read_documentation_settings(project_root: Path) -> DocumentationSettings:
         return DocumentationSettings()
     from veloiq_framework.extension_registry import _load_toml
     table = _load_toml(settings_file).get(DOCUMENTATION_TABLE_NAME, {})
-    return DocumentationSettings(require_feature_data=bool(table.get(REQUIRE_FEATURE_DATA_SETTING, True)))
+    declared_names = table.get(EXISTING_NAMES_SETTING, [])
+    if not isinstance(declared_names, list):
+        declared_names = [declared_names]  # validation reports it as a wrong entry
+    return DocumentationSettings(require_feature_data=bool(table.get(REQUIRE_FEATURE_DATA_SETTING, True)),
+                                 existing_names=tuple(str(name) for name in declared_names))
