@@ -2,6 +2,8 @@
 
 ## v0.9.10
 
+- group-specifications-into-modules (2026-12-05): added capabilities/organize-specifications-into-modules, features/browse-documentation-site-by-module, features/record-modules-as-openspec-areas
+- show-documentation-site-without-font-downloads (2026-12-05): added features/use-no-downloaded-fonts-on-documentation-site
 - count-pending-elements-on-documentation-home-page (2026-12-05): added features/count-pending-elements-on-home-page
 - format-documentation-site-pending-notice (2026-12-05): added features/format-pending-change-notice
 - show-pending-elements-on-documentation-site (2026-12-05): added features/show-elements-of-pending-changes

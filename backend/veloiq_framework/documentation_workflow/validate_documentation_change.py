@@ -109,7 +109,8 @@ def problems_entity_names(change_specifications_folder: Path) -> list[str]:
 
 
 # spec: record-modules-as-openspec-areas :: Module names
-# spec: record-modules-as-openspec-areas :: Module of a capability or entity definition
+# spec: record-modules-as-openspec-areas :: Same path as the applied element
+# spec: record-modules-as-openspec-areas :: Module of an element
 def _module_problems(change_folder: Path, specifications_root: Path) -> list[DocumentationProblem]:
     """Return the problems of the modules of a change and of the elements it carries."""
     change_specifications_folder = change_folder / SPECIFICATIONS_FOLDER_NAME

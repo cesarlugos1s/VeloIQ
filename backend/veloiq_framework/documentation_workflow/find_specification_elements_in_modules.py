@@ -42,7 +42,7 @@ def element_folder_path(specifications_root: Path, element_type: str, name: str,
     return specifications_root / element_type / module / name
 
 
-# spec: record-modules-as-openspec-areas :: Module of a capability or entity definition
+# spec: record-modules-as-openspec-areas :: Module of an element
 # spec: record-modules-as-openspec-areas :: Every command understands areas
 def list_element_folders(specifications_root: Path, element_type: str) -> list[ElementFolder]:
     """Return the elements of one type, in and out of modules, ordered by name."""

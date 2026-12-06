@@ -1,19 +1,40 @@
 ---
 name: record-modules-as-openspec-areas
-type: features
+type: feature
 capability: organize-specifications-into-modules
-stories:
-- author-puts-specifications-into-modules
 data-not-applicable: layout of specification files and of the documentation site;
   no stored data
+created: '2026-12-05'
+created-in-version: v0.9.10
+last-changed: '2026-12-05'
+last-changed-in-version: v0.9.10
+origin:
+  changes:
+  - group-specifications-into-modules
+  epics:
+  - organize-specifications-by-module
+  stories:
+  - author-puts-specifications-into-modules
+implemented-by:
+  functions:
+  - backend/veloiq_framework/documentation_workflow/build_documentation_site.py::_modules_of_elements
+  - backend/veloiq_framework/documentation_workflow/find_specification_elements_in_modules.py::list_element_folders
+  - backend/veloiq_framework/documentation_workflow/find_specification_elements_in_modules.py::modules_of_change
+  - backend/veloiq_framework/documentation_workflow/find_specification_elements_in_modules.py::record_modules_of_change
+  - backend/veloiq_framework/documentation_workflow/scaffold_documentation_files.py::move_element_to_module
+  - backend/veloiq_framework/documentation_workflow/validate_documentation_change.py::_module_problems
+implementation-status: implemented
+implemented-in-version: unreleased
 ---
+# features/record-modules-as-openspec-areas Specification
+
 ## Purpose
 
 Record the module of capabilities, entity definitions and changes with OpenSpec's own areas.
 
-## ADDED Requirements
+## Requirements
 
-### Requirement: Module of a capability or entity definition
+### Requirement: Module of an element
 A Module SHALL be an OpenSpec area. The module of an element other than a feature or the data model, such as a capability, entity definition or business rule, SHALL be its area folder: `specs/<element type>/<module>/<name>`, in applied specifications and in changes. It SHALL have at most one module. Element names SHALL stay unique across modules.
 
 #### Scenario: New capability

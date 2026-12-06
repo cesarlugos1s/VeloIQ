@@ -416,6 +416,7 @@ def _multi_module_changes_page_path(module: str) -> str:
 
 
 # spec: browse-documentation-site-by-module :: Module first menu
+# spec: browse-documentation-site-by-module :: Unchanged without modules
 def _module_menu_lines(element_entries: list[tuple[str, str, str, list[str]]],
                        menu_of_changes: list[tuple[str, str, list[tuple[str, str]], list[str]]]) -> list[str]:
     """Return the menu: each module with its elements and own changes, then what has no module, and the changes of several modules.
