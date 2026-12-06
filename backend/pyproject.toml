@@ -123,6 +123,8 @@ include = ["veloiq_framework*"]
     "page_configs.json",
     "locales/*/LC_MESSAGES/*.po",
     "documentation_workflow/site_table_assets/*",
+    "documentation_workflow/site_panel_assets/*",
+    "documentation_workflow/site_search_assets/*",
     "scaffold/**/*",
     "scaffold/.windsurfrules",
     "scaffold/.cursor/rules/*",

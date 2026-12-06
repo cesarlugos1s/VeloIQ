@@ -1,0 +1,8 @@
+/* The folded block of secondary properties: a quiet line, not the coloured box the theme gives to notes. */
+
+/* spec: fold-secondary-element-properties :: Fold secondary properties */
+.md-typeset details.site-folded-properties { border: 1px solid var(--md-default-fg-color--lightest); box-shadow: none; }
+.md-typeset details.site-folded-properties > summary {
+  background: transparent; padding-left: 0.6rem; font-weight: 400; color: var(--md-default-fg-color--light);
+}
+.md-typeset details.site-folded-properties > summary::before { display: none; }

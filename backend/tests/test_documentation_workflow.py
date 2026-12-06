@@ -1144,3 +1144,64 @@ def test_existing_names_are_read_from_the_project_settings(tmp_path):
     assert read_documentation_settings(tmp_path).existing_names == ()
     (tmp_path / "veloiq.toml").write_text('[documentation]\nexisting_names = ["Comment.pinned"]\n', encoding="utf-8")
     assert read_documentation_settings(tmp_path).existing_names == ("Comment.pinned",)
+
+
+def test_site_ships_the_script_and_style_that_collapse_the_side_panels(tmp_path):
+    openspec = tmp_path / "openspec"
+    write_element(openspec, "features", "two-step-feature", {"name": "two-step-feature", "type": "feature"}, TWO_REQUIREMENTS_BODY)
+    configuration = stage_documentation_site(openspec, tmp_path / "build", "Demo 0.1.0").read_text()
+    for asset_name in ("collapse_side_panels.js", "collapse_side_panels.css"):
+        assert f"  - site-panels/{asset_name}\n" in configuration
+        assert (tmp_path / "build" / "docs" / "site-panels" / asset_name).exists()
+
+
+def test_site_starts_element_pages_and_change_pages_with_a_name_bar(tmp_path):
+    openspec = tmp_path / "openspec"
+    write_element(openspec, "features", "two-step-feature", {"name": "two-step-feature", "type": "feature"}, TWO_REQUIREMENTS_BODY)
+    write_file(openspec / "CHANGELOG.md", "# Changelog\n")
+    write_file(openspec / "changes" / "future-request" / "proposal.md", "## Why\n\nA request for a future version of the product.\n")
+    configuration = stage_documentation_site(openspec, tmp_path / "build", "Demo 0.1.0").read_text()
+    docs = tmp_path / "build" / "docs"
+    assert (docs / "features" / "two-step-feature.md").read_text().startswith(
+        '<div class="site-page-name-bar">features › two-step-feature</div>')
+    assert (docs / "changes" / "future-request" / "index.md").read_text().startswith(
+        '<div class="site-page-name-bar">future-request (pending) › Proposal</div>')
+    assert "site-page-name-bar" not in (docs / "index.md").read_text() + (docs / "CHANGELOG.md").read_text()
+    assert "  - site-panels/page_name_bar.css\n" in configuration
+
+
+@pytest.mark.parametrize("specification_text, title", [
+    ("# features/titled-feature Specification\n\n## Purpose\n\nText.\n", "# features/titled-feature Specification"),
+    ("## Purpose\n\nText.\n", "# titled-feature"),
+])
+def test_site_shows_the_title_of_an_element_once_above_its_properties_table(tmp_path, specification_text, title):
+    openspec = tmp_path / "openspec"
+    write_element(openspec, "features", "titled-feature", {"name": "titled-feature", "type": "feature"}, specification_text)
+    write_file(openspec / "CHANGELOG.md", "# Changelog\n")
+    stage_documentation_site(openspec, tmp_path / "build", "Demo 0.1.0")
+    page = (tmp_path / "build" / "docs" / "features" / "titled-feature.md").read_text()
+    assert page.count(f"{title}\n") == 1
+    assert page.index(f"{title}\n") < page.index("| Property | Value |") < page.index("## Purpose")
+
+
+def test_site_configures_offline_search_colour_modes_and_page_navigation_without_network_addresses(tmp_path):
+    openspec = tmp_path / "openspec"
+    write_file(openspec / "CHANGELOG.md", "# Changelog\n")
+    configuration = stage_documentation_site(openspec, tmp_path / "build", "Demo 0.1.0", 'Mode "switch"').read_text()
+    for expected in ("  - search\n  - offline\n", "    - site-search/iframe-worker-shim.js\n", "navigation.top", "navigation.footer",
+                     "scheme: slate", 'name: "Mode \\"switch\\""'):
+        assert expected in configuration
+    assert "http" not in configuration
+    assert (tmp_path / "build" / "docs" / "site-search" / "iframe-worker-LICENSE.txt").exists()
+
+
+def test_site_folds_the_secondary_properties_below_the_guiding_ones(tmp_path):
+    openspec = tmp_path / "openspec"
+    write_element(openspec, "features", "folded-feature",
+                  {"name": "folded-feature", "type": "feature", "capability": "some-capability", "created": "2026-01-01"}, TWO_REQUIREMENTS_BODY)
+    write_file(openspec / "CHANGELOG.md", "# Changelog\n")
+    stage_documentation_site(openspec, tmp_path / "build", "Demo 0.1.0")
+    page = (tmp_path / "build" / "docs" / "features" / "folded-feature.md").read_text()
+    guiding, folded = page.split('<details class="site-folded-properties" markdown="1">')
+    assert "| capability |" in guiding and "| created |" not in guiding
+    assert "<summary>type · created</summary>" in folded and "| created | 2026-01-01 |" in folded

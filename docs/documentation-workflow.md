@@ -130,6 +130,10 @@ Whether an element is built, and in which product version, is computed from evid
   modified and removed, linked to their pages); the module and epic views have a row for each module or epic and element; the status view starts with a summary of the
   statuses and has a row for each epic and element with its status and detail. The changelog and the three Traceability pages can be sorted by clicking a column header and,
   with ten rows or more, filtered by a text box and by a list for each column that has few values (the script is bundled with the site and needs no network). A line that does not have the expected form is kept as it was below the table.
+- Element pages and change pages start with a name bar (type and name, or change and page title) that stays under the header while scrolling.
+- The site can be searched when served or opened from disk, has a light and dark switch (its name can be set as `[documentation] color_mode_switch_name`),
+  a back to top button and previous and next page links. Secondary properties are folded below the properties table.
+- On every page the left menu and the table of contents can each be collapsed to a narrow column and expanded again; the browser remembers the state. The page uses the full window width. Narrow windows keep the theme's drawer (the script is bundled with the site and needs no network).
 
 ### Requirements implemented in another application, or set by hand
 

@@ -2,4 +2,11 @@
 
 ## v0.9.10
 
+- add-documentation-site-page-navigation-controls (2026-12-05): added features/navigate-documentation-site-pages; modified capabilities/read-specifications-on-documentation-site
+- add-dark-mode-to-documentation-site (2026-12-05): added features/switch-documentation-site-colour-mode; modified capabilities/read-specifications-on-documentation-site
+- fold-secondary-documentation-site-properties (2026-12-05): added features/fold-secondary-element-properties; modified capabilities/read-specifications-on-documentation-site
+- search-documentation-site-opened-from-disk (2026-12-05): added features/search-documentation-site-from-disk; modified capabilities/read-specifications-on-documentation-site
+- show-documentation-site-titles-above-properties (2026-12-05): added features/show-element-title-above-properties-table; modified capabilities/read-specifications-on-documentation-site
+- keep-documentation-site-page-name-visible (2026-12-05): added features/keep-element-name-visible-while-reading; modified capabilities/read-specifications-on-documentation-site
+- collapse-documentation-site-panels (2026-12-05): added capabilities/read-specifications-on-documentation-site, features/collapse-documentation-site-side-panels
 - accept-names-that-already-exist-in-code (2026-12-05): added capabilities/specify-software-with-data-it-already-has, features/accept-declared-existing-names-in-entity-definitions

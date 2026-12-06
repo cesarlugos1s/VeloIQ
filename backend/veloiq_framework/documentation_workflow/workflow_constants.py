@@ -80,5 +80,6 @@ REQUIRE_FEATURE_DATA_SETTING = "require_feature_data"
 #: Project setting (`[documentation] existing_names` in veloiq.toml): `Entity.name` entries for relations and fields that
 #: already exist in the code and keep their names, whatever the naming conventions say.
 EXISTING_NAMES_SETTING = "existing_names"
+COLOR_MODE_SWITCH_NAME_SETTING = "color_mode_switch_name"
 #: The cardinality of one side of a relation.
 RELATION_CARDINALITIES = ("one", "zero or one", "one or more", "zero or more")

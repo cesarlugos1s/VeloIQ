@@ -1,0 +1,23 @@
+/* The name bar of element pages and change pages (written by build_documentation_site.py). */
+
+/* spec: keep-element-name-visible-while-reading :: Name bar stays visible */
+/* spec: read-specifications-on-documentation-site :: Reader knows what is being read */
+/* It stays under the theme's header, whose height is 2.4rem. */
+.md-typeset .site-page-name-bar {
+  position: sticky; top: 2.4rem; z-index: 2; margin: 0 0 0.6rem; padding: 0.4rem 0;
+  font-weight: 700; overflow-wrap: anywhere;
+  color: var(--md-default-fg-color); background: var(--md-default-bg-color);
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+/* A heading reached through a link stops below the header and the name bar. */
+.md-content__inner:has(> .site-page-name-bar) :target { --md-scroll-margin: 6.4rem; }
+
+@media print {
+  .md-typeset .site-page-name-bar { position: static; }
+}
+
+/* spec: navigate-documentation-site-pages :: Back to top */
+/* The theme's back to top button sits below the name bar instead of covering it. */
+/* The theme sets the button's `top` itself, so it is moved with a margin. */
+body:has(.site-page-name-bar) .md-top { margin-top: 3.2rem; }

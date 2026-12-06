@@ -11,6 +11,15 @@ All notable changes to **veloiq-framework** and **@juicemantics/veloiq-ui** are 
 
 ### Added
 
+- **Easier reading of the documentation site** — search works when the site is opened from disk, secondary properties are
+  folded, there is a light and dark switch, a back to top button and previous and next page links.
+- **Titles first on the documentation site** — element pages show their title above the properties table, like the pages of a
+  change.
+- **Name always in view on the documentation site** — element pages and change pages keep a bar with the name under the header
+  while scrolling.
+- **Collapsible side panels on the documentation site** — the left menu and the table of contents of the site built by
+  `veloiq docs site build` can each be collapsed and expanded, the browser remembers the state, and the page uses the full
+  window width.
 - **Specification writing rule: full names** — specifications write the full name of each thing, never a shortened one.
 - **`veloiq docs` and names that already exist in the code** — `[documentation] existing_names` in `veloiq.toml` lists
   `Entity.name` entries for relations and fields that keep their names; the naming conventions are not applied to them.

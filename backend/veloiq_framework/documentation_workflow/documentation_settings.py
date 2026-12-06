@@ -4,7 +4,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from veloiq_framework.documentation_workflow.workflow_constants import EXISTING_NAMES_SETTING, REQUIRE_FEATURE_DATA_SETTING
+from veloiq_framework.documentation_workflow.workflow_constants import (
+    COLOR_MODE_SWITCH_NAME_SETTING, EXISTING_NAMES_SETTING, REQUIRE_FEATURE_DATA_SETTING,
+)
 
 PROJECT_SETTINGS_FILE_NAME = "veloiq.toml"
 DOCUMENTATION_TABLE_NAME = "documentation"
@@ -16,6 +18,8 @@ class DocumentationSettings:
     require_feature_data: bool = True
     #: `Entity.name` entries for relations and fields that keep the names they have in the code.
     existing_names: tuple[str, ...] = ()
+    #: Name of the documentation site's light and dark switch (tooltip and screen readers); empty shows the icon only.
+    color_mode_switch_name: str = ""
 
 
 # spec: accept-declared-existing-names-in-entity-definitions :: Declare existing names
@@ -30,4 +34,5 @@ def read_documentation_settings(project_root: Path) -> DocumentationSettings:
     if not isinstance(declared_names, list):
         declared_names = [declared_names]  # validation reports it as a wrong entry
     return DocumentationSettings(require_feature_data=bool(table.get(REQUIRE_FEATURE_DATA_SETTING, True)),
-                                 existing_names=tuple(str(name) for name in declared_names))
+                                 existing_names=tuple(str(name) for name in declared_names),
+                                 color_mode_switch_name=str(table.get(COLOR_MODE_SWITCH_NAME_SETTING, "")))

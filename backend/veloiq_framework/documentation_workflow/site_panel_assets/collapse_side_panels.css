@@ -1,0 +1,45 @@
+/* Collapsible side panels of the documentation site (see collapse_side_panels.js). */
+
+/* spec: collapse-documentation-site-side-panels :: Text uses the freed width */
+/* The page uses the full window; the theme caps it otherwise. */
+.md-grid { max-width: none; }
+
+/* spec: collapse-documentation-site-side-panels :: Keep the narrow window behaviour */
+/* Hidden unless the theme shows the panel beside the content: narrow windows keep the theme's drawer, and printed pages have no controls. */
+.site-panel-button { display: none; }
+
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary > .site-panel-button {
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    position: absolute; top: 0; right: 0; z-index: 1; width: 1.4rem; padding: 0.1rem 0; cursor: pointer;
+    font-family: inherit; color: var(--md-default-fg-color--light); background: var(--md-default-bg-color);
+    border: 1px solid var(--md-default-fg-color--lightest); border-radius: 0.2rem;
+  }
+  .md-sidebar--primary > .site-panel-button::before { content: "\00AB"; font-size: 0.9rem; line-height: 1; }
+  .md-sidebar--primary > .site-panel-button:hover { color: var(--md-accent-fg-color); }
+  .md-sidebar--primary > .site-panel-button:focus-visible { outline: 2px solid var(--md-accent-fg-color); }
+  .md-sidebar--primary > .site-panel-button .site-panel-name { display: none; }
+  .site-left-menu-collapsed .md-sidebar--primary { width: 1.4rem; }
+  .site-left-menu-collapsed .md-sidebar--primary > .md-sidebar__scrollwrap { display: none; }
+  .site-left-menu-collapsed .md-sidebar--primary > .site-panel-button { position: static; height: calc(100vh - 6rem); padding: 0.4rem 0; }
+  .site-left-menu-collapsed .md-sidebar--primary > .site-panel-button::before { content: "\00BB"; }
+  .site-left-menu-collapsed .md-sidebar--primary > .site-panel-button .site-panel-name { display: block; writing-mode: vertical-rl; font-size: 0.7rem; white-space: nowrap; }
+}
+
+@media screen and (min-width: 60em) {
+  .md-sidebar--secondary > .site-panel-button {
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    position: absolute; top: 0; left: 0; z-index: 1; width: 1.4rem; padding: 0.1rem 0; cursor: pointer;
+    font-family: inherit; color: var(--md-default-fg-color--light); background: var(--md-default-bg-color);
+    border: 1px solid var(--md-default-fg-color--lightest); border-radius: 0.2rem;
+  }
+  .md-sidebar--secondary > .site-panel-button::before { content: "\00BB"; font-size: 0.9rem; line-height: 1; }
+  .md-sidebar--secondary > .site-panel-button:hover { color: var(--md-accent-fg-color); }
+  .md-sidebar--secondary > .site-panel-button:focus-visible { outline: 2px solid var(--md-accent-fg-color); }
+  .md-sidebar--secondary > .site-panel-button .site-panel-name { display: none; }
+  .site-table-of-contents-collapsed .md-sidebar--secondary { width: 1.4rem; }
+  .site-table-of-contents-collapsed .md-sidebar--secondary > .md-sidebar__scrollwrap { display: none; }
+  .site-table-of-contents-collapsed .md-sidebar--secondary > .site-panel-button { position: static; height: calc(100vh - 6rem); padding: 0.4rem 0; }
+  .site-table-of-contents-collapsed .md-sidebar--secondary > .site-panel-button::before { content: "\00AB"; }
+  .site-table-of-contents-collapsed .md-sidebar--secondary > .site-panel-button .site-panel-name { display: block; writing-mode: vertical-rl; font-size: 0.7rem; white-space: nowrap; }
+}

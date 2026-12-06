@@ -1,6 +1,7 @@
 """Build the documentation site of the Product Specification for one product version (`veloiq docs site build`)."""
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -14,6 +15,7 @@ from pathlib import Path
 
 from veloiq_framework.documentation_workflow.data_specification_tables import EntityDefinition, read_entity_definition
 from veloiq_framework.documentation_workflow.index_code_markers_for_specifications import implementation_status_label
+from veloiq_framework.documentation_workflow.documentation_settings import read_documentation_settings
 from veloiq_framework.documentation_workflow.documentation_site_tables import (
     IMPLEMENTED_LABEL, PARTIAL_LABEL, PLANNED_LABEL, TABLE_RENDERERS, TableLinks, render_changelog_page, render_home_page,
 )
@@ -27,6 +29,7 @@ from veloiq_framework.documentation_workflow.workflow_constants import (
 SITE_BUILD_FOLDER_NAME = "documentation-site"
 MERMAID_FENCE_CONFIGURATION = """markdown_extensions:
   - tables
+  - md_in_html
   - toc:
       permalink: true
   - pymdownx.superfences:
@@ -36,12 +39,21 @@ MERMAID_FENCE_CONFIGURATION = """markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
 """
 METADATA_KEYS_SHOWN = ("type", "capability", "created", "created-in-version", "last-changed", "last-changed-in-version")
+# Properties that guide reading stay in view; every other row of the properties table is folded below them.
+GUIDING_PROPERTY_NAMES = ("implementation", "capability", "journeys", "epic", "change", "technical design", "prerequisite", "requires")
+# The search of a site opened from disk needs this shim; bundled so the theme does not load it from the network.
+SEARCH_ASSETS_SOURCE_FOLDER = Path(__file__).resolve().parent / "site_search_assets"
+SEARCH_ASSETS_FOLDER_NAME = "site-search"
+SEARCH_SHIM_FILE_NAME = "iframe-worker-shim.js"
 STATUS_LABEL_SYMBOLS = {"planned": "🕓", "partial": "◐", "implemented": "✅"}
 
 
 # The script and the style that sort and filter the tables of the list pages (package data), and where they go in the staged site.
 TABLE_ASSETS_SOURCE_FOLDER = Path(__file__).resolve().parent / "site_table_assets"
 TABLE_ASSETS_FOLDER_NAME = "site-tables"
+# The same for the script and the style that collapse and expand the side panels of every page.
+PANEL_ASSETS_SOURCE_FOLDER = Path(__file__).resolve().parent / "site_panel_assets"
+PANEL_ASSETS_FOLDER_NAME = "site-panels"
 
 # The status values the indexer writes into the front matter, as the labels the home page counts.
 STATUS_LABEL_OF_VALUE = {"implemented": IMPLEMENTED_LABEL, "partial": PARTIAL_LABEL, "planned": PLANNED_LABEL}
@@ -79,6 +91,23 @@ class LinkTargets:
         return f"[{shown}]({os.path.relpath(target, os.path.dirname(page_path))})"
 
 
+# spec: keep-element-name-visible-while-reading :: Name bar on element pages
+# spec: keep-element-name-visible-while-reading :: Name bar on change pages
+def _page_name_bar(*name_parts: str) -> str:
+    """Return the bar that keeps the name of an element page or change page in view, such as `features › name`."""
+    return f'<div class="site-page-name-bar">{html.escape(" › ".join(name_parts))}</div>\n\n'
+
+
+# spec: show-element-title-above-properties-table :: Title above the properties table
+# spec: read-specifications-on-documentation-site :: Pages share one layout
+def _split_leading_title(body_text: str, element_name: str) -> tuple[str, str]:
+    """Return the title heading of an element page and the rest of its text; the element name is the title when the text starts with none."""
+    first_line, _, remainder = body_text.lstrip("\n").partition("\n")
+    if first_line.startswith("# "):
+        return f"{first_line}\n\n", remainder.lstrip("\n")
+    return f"# {element_name}\n\n", body_text
+
+
 def _metadata_table(front_matter: dict, links: LinkTargets, page_path: str) -> str:
     rows = [(key, front_matter[key]) for key in METADATA_KEYS_SHOWN if key in front_matter and key != "capability"]
     status_label = implementation_status_label(front_matter)
@@ -113,9 +142,23 @@ def _metadata_table(front_matter: dict, links: LinkTargets, page_path: str) -> s
             rows.append(("prerequisite", str(prerequisite)))
     if front_matter.get("requires"):
         rows.append(("requires", ", ".join(links.link("elements", name, page_path) for name in front_matter["requires"])))
+    guiding_rows = [row for row in rows if row[0] in GUIDING_PROPERTY_NAMES]
+    secondary_rows = [row for row in rows if row[0] not in GUIDING_PROPERTY_NAMES]
+    return (_properties_table(guiding_rows) if guiding_rows else "") + _folded_properties(secondary_rows)
+
+
+def _properties_table(rows: list[tuple[str, object]]) -> str:
+    return "| Property | Value |\n| --- | --- |\n" + "\n".join(f"| {key} | {value} |" for key, value in rows) + "\n\n"
+
+
+# spec: fold-secondary-element-properties :: Fold secondary properties
+# spec: read-specifications-on-documentation-site :: Text before secondary properties
+def _folded_properties(rows: list[tuple[str, object]]) -> str:
+    """Return a block, closed by default, with the secondary properties; the line that opens it names them."""
     if not rows:
         return ""
-    return "| Property | Value |\n| --- | --- |\n" + "\n".join(f"| {key} | {value} |" for key, value in rows) + "\n\n"
+    names = html.escape(" · ".join(dict.fromkeys(key for key, _value in rows)))
+    return f'<details class="site-folded-properties" markdown="1">\n<summary>{names}</summary>\n\n{_properties_table(rows)}</details>\n\n'
 
 
 LIST_ITEM_NAME_PATTERN = re.compile(r"^(\s*[-*]\s+)`?([a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9_.-]*)?)`?(\s*:.*|\s*)$")
@@ -328,7 +371,8 @@ def _stage_change_pages(openspec_folder: Path, docs_folder: Path, links: LinkTar
                     elements_text = "\n\n## Stories built from this design\n\n" + "\n".join(
                         f"- {links.link('stories', story_name, page_path)}" for story_name in using_stories)
             pending_note = "!!! warning \"Pending change\"\n    This change is written but not applied: the specification does not include it yet.\n\n" if change_name in pending_names else ""
-            page.write_text(f"# {title}\n\n" + pending_note + _metadata_table(front_matter, links, page_path) + body_text + elements_text, encoding="utf-8")
+            shown_change_name = f"{change_name} (pending)" if change_name in pending_names else change_name
+            page.write_text(_page_name_bar(shown_change_name, title) + f"# {title}\n\n" + pending_note + _metadata_table(front_matter, links, page_path) + body_text + elements_text, encoding="utf-8")
             change_pages.append((title, page_path))
         navigation.append(f"    - {change_name + ' (pending)' if change_name in pending_names else change_name}:")
         navigation += [f"      - '{title}': {page_path}" for title, page_path in change_pages]
@@ -344,7 +388,43 @@ def _stage_table_assets(docs_folder: Path, sortable_pages: list[str]) -> None:
     (assets_folder / "site_tables_config.js").write_text(f"window.veloiqSortableTablePages = {json.dumps(sortable_pages)};\n", encoding="utf-8")
 
 
-def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_name: str) -> Path:
+# The script and the styles it copies implement these requirements; the markers are here because the indexer does not read them there.
+# spec: collapse-documentation-site-side-panels :: Collapse and expand each side panel
+# spec: collapse-documentation-site-side-panels :: Remember the state of each side panel
+# spec: collapse-documentation-site-side-panels :: Text uses the freed width
+# spec: collapse-documentation-site-side-panels :: Keep the narrow window behaviour
+# spec: keep-element-name-visible-while-reading :: Name bar stays visible
+# spec: read-specifications-on-documentation-site :: Reader controls the reading width
+# spec: collapse-documentation-site-side-panels :: No network access for the side panel controls
+def _stage_panel_assets(docs_folder: Path) -> None:
+    """Copy the script and the style of the collapsible side panels into the site, so they work without network access."""
+    shutil.copytree(PANEL_ASSETS_SOURCE_FOLDER, docs_folder / PANEL_ASSETS_FOLDER_NAME)
+
+
+# spec: search-documentation-site-from-disk :: Search from disk
+# spec: search-documentation-site-from-disk :: No network access for search
+# spec: read-specifications-on-documentation-site :: Reader can search the site
+def _search_configuration(docs_folder: Path) -> str:
+    """Return the settings that let the site be searched from disk, after copying the bundled script they need."""
+    shutil.copytree(SEARCH_ASSETS_SOURCE_FOLDER, docs_folder / SEARCH_ASSETS_FOLDER_NAME)
+    return f"plugins:\n  - search\n  - offline\nextra:\n  polyfills:\n    - {SEARCH_ASSETS_FOLDER_NAME}/{SEARCH_SHIM_FILE_NAME}\n"
+
+
+# spec: switch-documentation-site-colour-mode :: Switch the colour mode
+# spec: navigate-documentation-site-pages :: Back to top
+# spec: navigate-documentation-site-pages :: Previous and next page
+# spec: read-specifications-on-documentation-site :: Reader chooses light or dark
+# spec: read-specifications-on-documentation-site :: Reader moves between pages
+def _theme_configuration(color_mode_switch_name: str) -> str:
+    """Return the theme settings: page navigation controls and a light and dark switch that starts from the system preference."""
+    palette = ""
+    for mode, scheme, icon in (("light", "default", "material/weather-night"), ("dark", "slate", "material/weather-sunny")):
+        palette += (f'    - media: "(prefers-color-scheme: {mode})"\n      scheme: {scheme}\n      toggle:\n        icon: {icon}\n'
+                    f"        name: {json.dumps(color_mode_switch_name)}\n")
+    return f"theme:\n  name: material\n  features:\n    - navigation.top\n    - navigation.footer\n  palette:\n{palette}"
+
+
+def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_name: str, color_mode_switch_name: str = "") -> Path:
     """Write the MkDocs project (docs folder and mkdocs.yml) into staging_folder; return the mkdocs.yml path."""
     docs_folder = staging_folder / "docs"
     if staging_folder.exists():
@@ -374,7 +454,8 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
             page_path = f"{element_type}/{element_folder.name}.md"
             features_text = _features_section(element_folder.name, features_of_capability, links, page_path, openspec_folder) \
                 if element_type == ELEMENT_TYPE_CAPABILITIES else ""
-            page.write_text(_metadata_table(front_matter, links, page_path) + _render_data_references(body_text, entities, page_path) + features_text
+            title_heading, body_text = _split_leading_title(body_text, element_folder.name)
+            page.write_text(_page_name_bar(element_type, element_folder.name) + title_heading + _metadata_table(front_matter, links, page_path) + _render_data_references(body_text, entities, page_path) + features_text
                             + _data_section(element_folder, front_matter, entities, page_path), encoding="utf-8")
             navigation.append(f"    - {element_folder.name}: {element_type}/{element_folder.name}.md")
             for extra_file in sorted(element_folder.iterdir()):
@@ -399,11 +480,12 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
     (docs_folder / "index.md").write_text(render_home_page(site_name, home_rows), encoding="utf-8")
     sortable_pages = [f"{Path(CHANGELOG_FILE_NAME).stem}.html"] + [f"{stem}.html" for stem in TABLE_RENDERERS if (docs_folder / f"{stem}.md").exists()]
     _stage_table_assets(docs_folder, sortable_pages)
+    _stage_panel_assets(docs_folder)
     configuration_file = staging_folder / "mkdocs.yml"
     configuration_file.write_text(
-        f"site_name: {site_name}\nuse_directory_urls: false\ntheme:\n  name: material\n{MERMAID_FENCE_CONFIGURATION}"
-        f"extra_css:\n  - {TABLE_ASSETS_FOLDER_NAME}/site_tables.css\nextra_javascript:\n  - {TABLE_ASSETS_FOLDER_NAME}/site_tables_config.js\n"
-        f"  - {TABLE_ASSETS_FOLDER_NAME}/site_tables.js\nnav:\n" + "\n".join(navigation) + "\n",
+        f"site_name: {site_name}\nuse_directory_urls: false\n{_theme_configuration(color_mode_switch_name)}{_search_configuration(docs_folder)}{MERMAID_FENCE_CONFIGURATION}"
+        f"extra_css:\n  - {TABLE_ASSETS_FOLDER_NAME}/site_tables.css\n  - {PANEL_ASSETS_FOLDER_NAME}/collapse_side_panels.css\n  - {PANEL_ASSETS_FOLDER_NAME}/page_name_bar.css\n  - {PANEL_ASSETS_FOLDER_NAME}/folded_properties.css\nextra_javascript:\n  - {TABLE_ASSETS_FOLDER_NAME}/site_tables_config.js\n"
+        f"  - {TABLE_ASSETS_FOLDER_NAME}/site_tables.js\n  - {PANEL_ASSETS_FOLDER_NAME}/collapse_side_panels.js\nnav:\n" + "\n".join(navigation) + "\n",
         encoding="utf-8")
     return configuration_file
 
@@ -415,7 +497,8 @@ def build_documentation_site(project_root: Path, product_version: str, git_tag: 
     with tempfile.TemporaryDirectory() as export_folder:
         openspec_folder = export_openspec_folder_at_tag(project_root, git_tag, Path(export_folder)) if git_tag \
             else project_root / OPENSPEC_FOLDER_NAME
-        configuration_file = stage_documentation_site(openspec_folder, staging_folder, f"{project_root.name} specification {product_version}")
+        configuration_file = stage_documentation_site(openspec_folder, staging_folder, f"{project_root.name} specification {product_version}",
+                                                      read_documentation_settings(project_root).color_mode_switch_name)
     output_folder = build_root / "site" / product_version
     result = subprocess.run([sys.executable, "-m", "mkdocs", "build", "-q", "-f", str(configuration_file), "-d", str(output_folder)],
                             capture_output=True, text=True)
