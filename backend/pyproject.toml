@@ -125,6 +125,7 @@ include = ["veloiq_framework*"]
     "documentation_workflow/site_table_assets/*",
     "documentation_workflow/site_panel_assets/*",
     "documentation_workflow/site_search_assets/*",
+    "documentation_workflow/site_diagram_assets/*",
     "scaffold/**/*",
     "scaffold/.windsurfrules",
     "scaffold/.cursor/rules/*",

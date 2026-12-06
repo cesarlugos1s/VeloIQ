@@ -17,18 +17,19 @@ from veloiq_framework.documentation_workflow.data_specification_tables import En
 from veloiq_framework.documentation_workflow.index_code_markers_for_specifications import implementation_status_label
 from veloiq_framework.documentation_workflow.documentation_settings import read_documentation_settings
 from veloiq_framework.documentation_workflow.documentation_site_tables import (
-    IMPLEMENTED_LABEL, PARTIAL_LABEL, PLANNED_LABEL, TABLE_RENDERERS, TableLinks, render_changelog_page, render_home_page,
+    IMPLEMENTED_LABEL, PARTIAL_LABEL, PLANNED_LABEL, TABLE_RENDERERS, TableLinks, render_changelog_page, render_home_page, render_status_view,
 )
 from veloiq_framework.documentation_workflow.specification_front_matter import split_front_matter
 from veloiq_framework.documentation_workflow.workflow_constants import (
     ALL_ELEMENT_TYPES, ARCHIVE_FOLDER_NAME, CHANGELOG_FILE_NAME, CHANGES_FOLDER_NAME, ELEMENT_TYPE_CAPABILITIES,
-    DATA_NOT_APPLICABLE_KEY, DATA_REFERENCE_KEYWORD, ELEMENT_TYPE_ENTITY_DEFINITIONS, ELEMENT_TYPE_FEATURES, ENTITY_DEFINITION_FILE_NAME,
+    DATA_NOT_APPLICABLE_KEY, DATA_REFERENCE_KEYWORD, ELEMENT_TYPE_ENTITY_DEFINITIONS, ELEMENT_TYPE_FEATURES, ELEMENT_TYPE_SINGULAR_LABELS, ENTITY_DEFINITION_FILE_NAME,
     OPENSPEC_FOLDER_NAME, RELATION_REFERENCE_KEYWORD, SPECIFICATION_FILE_NAME, SPECIFICATIONS_FOLDER_NAME,
 )
 
 SITE_BUILD_FOLDER_NAME = "documentation-site"
 MERMAID_FENCE_CONFIGURATION = """markdown_extensions:
   - tables
+  - admonition
   - md_in_html
   - toc:
       permalink: true
@@ -40,11 +41,16 @@ MERMAID_FENCE_CONFIGURATION = """markdown_extensions:
 """
 METADATA_KEYS_SHOWN = ("type", "capability", "created", "created-in-version", "last-changed", "last-changed-in-version")
 # Properties that guide reading stay in view; every other row of the properties table is folded below them.
-GUIDING_PROPERTY_NAMES = ("implementation", "capability", "journeys", "epic", "change", "technical design", "prerequisite", "requires")
+GUIDING_PROPERTY_NAMES = ("implementation", "capability", "journeys", "user stories", "epic", "change", "technical design", "prerequisite", "requires")
 # The search of a site opened from disk needs this shim; bundled so the theme does not load it from the network.
 SEARCH_ASSETS_SOURCE_FOLDER = Path(__file__).resolve().parent / "site_search_assets"
 SEARCH_ASSETS_FOLDER_NAME = "site-search"
 SEARCH_SHIM_FILE_NAME = "iframe-worker-shim.js"
+# The theme draws diagrams with this library and loads it from the network unless the site already includes it.
+DIAGRAM_ASSETS_SOURCE_FOLDER = Path(__file__).resolve().parent / "site_diagram_assets"
+DIAGRAM_ASSETS_FOLDER_NAME = "site-diagrams"
+DIAGRAM_LIBRARY_FILE_NAME = "mermaid.min.js"
+DIAGRAM_FENCE_PATTERN = re.compile(r"^\s*(```|~~~)\s*mermaid\b", re.MULTILINE)
 STATUS_LABEL_SYMBOLS = {"planned": "🕓", "partial": "◐", "implemented": "✅"}
 
 
@@ -54,6 +60,9 @@ TABLE_ASSETS_FOLDER_NAME = "site-tables"
 # The same for the script and the style that collapse and expand the side panels of every page.
 PANEL_ASSETS_SOURCE_FOLDER = Path(__file__).resolve().parent / "site_panel_assets"
 PANEL_ASSETS_FOLDER_NAME = "site-panels"
+
+# The traceability view of the statuses: it also lists the pending elements, and each of its tables can be searched and filtered.
+STATUS_VIEW_NAME = "implementation-status-by-epic"
 
 # The status values the indexer writes into the front matter, as the labels the home page counts.
 STATUS_LABEL_OF_VALUE = {"implemented": IMPLEMENTED_LABEL, "partial": PARTIAL_LABEL, "planned": PLANNED_LABEL}
@@ -108,7 +117,7 @@ def _split_leading_title(body_text: str, element_name: str) -> tuple[str, str]:
     return f"# {element_name}\n\n", body_text
 
 
-def _metadata_table(front_matter: dict, links: LinkTargets, page_path: str) -> str:
+def _metadata_table(front_matter: dict, links: LinkTargets, page_path: str, leading_rows: tuple = ()) -> str:
     rows = [(key, front_matter[key]) for key in METADATA_KEYS_SHOWN if key in front_matter and key != "capability"]
     status_label = implementation_status_label(front_matter)
     if status_label:
@@ -142,6 +151,7 @@ def _metadata_table(front_matter: dict, links: LinkTargets, page_path: str) -> s
             rows.append(("prerequisite", str(prerequisite)))
     if front_matter.get("requires"):
         rows.append(("requires", ", ".join(links.link("elements", name, page_path) for name in front_matter["requires"])))
+    rows = list(leading_rows) + rows
     guiding_rows = [row for row in rows if row[0] in GUIDING_PROPERTY_NAMES]
     secondary_rows = [row for row in rows if row[0] not in GUIDING_PROPERTY_NAMES]
     return (_properties_table(guiding_rows) if guiding_rows else "") + _folded_properties(secondary_rows)
@@ -214,8 +224,16 @@ def _data_section(element_folder: Path, front_matter: dict, entities: dict[str, 
     return ""
 
 
-def _load_entity_definitions(specifications_root: Path) -> dict[str, EntityDefinition]:
-    entities: dict[str, EntityDefinition] = {}
+class LoadedEntityDefinitions(dict):
+    """{entity name: definition}, with the page of each entity whose page is not under the entity definitions folder."""
+
+    def __init__(self):
+        super().__init__()
+        self.pages: dict[str, str] = {}
+
+
+def _load_entity_definitions(specifications_root: Path) -> LoadedEntityDefinitions:
+    entities = LoadedEntityDefinitions()
     type_folder = specifications_root / ELEMENT_TYPE_ENTITY_DEFINITIONS
     if type_folder.exists():
         for entity_folder in sorted(path for path in type_folder.iterdir() if (path / ENTITY_DEFINITION_FILE_NAME).exists()):
@@ -226,7 +244,8 @@ def _load_entity_definitions(specifications_root: Path) -> dict[str, EntityDefin
 def _entity_link(entity_name: str, entities: dict[str, EntityDefinition], page_path: str) -> str:
     if entity_name not in entities:
         return entity_name
-    return f"[{entity_name}]({os.path.relpath(f'{ELEMENT_TYPE_ENTITY_DEFINITIONS}/{entity_name}.md', os.path.dirname(page_path))})"
+    target = getattr(entities, "pages", {}).get(entity_name, f"{ELEMENT_TYPE_ENTITY_DEFINITIONS}/{entity_name}.md")
+    return f"[{entity_name}]({os.path.relpath(target, os.path.dirname(page_path))})"
 
 
 def _render_data_references(body_text: str, entities: dict[str, EntityDefinition], page_path: str) -> str:
@@ -329,7 +348,8 @@ def _collect_link_targets(openspec_folder: Path) -> LinkTargets:
     return links
 
 
-def _stage_change_pages(openspec_folder: Path, docs_folder: Path, links: LinkTargets) -> list[str]:
+def _stage_change_pages(openspec_folder: Path, docs_folder: Path, links: LinkTargets,
+                        pending_elements: list[PendingElement]) -> list[str]:
     """Write one page per archived change (proposal, epics, stories, designs, tasks); return navigation lines."""
     navigation: list[str] = []
     changes = _all_changes(openspec_folder)
@@ -375,17 +395,158 @@ def _stage_change_pages(openspec_folder: Path, docs_folder: Path, links: LinkTar
             page.write_text(_page_name_bar(shown_change_name, title) + f"# {title}\n\n" + pending_note + _metadata_table(front_matter, links, page_path) + body_text + elements_text, encoding="utf-8")
             change_pages.append((title, page_path))
         navigation.append(f"    - {change_name + ' (pending)' if change_name in pending_names else change_name}:")
+        # A page has one menu title. A new element is listed as a page under its type, so here it is a link (the built .html address)
+        # with its own title; an element that modifies an applied one is listed only here, as the page itself.
+        change_pages += [(element.menu_title, element.page_path.removesuffix(".md") + ".html" if element.is_new else element.page_path)
+                         for element in pending_elements if element.change_name == change_name]
         navigation += [f"      - '{title}': {page_path}" for title, page_path in change_pages]
     return navigation
 
 
+@dataclass(frozen=True)
+class PendingElement:
+    """A specification element as a pending change describes it, and the page it gets."""
+    change_name: str
+    element_type: str
+    element_name: str
+    folder: Path
+    is_new: bool
+
+    # spec: show-elements-of-pending-changes :: Say the type of each pending element in the menu
+    @property
+    def menu_title(self) -> str:
+        """The title of the element under its change, which starts with its type."""
+        type_label = ELEMENT_TYPE_SINGULAR_LABELS[self.element_type].replace("-", " ").capitalize()
+        return f"{type_label}: {self.element_name} (pending)"
+
+    @property
+    def page_path(self) -> str:
+        return f"changes/{self.change_name}/elements/{self.element_type}/{self.element_name}.md"
+
+
+# spec: show-elements-of-pending-changes :: List new pending elements by type
+def _collect_pending_elements(openspec_folder: Path, links: LinkTargets, entities: LoadedEntityDefinitions) -> list[PendingElement]:
+    """Return the elements of the pending changes, and make names and entities that are not applied yet link to their pending pages."""
+    pending_elements: list[PendingElement] = []
+    for change_name, change_folder in _pending_changes(openspec_folder):
+        change_specifications = change_folder / SPECIFICATIONS_FOLDER_NAME
+        for element_type in ALL_ELEMENT_TYPES:
+            for specification_file in sorted((change_specifications / element_type).glob(f"*/{SPECIFICATION_FILE_NAME}")):
+                name = specification_file.parent.name
+                applied = openspec_folder / SPECIFICATIONS_FOLDER_NAME / element_type / name / SPECIFICATION_FILE_NAME
+                element = PendingElement(change_name, element_type, name, specification_file.parent, not applied.exists())
+                pending_elements.append(element)
+                if element.is_new:
+                    links.elements.setdefault(name, element.page_path)
+        for name, definition in _load_entity_definitions(change_specifications).items():
+            if name not in entities:
+                entities[name] = definition
+                entities.pages[name] = f"changes/{change_name}/elements/{ELEMENT_TYPE_ENTITY_DEFINITIONS}/{name}.md"
+    return pending_elements
+
+
+def _count_tasks(change_folder: Path) -> tuple[int, int]:
+    """Return (done, all) of the checkboxes in the change's tasks file."""
+    tasks_file = change_folder / "tasks.md"
+    marks = re.findall(r"^\s*- \[([ xX])\]", tasks_file.read_text(encoding="utf-8"), re.MULTILINE) if tasks_file.exists() else []
+    return sum(mark != " " for mark in marks), len(marks)
+
+
+# spec: show-elements-of-pending-changes :: State that a pending element is not applied
+def _pending_state(change_folder: Path) -> str:
+    done, total = _count_tasks(change_folder)
+    return f"{STATUS_LABEL_SYMBOLS['planned']} Pending change, not applied (tasks done: {done} of {total})"
+
+
+def _epic_names_of_stories(change_folder: Path, story_names: list[str]) -> list[str]:
+    """Return the epics of the named user stories of a change, once each, in the order of the stories."""
+    epic_names: list[str] = []
+    for story_name in story_names:
+        story_file = change_folder / "stories" / f"{story_name}.md"
+        if story_file.exists():
+            epic_name = split_front_matter(story_file.read_text(encoding="utf-8"))[0].get("epic")
+            if epic_name and str(epic_name) not in epic_names:
+                epic_names.append(str(epic_name))
+    return epic_names
+
+
+# spec: show-elements-of-pending-changes :: Show pending elements on the status page
+def _pending_status_rows(pending_elements: list[PendingElement], links: LinkTargets, page_path: str) -> list[list[str]]:
+    """Return one row for each epic and pending element: epic, element type, element, change and tasks done."""
+    rows: list[list[str]] = []
+    for element in pending_elements:
+        change_folder = element.folder.parents[2]
+        front_matter = split_front_matter((element.folder / SPECIFICATION_FILE_NAME).read_text(encoding="utf-8"))[0]
+        epic_names = _epic_names_of_stories(change_folder, [str(name) for name in front_matter.get("stories") or []])
+        done, total = _count_tasks(change_folder)
+        target = os.path.relpath(element.page_path, os.path.dirname(page_path) or ".")
+        for epic_name in epic_names or [""]:
+            rows.append([links.link("epics", epic_name, page_path) if epic_name else "", element.element_type,
+                         f"[{element.element_name}]({target})", links.link("changes", element.change_name, page_path), f"{done} of {total}"])
+    return sorted(rows, key=lambda row: (row[0], row[1], row[2]))
+
+
+# spec: show-elements-of-pending-changes :: Link a pending element to its related pages
+def _pending_property_rows(element: PendingElement, front_matter: dict, links: LinkTargets) -> list[tuple[str, str]]:
+    """Return the state of a pending element and the links to its change, user stories and epics."""
+    change_folder = element.folder.parents[2]
+    rows = [("implementation", _pending_state(change_folder)), ("change", links.link("changes", element.change_name, element.page_path))]
+    story_names = [str(name) for name in front_matter.get("stories") or []]
+    epic_names = _epic_names_of_stories(change_folder, story_names)
+    if story_names:
+        rows.append(("user stories", "<br>".join(links.link("stories", name, element.page_path) for name in story_names)))
+    if epic_names:
+        rows.append(("epic", "<br>".join(links.link("epics", name, element.page_path) for name in epic_names)))
+    return rows
+
+
+# spec: show-elements-of-pending-changes :: Link a pending element to its related pages
+def _pending_capability_features(capability_name: str, page_path: str, openspec_folder: Path,
+                                 pending_elements: list[PendingElement], links: LinkTargets) -> str:
+    """Return the list of the capability's features, applied and pending, each with a link and its state."""
+    lines: dict[str, str] = {}
+    for name in _features_by_capability(openspec_folder).get(capability_name, []):
+        status_label = _status_of_feature(openspec_folder, name)
+        lines[name] = f"- {links.link('elements', name, page_path)}" + (f": {status_label}" if status_label else "")
+    for element in pending_elements:
+        if element.element_type != ELEMENT_TYPE_FEATURES:
+            continue
+        front_matter = split_front_matter((element.folder / SPECIFICATION_FILE_NAME).read_text(encoding="utf-8"))[0]
+        if front_matter.get("capability") == capability_name:
+            target = os.path.relpath(element.page_path, os.path.dirname(page_path))
+            lines[element.element_name] = f"- [{element.element_name}]({target}): {_pending_state(element.folder.parents[2])}"
+    listed = "\n".join(lines.values()) if lines else "No feature is specified for this capability yet."
+    return f"\n\n## Features of this capability\n\n{listed}\n"
+
+
+# spec: show-elements-of-pending-changes :: Page for each pending element
+# spec: show-elements-of-pending-changes :: Keep applied pages unchanged
+def _stage_pending_element_pages(pending_elements: list[PendingElement], docs_folder: Path, links: LinkTargets,
+                                 entities: LoadedEntityDefinitions, openspec_folder: Path) -> None:
+    """Write a page for each element of a pending change, under that change, so applied pages stay as they are."""
+    for element in pending_elements:
+        front_matter, body_text = split_front_matter((element.folder / SPECIFICATION_FILE_NAME).read_text(encoding="utf-8"))
+        title_heading, body_text = _split_leading_title(body_text, element.element_name)
+        page = docs_folder / element.page_path
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(_page_name_bar(f"{element.change_name} (pending)", element.element_type, element.element_name) + title_heading
+                        + _metadata_table(front_matter, links, element.page_path, tuple(_pending_property_rows(element, front_matter, links)))
+                        + _render_data_references(body_text, entities, element.page_path)
+                        + (_pending_capability_features(element.element_name, element.page_path, openspec_folder, pending_elements, links)
+                           if element.element_type == ELEMENT_TYPE_CAPABILITIES else "")
+                        + _data_section(element.folder, front_matter, entities, element.page_path), encoding="utf-8")
+
+
+# The script it copies implements this requirement; the indexer does not read markers there.
+# spec: show-elements-of-pending-changes :: Search, sort and filter the status page tables
 def _stage_table_assets(docs_folder: Path, sortable_pages: list[str]) -> None:
     """Copy the script and the style that sort and filter the list pages into the site, and tell the script which pages they are."""
     assets_folder = docs_folder / TABLE_ASSETS_FOLDER_NAME
     assets_folder.mkdir(parents=True, exist_ok=True)
     for asset_name in ("site_tables.js", "site_tables.css"):
         shutil.copy2(TABLE_ASSETS_SOURCE_FOLDER / asset_name, assets_folder / asset_name)
-    (assets_folder / "site_tables_config.js").write_text(f"window.veloiqSortableTablePages = {json.dumps(sortable_pages)};\n", encoding="utf-8")
+    (assets_folder / "site_tables_config.js").write_text(f"window.veloiqSortableTablePages = {json.dumps(sortable_pages)};\n"
+                                                         f"window.veloiqFilterEveryTablePages = {json.dumps([STATUS_VIEW_NAME + '.html'])};\n", encoding="utf-8")
 
 
 # The script and the styles it copies implement these requirements; the markers are here because the indexer does not read them there.
@@ -424,6 +585,17 @@ def _theme_configuration(color_mode_switch_name: str) -> str:
     return f"theme:\n  name: material\n  features:\n    - navigation.top\n    - navigation.footer\n  palette:\n{palette}"
 
 
+# spec: show-documentation-site-diagrams-offline :: Bundled diagram library
+def _diagram_script_line(docs_folder: Path) -> str:
+    """Copy the diagram library into a site that has a diagram and return the line that lists it; empty for a site without diagrams."""
+    if not any(DIAGRAM_FENCE_PATTERN.search(page.read_text(encoding="utf-8")) for page in docs_folder.rglob("*.md")):
+        return ""
+    shutil.copytree(DIAGRAM_ASSETS_SOURCE_FOLDER, docs_folder / DIAGRAM_ASSETS_FOLDER_NAME)
+    return f"  - {DIAGRAM_ASSETS_FOLDER_NAME}/{DIAGRAM_LIBRARY_FILE_NAME}\n"
+
+
+# spec: format-pending-change-notice :: Pending notice as a warning
+# spec: count-pending-elements-on-home-page :: Pending count by element type
 def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_name: str, color_mode_switch_name: str = "") -> Path:
     """Write the MkDocs project (docs folder and mkdocs.yml) into staging_folder; return the mkdocs.yml path."""
     docs_folder = staging_folder / "docs"
@@ -436,12 +608,15 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
     entities = _load_entity_definitions(specifications_root)
     navigation: list[str] = ["  - Home: index.md"]
     home_rows: list[tuple[str, int, Counter]] = []
+    pending_counts: dict[str, int] = {}
     table_links = TableLinks(
         elements={f"{page.split('/', 1)[0]}/{name}": page for name, page in links.elements.items()}, changes=dict(links.changes), epics=dict(links.epics))
+    pending_elements = _collect_pending_elements(openspec_folder, links, entities)
     for element_type in ALL_ELEMENT_TYPES:
         type_folder = specifications_root / element_type
         element_folders = sorted(path for path in type_folder.iterdir() if (path / SPECIFICATION_FILE_NAME).exists()) if type_folder.exists() else []
-        if not element_folders:
+        new_pending = [element for element in pending_elements if element.element_type == element_type and element.is_new]
+        if not element_folders and not new_pending:
             continue
         navigation.append(f"  - {element_type}:")
         status_counts: Counter = Counter()
@@ -461,8 +636,12 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
             for extra_file in sorted(element_folder.iterdir()):
                 if extra_file.is_file() and extra_file.name != SPECIFICATION_FILE_NAME:
                     shutil.copy2(extra_file, page.parent / f"{element_folder.name}-{extra_file.name}")
+        navigation += [f"    - '{element.element_name} (pending)': {element.page_path}" for element in new_pending]
+        if new_pending:
+            pending_counts[element_type] = len({element.element_name for element in new_pending})
         home_rows.append((element_type, len(element_folders), status_counts))
-    navigation += _stage_change_pages(openspec_folder, docs_folder, links)
+    _stage_pending_element_pages(pending_elements, docs_folder, links, entities, openspec_folder)
+    navigation += _stage_change_pages(openspec_folder, docs_folder, links, pending_elements)
     for extra_name, source_path in ((CHANGELOG_FILE_NAME, openspec_folder / CHANGELOG_FILE_NAME),):
         if source_path.exists():
             (docs_folder / extra_name).write_text(render_changelog_page(source_path.read_text(encoding="utf-8"), table_links, extra_name), encoding="utf-8")
@@ -471,13 +650,18 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
     if reverse_views_folder.exists():
         navigation.append("  - Traceability:")
         for view_file in sorted(reverse_views_folder.glob("*.md")):
-            if view_file.stem in TABLE_RENDERERS:
+            if view_file.stem == STATUS_VIEW_NAME:
+                pending_total = len({(element.element_type, element.element_name) for element in pending_elements})
+                (docs_folder / view_file.name).write_text(render_status_view(
+                    view_file.read_text(encoding="utf-8"), table_links, view_file.name,
+                    _pending_status_rows(pending_elements, links, view_file.name), pending_total), encoding="utf-8")
+            elif view_file.stem in TABLE_RENDERERS:
                 (docs_folder / view_file.name).write_text(TABLE_RENDERERS[view_file.stem](view_file.read_text(encoding="utf-8"), table_links, view_file.name), encoding="utf-8")
             else:
                 view_text = _link_names_in_lists(view_file.read_text(encoding="utf-8"), links, view_file.name)
                 (docs_folder / view_file.name).write_text(_link_epic_headings(view_text, links, view_file.name), encoding="utf-8")
             navigation.append(f"    - {view_file.stem}: {view_file.name}")
-    (docs_folder / "index.md").write_text(render_home_page(site_name, home_rows), encoding="utf-8")
+    (docs_folder / "index.md").write_text(render_home_page(site_name, home_rows, pending_counts), encoding="utf-8")
     sortable_pages = [f"{Path(CHANGELOG_FILE_NAME).stem}.html"] + [f"{stem}.html" for stem in TABLE_RENDERERS if (docs_folder / f"{stem}.md").exists()]
     _stage_table_assets(docs_folder, sortable_pages)
     _stage_panel_assets(docs_folder)
@@ -485,7 +669,7 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
     configuration_file.write_text(
         f"site_name: {site_name}\nuse_directory_urls: false\n{_theme_configuration(color_mode_switch_name)}{_search_configuration(docs_folder)}{MERMAID_FENCE_CONFIGURATION}"
         f"extra_css:\n  - {TABLE_ASSETS_FOLDER_NAME}/site_tables.css\n  - {PANEL_ASSETS_FOLDER_NAME}/collapse_side_panels.css\n  - {PANEL_ASSETS_FOLDER_NAME}/page_name_bar.css\n  - {PANEL_ASSETS_FOLDER_NAME}/folded_properties.css\nextra_javascript:\n  - {TABLE_ASSETS_FOLDER_NAME}/site_tables_config.js\n"
-        f"  - {TABLE_ASSETS_FOLDER_NAME}/site_tables.js\n  - {PANEL_ASSETS_FOLDER_NAME}/collapse_side_panels.js\nnav:\n" + "\n".join(navigation) + "\n",
+        f"  - {TABLE_ASSETS_FOLDER_NAME}/site_tables.js\n  - {PANEL_ASSETS_FOLDER_NAME}/collapse_side_panels.js\n{_diagram_script_line(docs_folder)}nav:\n" + "\n".join(navigation) + "\n",
         encoding="utf-8")
     return configuration_file
 

@@ -67,16 +67,21 @@ def _split_sections(text: str) -> tuple[list[str], list[tuple[str, list[str]]]]:
     return before, sections
 
 
-def render_home_page(site_name: str, rows: list[tuple[str, int, Counter]]) -> str:
+def render_home_page(site_name: str, rows: list[tuple[str, int, Counter]], pending_counts: dict[str, int] | None = None) -> str:
     """The home page: what the specification has, by element type, with how much of it is built.
 
     :param rows: ``(element type, number of elements, counts by implementation status)``; the counts are empty for a type that is not built.
+    :param pending_counts: ``{element type: new elements of pending changes}``; empty leaves the column out.
     """
     has_status = any(counts for _type, _total, counts in rows)
     headers = ["Element type", "Elements"] + (["Implemented", "Partial", "Planned"] if has_status else [])
     table_rows = [[element_type, str(total)] + ([str(counts.get(IMPLEMENTED_LABEL, 0)) if counts else "", str(counts.get(PARTIAL_LABEL, 0)) if counts else "",
                                                 str(counts.get(PLANNED_LABEL, 0)) if counts else ""] if has_status else [])
                   for element_type, total, counts in rows]
+    if pending_counts:
+        headers.append("Pending")
+        for table_row, (element_type, _total, _counts) in zip(table_rows, rows):
+            table_row.append(str(pending_counts.get(element_type, 0)))
     return f"# {site_name}\n\nProduct Specification, current state at this version.\n\n" + _table(headers, table_rows) + "\n"
 
 
@@ -150,7 +155,9 @@ def split_status_label(label: str) -> tuple[str, str]:
     return label, ""
 
 
-def render_status_view(text: str, links: TableLinks, page_path: str) -> str:
+# spec: show-elements-of-pending-changes :: Show pending elements on the status page
+def render_status_view(text: str, links: TableLinks, page_path: str, pending_rows: list[list[str]] | None = None,
+                       pending_total: int = 0) -> str:
     """The implementation status by epic: a summary of the statuses, then one row for each epic and element."""
     before, sections = _split_sections(text)
     rows: list[list[str]] = []
@@ -171,8 +178,14 @@ def render_status_view(text: str, links: TableLinks, page_path: str) -> str:
                 counts[status] += 1
             rows.append([links.link("epics", epic, epic, page_path), element_key.split("/", 1)[0], _element_link(links, element_key, page_path), status, detail])
     intro = "\n".join(line for line in before if line.strip())
-    summary = _table(["Status", "Elements"], [[label, str(counts.get(label, 0))] for label in (IMPLEMENTED_LABEL, PARTIAL_LABEL, PLANNED_LABEL)])
+    summary_rows = [[label, str(counts.get(label, 0))] for label in (IMPLEMENTED_LABEL, PARTIAL_LABEL, PLANNED_LABEL)]
+    if pending_rows:
+        summary_rows.append(["Pending, not applied", str(pending_total)])
+    # The wrapper tells site_tables.js that the counts get no search, sorting or filters.
+    summary = f'<div class="site-summary-table" markdown="1">\n\n{_table(["Status", "Elements"], summary_rows)}\n\n</div>'
     table = _table(["Epic", "Element type", "Element", "Status", "Detail"], rows) if rows else "No element has a status yet."
+    if pending_rows:
+        table += "\n\n## Pending, not applied\n\n" + _table(["Epic", "Element type", "Element", "Change", "Tasks done"], pending_rows)
     return f"{intro}\n\n{summary}\n\n{table}\n" + ("\n" + "\n".join(unparsed) + "\n" if unparsed else "")
 
 

@@ -133,6 +133,8 @@ Whether an element is built, and in which product version, is computed from evid
 - Element pages and change pages start with a name bar (type and name, or change and page title) that stays under the header while scrolling.
 - The site can be searched when served or opened from disk, has a light and dark switch (its name can be set as `[documentation] color_mode_switch_name`),
   a back to top button and previous and next page links. Secondary properties are folded below the properties table.
+- Each element of a pending change has its own page, listed under its change and, when it is new, under its element type, marked as pending.
+- A site with Mermaid diagrams includes the diagram library, so diagrams are drawn without network access.
 - On every page the left menu and the table of contents can each be collapsed to a narrow column and expanded again; the browser remembers the state. The page uses the full window width. Narrow windows keep the theme's drawer (the script is bundled with the site and needs no network).
 
 ### Requirements implemented in another application, or set by hand

@@ -1205,3 +1205,78 @@ def test_site_folds_the_secondary_properties_below_the_guiding_ones(tmp_path):
     guiding, folded = page.split('<details class="site-folded-properties" markdown="1">')
     assert "| capability |" in guiding and "| created |" not in guiding
     assert "<summary>type · created</summary>" in folded and "| created | 2026-01-01 |" in folded
+
+
+@pytest.mark.parametrize("specification_text, has_diagram", [
+    ("## Purpose\n\n```mermaid\nflowchart LR\n  a --> b\n```\n", True),
+    ("## Purpose\n\nThe word mermaid in a sentence.\n", False),
+])
+def test_site_includes_the_diagram_library_only_when_it_has_a_diagram(tmp_path, specification_text, has_diagram):
+    openspec = tmp_path / "openspec"
+    write_element(openspec, "features", "drawn-feature", {"name": "drawn-feature", "type": "feature"}, specification_text)
+    write_file(openspec / "CHANGELOG.md", "# Changelog\n")
+    configuration = stage_documentation_site(openspec, tmp_path / "build", "Demo 0.1.0").read_text()
+    assert ("  - site-diagrams/mermaid.min.js\n" in configuration) is has_diagram
+    assert (tmp_path / "build" / "docs" / "site-diagrams" / "mermaid-LICENSE.txt").exists() is has_diagram
+
+
+def test_site_gives_the_elements_of_a_pending_change_their_own_pages_without_touching_applied_ones(tmp_path):
+    openspec = tmp_path / "openspec"
+    write_element(openspec, "features", "applied-feature", {"name": "applied-feature", "type": "feature"}, "## Purpose\n\nApplied text.\n")
+    write_file(openspec / "CHANGELOG.md", "# Changelog\n")
+    change = openspec / "changes" / "future-request"
+    write_file(change / "proposal.md", "## Why\n\nA request for a future version of the product.\n")
+    write_element(change, "features", "applied-feature", {"name": "applied-feature", "type": "features"}, "## MODIFIED Requirements\n\nPending text.\n")
+    write_element(change, "business-rules", "new-rule", {"name": "new-rule", "type": "business-rules"}, SPEC_BODY)
+    configuration = stage_documentation_site(openspec, tmp_path / "build", "Demo 0.1.0").read_text()
+    docs = tmp_path / "build" / "docs"
+    elements = docs / "changes" / "future-request" / "elements"
+    assert "future-request (pending) › business-rules › new-rule" in (elements / "business-rules" / "new-rule.md").read_text()
+    assert "'new-rule (pending)': changes/future-request/elements/business-rules/new-rule.md\n" in configuration
+    assert "'Business rule: new-rule (pending)': changes/future-request/elements/business-rules/new-rule.html\n" in configuration
+    assert "Pending text." in (elements / "features" / "applied-feature.md").read_text()
+    assert "Pending text." not in (docs / "features" / "applied-feature.md").read_text()
+    assert "'Feature: applied-feature (pending)': changes/future-request/elements/features/applied-feature.md\n" in configuration
+    home = (docs / "index.md").read_text()
+    assert "| Element type | Elements | Pending |" in home and "| features | 1 | 0 |" in home and "| business-rules | 0 | 1 |" in home
+    assert "  - admonition\n" in configuration
+
+
+def test_site_states_that_a_pending_element_is_not_applied_and_links_it_to_its_related_pages(tmp_path):
+    openspec = tmp_path / "openspec"
+    write_file(openspec / "CHANGELOG.md", "# Changelog\n")
+    change = openspec / "changes" / "future-request"
+    write_file(change / "proposal.md", "## Why\n\nA request for a future version of the product.\n")
+    write_file(change / "tasks.md", "- [x] 1.1 Done\n- [ ] 1.2 Open\n")
+    write_file(change / "epics" / "wanted-goal.md", "## Goal\n\nText.\n")
+    write_file(change / "stories" / "wanted-story.md", "---\nepic: wanted-goal\n---\n## User story\n\nText.\n")
+    write_element(change, "capabilities", "new-capability", {"name": "new-capability", "stories": ["wanted-story"]}, SPEC_BODY)
+    write_element(change, "features", "new-feature",
+                  {"name": "new-feature", "capability": "new-capability", "stories": ["wanted-story"]}, SPEC_BODY)
+    stage_documentation_site(openspec, tmp_path / "build", "Demo 0.1.0")
+    elements = tmp_path / "build" / "docs" / "changes" / "future-request" / "elements"
+    capability = (elements / "capabilities" / "new-capability.md").read_text()
+    feature = (elements / "features" / "new-feature.md").read_text()
+    for page in (capability, feature):
+        assert "| implementation | 🕓 Pending change, not applied (tasks done: 1 of 2) |" in page.split("<details")[0]
+        assert "(../../stories/wanted-story.md)" in page and "(../../epics/wanted-goal.md)" in page and "(../../index.md)" in page
+    assert "[new-feature](../features/new-feature.md): 🕓 Pending change" in capability
+    assert "(../capabilities/new-capability.md)" in feature
+
+
+def test_site_status_page_lists_pending_elements_and_filters_every_table(tmp_path):
+    openspec = tmp_path / "openspec"
+    write_file(openspec / "CHANGELOG.md", "# Changelog\n")
+    write_file(openspec / "reverse-views" / "implementation-status-by-epic.md", "# Implementation status by epic\n")
+    change = openspec / "changes" / "future-request"
+    write_file(change / "proposal.md", "## Why\n\nA request for a future version of the product.\n")
+    write_file(change / "epics" / "wanted-goal.md", "## Goal\n\nText.\n")
+    write_file(change / "stories" / "wanted-story.md", "---\nepic: wanted-goal\n---\n## User story\n\nText.\n")
+    write_element(change, "features", "new-feature", {"name": "new-feature", "stories": ["wanted-story"]}, SPEC_BODY)
+    stage_documentation_site(openspec, tmp_path / "build", "Demo 0.1.0")
+    docs = tmp_path / "build" / "docs"
+    page = (docs / "implementation-status-by-epic.md").read_text()
+    assert "| Pending, not applied | 1 |" in page and "| Planned | 0 |" in page
+    assert page.split('<div class="site-summary-table" markdown="1">')[1].split("</div>")[0].count("| Status | Elements |") == 1
+    assert "[new-feature](changes/future-request/elements/features/new-feature.md)" in page and "wanted-goal" in page
+    assert 'veloiqFilterEveryTablePages = ["implementation-status-by-epic.html"]' in (docs / "site-tables" / "site_tables_config.js").read_text()

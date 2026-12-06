@@ -2,6 +2,10 @@
 
 ## v0.9.10
 
+- count-pending-elements-on-documentation-home-page (2026-12-05): added features/count-pending-elements-on-home-page
+- format-documentation-site-pending-notice (2026-12-05): added features/format-pending-change-notice
+- show-pending-elements-on-documentation-site (2026-12-05): added features/show-elements-of-pending-changes
+- bundle-documentation-site-diagram-library (2026-12-05): added features/show-documentation-site-diagrams-offline
 - add-documentation-site-page-navigation-controls (2026-12-05): added features/navigate-documentation-site-pages; modified capabilities/read-specifications-on-documentation-site
 - add-dark-mode-to-documentation-site (2026-12-05): added features/switch-documentation-site-colour-mode; modified capabilities/read-specifications-on-documentation-site
 - fold-secondary-documentation-site-properties (2026-12-05): added features/fold-secondary-element-properties; modified capabilities/read-specifications-on-documentation-site

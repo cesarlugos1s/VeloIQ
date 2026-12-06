@@ -5,6 +5,7 @@
  * traceability views. The home page is not one of them: its few rows are fixed.
  * Sorting: a click on a column header sorts by it (numbers as numbers, anything else as text), a second click reverses it.
  * Filtering: a table of ten rows or more gets a text box that keeps the rows containing the text, and a list for each column that has only a few values.
+ * Pages named in window.veloiqFilterEveryTablePages get all of it on every table, with a list for every column.
  * Self-contained: no library and nothing loaded from the network.
  */
 (function () {
@@ -30,8 +31,11 @@
     return element;
   }
 
-  function enhanceTable(table) {
-    if (table.getAttribute("data-site-table") || !table.tHead || !table.tBodies.length || table.tBodies[0].rows.length < MINIMUM_ROWS_TO_SORT) { return; }
+  // spec: show-elements-of-pending-changes :: Search, sort and filter the status page tables
+  // everyTable: the page asks for the search, the sorting and a filter for each column on every table, however few its rows.
+  function enhanceTable(table, everyTable) {
+    if (table.getAttribute("data-site-table") || !table.tHead || !table.tBodies.length || table.closest(".site-summary-table")) { return; }
+    if (!everyTable && table.tBodies[0].rows.length < MINIMUM_ROWS_TO_SORT) { return; }
     table.setAttribute("data-site-table", "1");
     var headers = Array.prototype.slice.call(table.tHead.rows[0].cells);
     var body = table.tBodies[0];
@@ -82,7 +86,7 @@
       });
     });
 
-    if (rows.length < MINIMUM_ROWS_TO_FILTER) { return; }
+    if (!everyTable && rows.length < MINIMUM_ROWS_TO_FILTER) { return; }
     var bar = createElement("div", "site-table-filters");
     textFilter = createElement("input", "site-table-filter-text");
     textFilter.type = "search";
@@ -94,7 +98,7 @@
       var values = {};
       texts.forEach(function (cells) { values[cells[column] || ""] = true; });
       var distinct = Object.keys(values).sort(function (first, second) { return compareValues(first, second, false); });
-      if (distinct.length < 2 || distinct.length > MAXIMUM_VALUES_IN_A_COLUMN_LIST) { return; }
+      if (!everyTable && (distinct.length < 2 || distinct.length > MAXIMUM_VALUES_IN_A_COLUMN_LIST)) { return; }
       var select = createElement("select", "site-table-filter-column");
       select.setAttribute("aria-label", "Filter by " + textOf(header));
       select.appendChild(createElement("option", "", textOf(header) + ": all")).value = "";
@@ -123,7 +127,8 @@
     var pages = window.veloiqSortableTablePages || [];
     var page = decodeURIComponent(window.location.pathname.split("/").pop() || "");
     if (pages.indexOf(page) === -1) { return; }
-    Array.prototype.forEach.call(document.querySelectorAll(".md-typeset table"), enhanceTable);
+    var everyTable = (window.veloiqFilterEveryTablePages || []).indexOf(page) !== -1;
+    Array.prototype.forEach.call(document.querySelectorAll(".md-typeset table"), function (table) { enhanceTable(table, everyTable); });
   }
 
   // Material can swap the page without a reload (instant navigation): its document$ stream then says so.

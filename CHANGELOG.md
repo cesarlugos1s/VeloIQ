@@ -11,6 +11,12 @@ All notable changes to **veloiq-framework** and **@juicemantics/veloiq-ui** are 
 
 ### Added
 
+- **Pending counts and notices on the documentation site** — the home page counts the new elements of pending changes, and the
+  pending change notice is shown as a warning box.
+- **Pending specification elements on the documentation site** — the capabilities, features and other elements of changes that
+  are not applied yet have pages, marked as pending.
+- **Diagrams without internet access on the documentation site** — a site with diagrams includes the Mermaid library, which also
+  keeps search working on those pages offline.
 - **Easier reading of the documentation site** — search works when the site is opened from disk, secondary properties are
   folded, there is a light and dark switch, a back to top button and previous and next page links.
 - **Titles first on the documentation site** — element pages show their title above the properties table, like the pages of a
