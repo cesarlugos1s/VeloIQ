@@ -179,6 +179,10 @@ Put content that does not fit a requirement (journey steps, rule JSON) in an ext
 To rename an element, remove the old one (a `## REMOVED Requirements` delta) and add the new one in the same change;
 `veloiq docs change apply` handles the front matter OpenSpec would otherwise refuse to retire.
 
+## Change of each requirement
+
+On the documentation site, an element page shows under each requirement a line such as "Introduced by change X; modified by Y", each name linking to the change page. It is read from the `ADDED` and `MODIFIED` sections of the element's delta specification in the archived changes, so no file or format changes; a requirement that no archived change lists shows no line. Use it to tell the requirements of one stage from those of another.
+
 ## Help documents
 
 `veloiq docs help sync` writes a draft per feature and journey from its purpose, requirements and scenarios. Complete the

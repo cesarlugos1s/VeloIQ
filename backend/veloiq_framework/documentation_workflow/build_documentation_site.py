@@ -16,6 +16,7 @@ from pathlib import Path
 from veloiq_framework.documentation_workflow.data_specification_tables import EntityDefinition, read_entity_definition
 from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import find_element_folder, list_element_folders, modules_of_change
 from veloiq_framework.documentation_workflow.index_code_markers_for_specifications import implementation_status_label
+from veloiq_framework.documentation_workflow.list_changes_of_each_requirement import ChangesOfRequirement, list_changes_of_each_requirement
 from veloiq_framework.documentation_workflow.documentation_settings import read_documentation_settings
 from veloiq_framework.documentation_workflow.documentation_site_tables import (
     IMPLEMENTED_LABEL, PARTIAL_LABEL, PLANNED_LABEL, TABLE_RENDERERS, TableLinks, render_changelog_page, render_home_page, render_status_view,
@@ -279,6 +280,28 @@ def _render_data_references(body_text: str, entities: dict[str, EntityDefinition
         else:
             rendered.append(line)
     return "\n".join(rendered) + ("\n" if body_text.endswith("\n") else "")
+
+
+# spec: show-the-change-of-each-requirement-on-element-pages :: Change of each requirement
+def _show_changes_of_requirements(body_text: str, changes_of_requirement: dict[str, ChangesOfRequirement], links: LinkTargets, page_path: str) -> str:
+    """Add, under each requirement heading, a line naming the change that added it and the changes that modified it."""
+    if not changes_of_requirement:
+        return body_text
+    shown_lines: list[str] = []
+    for line in body_text.split("\n"):
+        shown_lines.append(line)
+        heading_match = re.match(r"^### Requirement: (.+?)\s*$", line)
+        changes = changes_of_requirement.get(heading_match.group(1)) if heading_match else None
+        if changes is None:
+            continue
+        parts = []
+        if changes.added_by:
+            parts.append(f"Introduced by change {links.link('changes', changes.added_by, page_path)}")
+        if changes.modified_by:
+            parts.append("modified by " + ", ".join(links.link("changes", name, page_path) for name in changes.modified_by))
+        if parts:
+            shown_lines += ["", "*" + "; ".join(parts) + "*", ""]
+    return "\n".join(shown_lines)
 
 
 def _features_by_capability(openspec_folder: Path) -> dict[str, list[str]]:
@@ -732,6 +755,10 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
     table_links = TableLinks(
         elements={f"{page.split('/', 1)[0]}/{name}": page for name, page in links.elements.items()}, changes=dict(links.changes), epics=dict(links.epics))
     element_modules = _modules_of_elements(openspec_folder)
+    archived_changes = _archived_changes(openspec_folder)
+    changes_of_requirements_by_element: dict[tuple[str, str], dict[str, ChangesOfRequirement]] = {
+        (element.element_type, element.name): list_changes_of_each_requirement(archived_changes, element.element_type, element.name)
+        for element_type in ALL_ELEMENT_TYPES for element in list_element_folders(specifications_root, element_type)}
     pending_elements = [replace(element, modules=tuple(element_modules.get((element.element_type, element.element_name), ())))
                         for element in _collect_pending_elements(openspec_folder, links, entities)]
     element_entries: list[tuple[str, str, str, list[str]]] = []  # (element type, menu title, page path, modules)
@@ -757,7 +784,7 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
             for module in modules:
                 module_counts.setdefault((module, element_type), [0, 0])[0] += 1
             page.write_text(_page_name_bar(element_type, *_module_name_parts(modules), element_folder.name) + title_heading
-                            + _metadata_table(front_matter, links, page_path, _module_property_rows(modules)) + _render_data_references(body_text, entities, page_path) + features_text
+                            + _metadata_table(front_matter, links, page_path, _module_property_rows(modules)) + _show_changes_of_requirements(_render_data_references(body_text, entities, page_path), changes_of_requirements_by_element.get((element_type, element_folder.name), {}), links, page_path) + features_text
                             + _data_section(element_folder, front_matter, entities, page_path), encoding="utf-8")
             element_entries.append((element_type, element_folder.name, page_path, modules))
             for extra_file in sorted(element_folder.iterdir()):

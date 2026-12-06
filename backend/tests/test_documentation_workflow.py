@@ -1373,3 +1373,28 @@ def test_status_view_has_a_module_column_only_with_modules():
     shown = render_status_view(text, TableLinks(), "status.md", [["", "features", "[a](a.md)", "c", "0 of 1"]], 1,
                                {"capabilities/take-orders": ["sales"], "features/a": ["billing"]})
     assert "| Module | Epic |" in shown and "| sales |" in shown and "| billing |" in shown
+
+
+def test_requirement_changes_are_read_from_archived_delta_specifications_and_linked_on_the_element_page(tmp_path):
+    """Each requirement names the change that introduced it and the later changes that modified it, as links."""
+    from veloiq_framework.documentation_workflow.list_changes_of_each_requirement import list_changes_of_each_requirement
+
+    def write_delta(change_folder: Path, text: str) -> None:
+        delta_file = change_folder / "specs" / "features" / "report-the-weather" / "spec.md"
+        delta_file.parent.mkdir(parents=True)
+        delta_file.write_text(text, encoding="utf-8")
+
+    first_change, second_change = tmp_path / "2026-01-01-first-weather-change", tmp_path / "2026-01-02-second-weather-change"
+    write_delta(first_change, "## ADDED Requirements\n\n### Requirement: Show temperature\nText\n\n### Requirement: Show wind\nText\n")
+    write_delta(second_change, "## MODIFIED Requirements\n\n### Requirement: Show wind\nText\n\n## ADDED Requirements\n\n### Requirement: Show rain\nText\n")
+    found = list_changes_of_each_requirement([("first-weather-change", first_change), ("second-weather-change", second_change)], "features", "report-the-weather")
+    assert found["Show temperature"].added_by == "first-weather-change" and found["Show temperature"].modified_by == []
+    assert found["Show wind"].added_by == "first-weather-change" and found["Show wind"].modified_by == ["second-weather-change"]
+    assert found["Show rain"].added_by == "second-weather-change"
+    assert list_changes_of_each_requirement([("first-weather-change", first_change)], "features", "another-element") == {}
+
+    from veloiq_framework.documentation_workflow.build_documentation_site import LinkTargets, _show_changes_of_requirements
+    links = LinkTargets(changes={"first-weather-change": "changes/first-weather-change/index.md", "second-weather-change": "changes/second-weather-change/index.md"})
+    shown = _show_changes_of_requirements("### Requirement: Show wind\nText\n", found, links, "features/report-the-weather.md")
+    assert "*Introduced by change [first-weather-change](../changes/first-weather-change/index.md); modified by [second-weather-change](../changes/second-weather-change/index.md)*" in shown
+    assert _show_changes_of_requirements("### Requirement: Show wind\nText\n", {}, links, "features/report-the-weather.md") == "### Requirement: Show wind\nText\n"

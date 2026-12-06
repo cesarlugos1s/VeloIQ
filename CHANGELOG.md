@@ -11,6 +11,7 @@ All notable changes to **veloiq-framework** and **@juicemantics/veloiq-ui** are 
 
 ### Added
 
+- [documentation] Each requirement on a documentation site element page shows the change that introduced it and the later changes that modified it, as links to the change pages, read from the archived delta specifications.
 - **Modules in specifications** — specification elements and changes can be grouped in modules (OpenSpec areas), with
   `--module` options, `veloiq docs element move`, a module-first site menu and a Module column in the traceability tables.
 - **No font downloads on the documentation site** — the site uses the reader's system fonts instead of Google Fonts.
