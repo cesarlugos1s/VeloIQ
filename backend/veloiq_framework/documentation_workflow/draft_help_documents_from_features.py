@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import find_element_folder
 from veloiq_framework.documentation_workflow.apply_documentation_change import find_archived_change_folder, list_delta_elements
 from veloiq_framework.documentation_workflow.help_document_contract import HELP_ACTION_KEYS, HELP_STATUS_DRAFT
 from veloiq_framework.documentation_workflow.specification_front_matter import join_front_matter, split_front_matter
@@ -65,8 +66,9 @@ def sync_help_documents_for_change(project_root: Path, change_name: str, overwri
     for delta in list_delta_elements(archived_folder):
         if delta.element_type not in HELP_ELEMENT_TYPES:
             continue
-        main_spec_file = openspec_root / SPECIFICATIONS_FOLDER_NAME / delta.element_type / delta.element_name / SPECIFICATION_FILE_NAME
-        if not main_spec_file.exists():
+        applied = find_element_folder(openspec_root / SPECIFICATIONS_FOLDER_NAME, delta.element_type, delta.element_name)
+        main_spec_file = applied.folder / SPECIFICATION_FILE_NAME if applied else None
+        if not main_spec_file or not main_spec_file.exists():
             continue
         draft_file = drafts_folder / f"help-{delta.element_name}.md"
         if draft_file.exists():

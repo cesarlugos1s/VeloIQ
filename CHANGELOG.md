@@ -11,6 +11,9 @@ All notable changes to **veloiq-framework** and **@juicemantics/veloiq-ui** are 
 
 ### Added
 
+- **Modules in specifications** — specification elements and changes can be grouped in modules (OpenSpec areas), with
+  `--module` options, `veloiq docs element move`, a module-first site menu and a Module column in the traceability tables.
+- **No font downloads on the documentation site** — the site uses the reader's system fonts instead of Google Fonts.
 - **Pending counts and notices on the documentation site** — the home page counts the new elements of pending changes, and the
   pending change notice is shown as a warning box.
 - **Pending specification elements on the documentation site** — the capabilities, features and other elements of changes that

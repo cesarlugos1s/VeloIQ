@@ -78,6 +78,7 @@ technical designs.
    - `veloiq docs epic new <epic-name> --change <change>`
    - `veloiq docs story new <story-name> --epic <epic> --change <change>`
    - `veloiq docs element new <type> <name> --change <change> ...` for each element.
+     Add `--module` where the product has modules (see "Modules" in `documentation-workflow.md`).
    - Write each file in English: purpose, requirements and scenarios.
 2. **Validate:** `veloiq docs change validate <change-name>`. Fix every error.
 3. **Get approval.** Show a summary of the epics, stories and elements and stop. Do not run `veloiq docs change apply` or start

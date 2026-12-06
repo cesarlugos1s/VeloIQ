@@ -14,6 +14,7 @@ from typing import Any
 
 import yaml
 
+from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import list_element_folders, remove_empty_module_folder
 from veloiq_framework.documentation_workflow.documentation_settings import read_documentation_settings
 from veloiq_framework.documentation_workflow.run_openspec_command import run_openspec_command
 from veloiq_framework.documentation_workflow.specification_front_matter import (
@@ -38,6 +39,11 @@ class DeltaElement:
     front_matter: dict[str, Any]
     adds_or_modifies: bool
     removes: bool
+    module: str = ""
+
+    def folder_under(self, specifications_root: Path) -> Path:
+        """The folder of this element under a specifications folder, in the same module."""
+        return specifications_root / self.element_type / self.module / self.element_name
 
 
 @dataclass
@@ -54,7 +60,8 @@ def list_delta_elements(change_folder: Path) -> list[DeltaElement]:
     if not specifications_folder.exists():
         return elements
     for type_folder in sorted(path for path in specifications_folder.iterdir() if path.is_dir()):
-        for element_folder in sorted(path for path in type_folder.iterdir() if path.is_dir()):
+        for element in list_element_folders(specifications_folder, type_folder.name):
+            element_folder = element.folder
             spec_file = element_folder / SPECIFICATION_FILE_NAME
             if not spec_file.exists():
                 continue
@@ -63,7 +70,7 @@ def list_delta_elements(change_folder: Path) -> list[DeltaElement]:
             elements.append(DeltaElement(
                 type_folder.name, element_folder.name, element_folder, front_matter,
                 adds_or_modifies=any(heading in text for heading in (DELTA_HEADING_ADDED, DELTA_HEADING_MODIFIED, DELTA_HEADING_RENAMED)),
-                removes=DELTA_HEADING_REMOVED in text,
+                removes=DELTA_HEADING_REMOVED in text, module=element.module,
             ))
     return elements
 
@@ -73,7 +80,7 @@ def prepare_change_for_archive(change_folder: Path, specifications_root: Path) -
     messages: list[str] = []
     removed_elements = [element for element in list_delta_elements(change_folder) if element.removes and not element.adds_or_modifies]
     for element in removed_elements:
-        main_spec_file = specifications_root / element.element_type / element.element_name / SPECIFICATION_FILE_NAME
+        main_spec_file = element.folder_under(specifications_root) / SPECIFICATION_FILE_NAME
         if main_spec_file.exists():
             _, body_text = split_front_matter(main_spec_file.read_text(encoding="utf-8"))
             main_spec_file.write_text(body_text, encoding="utf-8")
@@ -165,13 +172,14 @@ def stamp_specification_metadata(archived_folder: Path, specifications_root: Pat
     result = StampResult()
     for delta in list_delta_elements(archived_folder):
         element_label = f"{delta.element_type}/{delta.element_name}"
-        main_folder = specifications_root / delta.element_type / delta.element_name
+        main_folder = delta.folder_under(specifications_root)
         main_spec_file = main_folder / SPECIFICATION_FILE_NAME
         if not main_spec_file.exists():
             if delta.removes:
                 result.removed.append(element_label)
                 if main_folder.exists():
                     shutil.rmtree(main_folder)  # only extra files (such as rule.json) are left once OpenSpec retires the spec
+                remove_empty_module_folder(specifications_root, delta.element_type, delta.module)
             continue
         main_front_matter, body_text = split_front_matter(main_spec_file.read_text(encoding="utf-8"))
         is_new = "created" not in main_front_matter

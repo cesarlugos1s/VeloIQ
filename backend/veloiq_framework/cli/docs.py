@@ -59,16 +59,23 @@ def change():
 
 @change.command(name="new")
 @click.argument("change_name")
+@click.option("--module", "module_names", multiple=True, help="A module the change affects (repeatable).")
 @PROJECT_ROOT_OPTION
-def create_change(change_name, project_root_option):
+def create_change(change_name, module_names, project_root_option):
     """Create a change folder with the veloiq-docs schema."""
     from veloiq_framework.documentation_workflow.run_openspec_command import run_openspec_command
     project_root = _resolve_project_root(project_root_option)
     from veloiq_framework.documentation_workflow.scaffold_documentation_files import ScaffoldError, prefill_new_change_files
+    from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import MODULE_NAME_PATTERN, record_modules_of_change
+    invalid_modules = [name for name in module_names if not MODULE_NAME_PATTERN.match(name)]
+    if invalid_modules:
+        raise click.ClickException(f"Not a module name: {', '.join(invalid_modules)} (lower case words joined by hyphens or underscores).")
     result = run_openspec_command(project_root, ["new", "change", change_name, "--schema", CUSTOM_SCHEMA_NAME])
     click.echo(result.combined_output)
     if result.exit_code != 0:
         raise SystemExit(result.exit_code)
+    if module_names:
+        record_modules_of_change(project_root / OPENSPEC_FOLDER_NAME / CHANGES_FOLDER_NAME / change_name, list(module_names))
     try:
         for created in prefill_new_change_files(project_root, change_name):
             click.echo(f"  ✅ {Path(created).relative_to(project_root)}")
@@ -136,14 +143,16 @@ def element():
 @click.option("--capability", "capability_name", default=None, help="Features only: the capability the feature belongs to.")
 @click.option("--data-not-applicable", "data_not_applicable_reason", default=None,
               help="Features only: the reason the feature's requirements use no data (instead of `Data:` lines).")
+@click.option("--module", "module_name", default=None, help="The module the element is in (not for features, which take their capability's).")
 @PROJECT_ROOT_OPTION
-def create_element_command(element_type, element_name, change_name, story_names, capability_name, data_not_applicable_reason, project_root_option):
+def create_element_command(element_type, element_name, change_name, story_names, capability_name, data_not_applicable_reason, module_name,
+                           project_root_option):
     """Create the delta of a specification element with its front matter filled in; write the requirements."""
     from veloiq_framework.documentation_workflow.scaffold_documentation_files import ScaffoldError, create_element_delta
     project_root = _resolve_project_root(project_root_option)
     try:
         _echo_created(project_root, create_element_delta(project_root, change_name, element_type, element_name,
-                                                         list(story_names), capability_name, data_not_applicable_reason))
+                                                         list(story_names), capability_name, data_not_applicable_reason, module_name))
     except ScaffoldError as error:
         raise click.ClickException(str(error))
     click.echo("Next: write the Purpose and the requirements with their scenarios"
@@ -151,6 +160,27 @@ def create_element_command(element_type, element_name, change_name, story_names,
                   if element_type == "features" and not data_not_applicable_reason else "")
                + (", fill definition.md (fields and relations of the entity)" if element_type == "entity-definitions" else "")
                + ", then run `veloiq docs change validate " + change_name + "`.")
+
+
+@element.command(name="move")
+@click.argument("element_name")
+@click.option("--module", "module_name", default=None, help="The module to put the element in.")
+@click.option("--no-module", "no_module", is_flag=True, help="Take the element out of its module.")
+@PROJECT_ROOT_OPTION
+def move_element_command(element_name, module_name, no_module, project_root_option):
+    """Put an element into a module, or take it out, in the specification and in pending changes (not for features)."""
+    from veloiq_framework.documentation_workflow.scaffold_documentation_files import ScaffoldError, move_element_to_module
+    if bool(module_name) == no_module:
+        raise click.UsageError("Give either --module <name> or --no-module.")
+    project_root = _resolve_project_root(project_root_option)
+    try:
+        moved = move_element_to_module(project_root, element_name, module_name or "")
+    except ScaffoldError as error:
+        raise click.ClickException(str(error))
+    for path in moved:
+        click.echo(f"  ✅ moved to {path}")
+    if not moved:
+        click.echo("Nothing to move: it is already there.")
 
 
 @change.command(name="validate")

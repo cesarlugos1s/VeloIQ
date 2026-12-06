@@ -5,6 +5,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import (
+    ELEMENT_TYPES_IN_MODULE_FOLDERS, MODULE_NAME_PATTERN, find_element_folder, list_element_folders, modules_of_change,
+)
 from veloiq_framework.documentation_workflow.documentation_settings import PROJECT_SETTINGS_FILE_NAME
 from veloiq_framework.documentation_workflow.data_specification_tables import (
     EntityDefinition, check_data_references, existing_name_problems, find_data_references, read_entity_definition, reverse_relation_problems,
@@ -41,10 +44,8 @@ def _element_names_by_type(specifications_root: Path) -> dict[str, set[str]]:
     for type_folder in specifications_root.iterdir():
         if not type_folder.is_dir():
             continue
-        names[type_folder.name] = {
-            element_folder.name for element_folder in type_folder.iterdir()
-            if (element_folder / SPECIFICATION_FILE_NAME).exists()
-        }
+        names[type_folder.name] = {element.name for element in list_element_folders(specifications_root, type_folder.name)
+                                   if (element.folder / SPECIFICATION_FILE_NAME).exists()}
     return names
 
 
@@ -85,10 +86,8 @@ def _entity_definitions(specifications_root: Path, change_specifications_folder:
     entities: dict[str, EntityDefinition] = {}
     problems: list[DocumentationProblem] = []
     for root, is_change in ((specifications_root, False), (change_specifications_folder, True)):
-        type_folder = root / ELEMENT_TYPE_ENTITY_DEFINITIONS
-        if not type_folder.exists():
-            continue
-        for entity_folder in sorted(path for path in type_folder.iterdir() if path.is_dir()):
+        for element in list_element_folders(root, ELEMENT_TYPE_ENTITY_DEFINITIONS):
+            entity_folder = element.folder
             definition_file = entity_folder / ENTITY_DEFINITION_FILE_NAME
             location = f"specs/{ELEMENT_TYPE_ENTITY_DEFINITIONS}/{entity_folder.name}"
             if not definition_file.exists():
@@ -106,8 +105,35 @@ def _entity_definitions(specifications_root: Path, change_specifications_folder:
 
 def problems_entity_names(change_specifications_folder: Path) -> list[str]:
     """Names of the entity definitions the change carries."""
-    type_folder = change_specifications_folder / ELEMENT_TYPE_ENTITY_DEFINITIONS
-    return sorted(path.name for path in type_folder.iterdir() if path.is_dir()) if type_folder.exists() else []
+    return [element.name for element in list_element_folders(change_specifications_folder, ELEMENT_TYPE_ENTITY_DEFINITIONS)]
+
+
+# spec: record-modules-as-openspec-areas :: Module names
+# spec: record-modules-as-openspec-areas :: Module of a capability or entity definition
+def _module_problems(change_folder: Path, specifications_root: Path) -> list[DocumentationProblem]:
+    """Return the problems of the modules of a change and of the elements it carries."""
+    change_specifications_folder = change_folder / SPECIFICATIONS_FOLDER_NAME
+    problems = [DocumentationProblem(".openspec.yaml", f"module `{module}` must be lower case words joined by hyphens or underscores")
+                for module in modules_of_change(change_folder) if not MODULE_NAME_PATTERN.match(module)]
+    if not change_specifications_folder.is_dir():
+        return problems
+    for type_folder in sorted(path for path in change_specifications_folder.iterdir() if path.is_dir()):
+        seen: set[str] = set()
+        for element in list_element_folders(change_specifications_folder, type_folder.name):
+            location = f"specs/{element.folder.relative_to(change_specifications_folder).as_posix()}"
+            if element.name in seen:
+                problems.append(DocumentationProblem(location, f"`{element.name}` is in the change in more than one module"))
+            seen.add(element.name)
+            if element.module and element.element_type not in ELEMENT_TYPES_IN_MODULE_FOLDERS:
+                problems.append(DocumentationProblem(location, f"{element.element_type} do not go in module folders"))
+            elif element.module and not MODULE_NAME_PATTERN.match(element.module):
+                problems.append(DocumentationProblem(location, f"module `{element.module}` must be lower case words joined by hyphens or underscores"))
+            applied = find_element_folder(specifications_root, element.element_type, element.name)
+            if applied and applied.module != element.module:
+                # OpenSpec would create a second element at this path instead of changing the applied one.
+                expected = applied.folder.relative_to(specifications_root).as_posix()
+                problems.append(DocumentationProblem(location, f"the applied element is at specs/{expected}; use the same path here"))
+    return problems
 
 
 def validate_documentation_change(change_folder: Path, specifications_root: Path, require_feature_data: bool = True,
@@ -124,6 +150,7 @@ def validate_documentation_change(change_folder: Path, specifications_root: Path
     change_names = _element_names_by_type(change_specifications_folder)
     entities, entity_problems = _entity_definitions(specifications_root, change_specifications_folder, frozenset(declared_existing_names))
     problems += entity_problems
+    problems += _module_problems(change_folder, specifications_root)
     problems += [DocumentationProblem(PROJECT_SETTINGS_FILE_NAME, message)
                  for message in existing_name_problems(declared_existing_names, entities)]
     generated_entity_names = existing_names.get("data-model", set())
@@ -180,13 +207,14 @@ def validate_documentation_change(change_folder: Path, specifications_root: Path
                 if other_type != element_type and name in other_names:
                     problems.append(DocumentationProblem(location, f"name is already used by {other_type}/{name}"))
 
-            spec_file = change_specifications_folder / element_type / name / SPECIFICATION_FILE_NAME
+            spec_file = find_element_folder(change_specifications_folder, element_type, name).folder / SPECIFICATION_FILE_NAME
             front_matter = read_front_matter_of_file(spec_file)
             spec_text = spec_file.read_text(encoding="utf-8")
             adds_or_modifies = DELTA_HEADING_ADDED in spec_text or DELTA_HEADING_MODIFIED in spec_text
 
             if adds_or_modifies:
-                existing_spec_file = specifications_root / element_type / name / SPECIFICATION_FILE_NAME
+                applied = find_element_folder(specifications_root, element_type, name)
+                existing_spec_file = (applied.folder if applied else specifications_root / element_type / name) / SPECIFICATION_FILE_NAME
                 existing_text = existing_spec_file.read_text(encoding="utf-8") if existing_spec_file.exists() else ""
                 references = find_data_references(spec_text)
                 problems += [DocumentationProblem(location, message) for message in check_data_references(references, entities, generated_entity_names)]

@@ -10,6 +10,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import list_element_folders
 from veloiq_framework.documentation_workflow.workflow_constants import (
     ALL_ELEMENT_TYPES, ARCHIVE_FOLDER_NAME, AUTHORED_ELEMENT_TYPES, CHANGES_FOLDER_NAME, OPENSPEC_FOLDER_NAME, SPECIFICATIONS_FOLDER_NAME,
     SPECIFICATION_FILE_NAME,
@@ -65,7 +66,10 @@ DOCUMENTATION_ACTIONS: tuple[DocumentationAction, ...] = (
         "(never a number). Then add its epics and stories with the next actions, or ask Claude Code to write it with /docs-propose.",
         "veloiq docs change new {change_name}",
         (DocumentationActionInput("change_name", "Change name", placeholder="add-workload-balancing",
-                                  help_text="Descriptive kebab-case outcome name."),)),
+                                  help_text="Descriptive kebab-case outcome name."),
+         DocumentationActionInput("module_name", "Module (optional)", required=False,
+                                  help_text="The code's module folder name. Leave empty for none.")),
+        (("module_name", "--module {module_name}"),)),
     DocumentationAction(
         "new-epic", "e", "Add an epic to a change",
         "Creates the epic file with its name, type, change and today's date already filled in, and the Goal, Business value, "
@@ -98,8 +102,17 @@ DOCUMENTATION_ACTIONS: tuple[DocumentationAction, ...] = (
                                   help_text="Descriptive kebab-case name."),
          DocumentationActionInput("story_name", "Story that asks for it", SOURCE_STORIES_OF_CHANGE, required=False, depends_on="change_name"),
          DocumentationActionInput("capability_name", "Capability (features only)", required=False, placeholder="task-assignment",
-                                  help_text="Leave empty unless the element is a new feature.")),
-        (("story_name", "--story {story_name}"), ("capability_name", "--capability {capability_name}"))),
+                                  help_text="Leave empty unless the element is a new feature."),
+         DocumentationActionInput("module_name", "Module (not for features)", required=False,
+                                  help_text="Leave empty for none, and for features.")),
+        (("story_name", "--story {story_name}"), ("capability_name", "--capability {capability_name}"), ("module_name", "--module {module_name}"))),
+    DocumentationAction(
+        "move-element", "m", "Put an element into a module",
+        "Moves an element other than a feature into a module folder, in the specification and in pending changes.",
+        "When an existing element belongs to a module. Update older framework installations that read the repository first.",
+        "veloiq docs element move {element_name} --module {module_name}",
+        (DocumentationActionInput("element_name", "Element name"),
+         DocumentationActionInput("module_name", "Module", help_text="The code's module folder name."))),
     DocumentationAction(
         "validate", "v", "Validate a change",
         "Runs OpenSpec's validation and the VeloIQ checks: descriptive unique names, stories linked to epics, features "
@@ -230,8 +243,7 @@ def read_documentation_status(project_root: Path) -> DocumentationStatus:
     element_counts: dict[str, int] = {}
     specifications_root = openspec_root / SPECIFICATIONS_FOLDER_NAME
     for element_type in ALL_ELEMENT_TYPES:
-        type_folder = specifications_root / element_type
-        count = sum(1 for path in type_folder.iterdir() if (path / SPECIFICATION_FILE_NAME).exists()) if type_folder.exists() else 0
+        count = sum(1 for element in list_element_folders(specifications_root, element_type) if (element.folder / SPECIFICATION_FILE_NAME).exists())
         if count:
             element_counts[element_type] = count
     epics_by_change = {name: sorted(path.stem for path in (changes_folder / name / "epics").glob("*.md")) for name in in_progress}

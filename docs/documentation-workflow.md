@@ -134,6 +134,8 @@ Whether an element is built, and in which product version, is computed from evid
 - The site can be searched when served or opened from disk, has a light and dark switch (its name can be set as `[documentation] color_mode_switch_name`),
   a back to top button and previous and next page links. Secondary properties are folded below the properties table.
 - Each element of a pending change has its own page, listed under its change and, when it is new, under its element type, marked as pending.
+- With modules, the menu lists each module first (a change of several modules is listed once, under Multi-module Changes), and element pages, the home page and the traceability tables show the module.
+- The site uses the fonts of the reader's system and loads nothing from the network.
 - A site with Mermaid diagrams includes the diagram library, so diagrams are drawn without network access.
 - On every page the left menu and the table of contents can each be collapsed to a narrow column and expanded again; the browser remembers the state. The page uses the full window width. Narrow windows keep the theme's drawer (the script is bundled with the site and needs no network).
 
@@ -207,3 +209,19 @@ Both show the same actions, explanations and next-step advice (they read `docume
 - **Studio** (`/veloiq-studio/`, dev mode) → **Documentation** under Dev tools. Each action is a card with its
   explanation, the inputs it needs (changes in progress and applied changes appear as choices) and a **Run** button that
   streams the command's output. Documentation commands never trigger an automatic `veloiq generate`.
+
+## Modules
+
+A module is an OpenSpec area, and it is optional. Name it like the code's module folder (`exception_alert`), or in lower case words
+joined by hyphens or underscores.
+
+- **Elements** (capabilities, entity definitions, journeys, business rules, algorithms, non-functional requirements and implementation
+  elements) sit in the module's folder: `specs/<element type>/<module>/<name>`. Each is in at most one.
+  `veloiq docs element new <type> <name> --change <change> --module <module>` creates one there.
+- **Changes** name their modules, one or more, in `affected_areas` of `.openspec.yaml`: `veloiq docs change new <name> --module <module>`
+  (repeatable). Moving an element does not edit this list.
+- **Features** take their capability's module and have no module folder. Epics and user stories are listed with their changes.
+- **Existing elements** are moved with `veloiq docs element move <name> --module <module>` (or `--no-module`), which also moves them in
+  pending changes. Archived changes keep their paths.
+
+Before adding modules to a repository, update every environment that reads it: older framework versions skip module folders.

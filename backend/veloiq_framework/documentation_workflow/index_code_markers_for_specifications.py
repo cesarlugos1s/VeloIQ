@@ -21,6 +21,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import list_element_folders
 from veloiq_framework.documentation_workflow.manual_implementation_statuses import (
     ALL_REQUIREMENTS_KEY, MANUAL_STATUS_FILE_NAME, MANUAL_STATUS_IMPLEMENTED, ManualStatuses, read_manual_statuses,
 )
@@ -116,12 +117,10 @@ def _element_files(project_root: Path) -> dict[str, Path]:
     for element_type in ALL_ELEMENT_TYPES:
         if element_type == ELEMENT_TYPE_DATA_MODEL:
             continue
-        type_folder = specifications_root / element_type
-        if type_folder.exists():
-            for element_folder in sorted(path for path in type_folder.iterdir() if path.is_dir()):
-                spec_file = element_folder / SPECIFICATION_FILE_NAME
-                if spec_file.exists():
-                    element_files[f"{element_type}/{element_folder.name}"] = spec_file
+        for element in list_element_folders(specifications_root, element_type):
+            spec_file = element.folder / SPECIFICATION_FILE_NAME
+            if spec_file.exists():
+                element_files[f"{element_type}/{element.name}"] = spec_file
     return element_files
 
 
@@ -356,6 +355,7 @@ def check_code_markers(project_root: Path) -> list[str]:
     """Return problems: unresolved or ambiguous markers, and elements whose implemented-by or implementation status is out of date."""
     updates, result = compute_front_matter_updates(project_root)
     problems = list(result.unresolved_markers) + list(result.ambiguous_markers) + list(result.manual_status_problems)
-    problems += [f"{spec_file.parent.parent.name}/{spec_file.parent.name}: implemented-by or the implementation status is out of date; run `veloiq docs spec index-code`"
+    element_keys = {spec_file: element_key for element_key, spec_file in _element_files(project_root).items()}
+    problems += [f"{element_keys.get(spec_file, spec_file.parent.name)}: implemented-by or the implementation status is out of date; run `veloiq docs spec index-code`"
                  for spec_file in updates]
     return problems

@@ -15,10 +15,12 @@ from veloiq_framework.documentation_workflow.apply_documentation_change import (
     stamp_specification_metadata,
 )
 from veloiq_framework.documentation_workflow.build_documentation_site import stage_documentation_site
+from veloiq_framework.documentation_workflow.documentation_site_tables import TableLinks, render_epic_view, render_module_view, render_status_view
 from veloiq_framework.documentation_workflow.draft_help_documents_from_features import draft_help_document
 from veloiq_framework.documentation_workflow.index_code_markers_for_specifications import (
     check_code_markers, implementation_status_label, index_code_for_specifications, scan_code_markers,
 )
+from veloiq_framework.documentation_workflow.scaffold_documentation_files import ScaffoldError, create_element_delta, move_element_to_module
 from veloiq_framework.documentation_workflow.specification_front_matter import join_front_matter, split_front_matter
 from veloiq_framework.documentation_workflow.validate_documentation_change import validate_documentation_change
 
@@ -659,7 +661,7 @@ def test_terminal_explorer_documentation_screen_asks_for_values_and_builds_the_c
     assert "add-x" in asked[0]
     assert explorer._handle(ord("a"), None, 40, 120) == "veloiq docs change apply add-x --product-version 1.4.0"
     assert explorer._handle(ord("d"), None, 40, 120) == "veloiq docs spec generate-data-model"
-    assert explorer._handle(ord("n"), None, 40, 120) == "veloiq docs change new 1.4.0"
+    assert explorer._handle(ord("n"), None, 40, 120) == "veloiq docs change new 1.4.0 --module 1.4.0"
     assert explorer._handle(ord("h"), None, 40, 120) is None and "No applied change" in explorer._docs_message
 
 
@@ -938,10 +940,10 @@ def test_terminal_explorer_offers_the_epics_and_stories_of_the_chosen_change(tmp
 
     answers = iter(["empty-change"])
     assert explorer._handle(ord("t"), None, 40, 120) is None and "no epic yet" in explorer._docs_message
-    answers = iter(["add-x", "features", "bulk-reassign-tasks", "manager-sees-load", "task-assignment"])
+    answers = iter(["add-x", "features", "bulk-reassign-tasks", "manager-sees-load", "task-assignment", ""])
     assert explorer._handle(ord("l"), None, 40, 120) == \
         "veloiq docs element new features bulk-reassign-tasks --change add-x --story manager-sees-load --capability task-assignment"
-    assert "features" in prompts[-4] and "optional" in prompts[-2]
+    assert "features" in prompts[-5] and "optional" in prompts[-3]
 
 
 def test_a_story_may_name_several_design_files_and_each_must_exist(tmp_path):
@@ -1191,6 +1193,7 @@ def test_site_configures_offline_search_colour_modes_and_page_navigation_without
     for expected in ("  - search\n  - offline\n", "    - site-search/iframe-worker-shim.js\n", "navigation.top", "navigation.footer",
                      "scheme: slate", 'name: "Mode \\"switch\\""'):
         assert expected in configuration
+    assert "  font: false\n" in configuration
     assert "http" not in configuration
     assert (tmp_path / "build" / "docs" / "site-search" / "iframe-worker-LICENSE.txt").exists()
 
@@ -1280,3 +1283,93 @@ def test_site_status_page_lists_pending_elements_and_filters_every_table(tmp_pat
     assert page.split('<div class="site-summary-table" markdown="1">')[1].split("</div>")[0].count("| Status | Elements |") == 1
     assert "[new-feature](changes/future-request/elements/features/new-feature.md)" in page and "wanted-goal" in page
     assert 'veloiqFilterEveryTablePages = ["implementation-status-by-epic.html"]' in (docs / "site-tables" / "site_tables_config.js").read_text()
+
+
+# ---- modules (OpenSpec areas) ---------------------------------------------------------------------------------
+
+def make_specification_with_two_modules(root):
+    """A project whose applied capability is in a module, with a change of two modules that modifies it."""
+    openspec = root / "openspec"
+    write_file(openspec / "specs" / "capabilities" / "sales" / "take-orders" / "spec.md",
+               join_front_matter({"name": "take-orders", "type": "capability", "created": "2026-01-01"},
+                                 "## Purpose\n\nOrders.\n\n## Requirements\n\n### Requirement: Take\nThe system SHALL take.\n"))
+    write_element(openspec, "features", "cancel-order", {"capability": "take-orders", "created": "2026-01-01"})
+    write_file(openspec / "specs" / "business-rules" / "billing" / "order-limit" / "spec.md",
+               join_front_matter({"created": "2026-01-01"}, SPEC_BODY))
+    change = openspec / "changes" / "extend-orders"
+    write_file(change / "proposal.md", "## Why\n\nBecause.\n")
+    write_file(change / ".openspec.yaml", "schema: veloiq-docs\naffected_areas:\n- billing\n- sales\n")
+    write_file(change / "specs" / "business-rules" / "billing" / "order-limit" / "spec.md",
+               "## MODIFIED Requirements\n\n### Requirement: Limit\nThe system SHALL limit.\n")
+    write_file(change / "specs" / "capabilities" / "billing" / "send-invoices" / "spec.md",
+               "## ADDED Requirements\n\n### Requirement: Send\nThe system SHALL send.\n")
+    return openspec, change
+
+
+def test_elements_in_module_folders_are_found_by_validation_and_code_markers(tmp_path):
+    openspec, change = make_specification_with_two_modules(tmp_path)
+    assert validate_documentation_change(change, openspec / "specs") == []
+    write_file(tmp_path / "backend" / "app" / "orders.py", "# spec: take-orders :: Take\ndef take_order():\n    pass\n")
+    result = scan_code_markers(tmp_path)
+    assert set(result.references_by_element) == {"capabilities/take-orders"} and result.unresolved_markers == []
+
+
+def test_validation_rejects_a_path_other_than_the_applied_one_and_misplaced_modules(tmp_path):
+    openspec, change = make_specification_with_two_modules(tmp_path)
+    write_element(change, "capabilities", "take-orders", {}, "## MODIFIED Requirements\n\n### Requirement: Take\nThe system SHALL take more.\n")
+    write_file(change / "specs" / "features" / "sales" / "split-order" / "spec.md", "## ADDED Requirements\n")
+    write_file(change / ".openspec.yaml", "schema: veloiq-docs\naffected_areas:\n- Sales Team\n")
+    messages = " | ".join(str(problem) for problem in validate_documentation_change(change, openspec / "specs", require_feature_data=False))
+    assert "specs/capabilities/sales/take-orders; use the same path" in messages
+    assert "features do not go in module folders" in messages and "module `Sales Team` must be" in messages
+
+
+def test_new_and_moved_elements_follow_their_module(tmp_path):
+    openspec, change = make_specification_with_two_modules(tmp_path)
+    created = create_element_delta(tmp_path, "extend-orders", "capabilities", "take-orders")
+    assert created.endswith("specs/capabilities/sales/take-orders/spec.md")
+    with pytest.raises(ScaffoldError):
+        create_element_delta(tmp_path, "extend-orders", "capabilities", "take-orders", module="billing")
+    with pytest.raises(ScaffoldError):
+        move_element_to_module(tmp_path, "cancel-order", "sales")  # a feature takes the module of its capability
+    moved = move_element_to_module(tmp_path, "take-orders", "store_front")
+    assert moved == ["openspec/specs/capabilities/store_front/take-orders",
+                     "openspec/changes/extend-orders/specs/capabilities/store_front/take-orders"]
+    assert not (openspec / "specs" / "capabilities" / "sales").exists()
+    move_element_to_module(tmp_path, "take-orders", "")
+    assert (openspec / "specs" / "capabilities" / "take-orders" / "spec.md").exists()
+
+
+def test_site_lists_modules_first_with_one_page_per_element(tmp_path):
+    openspec, _change = make_specification_with_two_modules(tmp_path)
+    configuration = stage_documentation_site(openspec, tmp_path / "staging", "Orders").read_text()
+    menu = configuration.split("\nnav:\n")[1]
+    billing, sales = menu.index("'Module: billing':"), menu.index("'Module: sales':")
+    assert billing < sales
+    multi = menu.index("- Multi-module Changes:")
+    assert "take-orders: capabilities/take-orders.md" in menu[sales:] and "cancel-order: features/cancel-order.md" in menu[sales:]
+    assert "order-limit: business-rules/order-limit.md" in menu[billing:sales] and "order-limit" not in menu[sales:multi]
+    assert menu.count("changes/extend-orders/index") == 1 and menu.index("changes/extend-orders/index.md") > multi > sales
+    assert "'Multi-module Changes': modules/billing/multi-module-changes.md" in menu[billing:sales]
+    table = (tmp_path / "staging" / "docs" / "modules" / "sales" / "multi-module-changes.md").read_text()
+    assert "[extend-orders](../../changes/extend-orders/index.md) | billing, sales | Pending, not applied |" in table
+    assert "| module | billing, sales |" in (tmp_path / "staging" / "docs" / "changes" / "extend-orders" / "index.md").read_text()
+    page = (tmp_path / "staging" / "docs" / "capabilities" / "take-orders.md").read_text()
+    assert "capabilities › module sales › take-orders" in page and "| module | sales |" in page
+    assert "## Elements by module" in (tmp_path / "staging" / "docs" / "index.md").read_text()
+
+
+def test_traceability_views_have_a_blank_module_cell_for_elements_without_one():
+    text = "# View\n\n## sales\n\n- capabilities/take-orders\n- business-rules/order-limit\n"
+    for renderer in (render_module_view, render_epic_view):
+        assert "Module" not in renderer(text, TableLinks(), "view.md").replace("Code module", "")
+        shown = renderer(text, TableLinks(), "view.md", {"capabilities/take-orders": ["billing"]})
+        assert "| Module |" in shown and "| billing |" in shown and "|  | sales | business-rules |" in shown
+
+
+def test_status_view_has_a_module_column_only_with_modules():
+    text = "# Status\n\n## orders\n\n- capabilities/take-orders: Planned\n"
+    assert "Module" not in render_status_view(text, TableLinks(), "status.md")
+    shown = render_status_view(text, TableLinks(), "status.md", [["", "features", "[a](a.md)", "c", "0 of 1"]], 1,
+                               {"capabilities/take-orders": ["sales"], "features/a": ["billing"]})
+    assert "| Module | Epic |" in shown and "| sales |" in shown and "| billing |" in shown

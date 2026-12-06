@@ -9,6 +9,10 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import (
+    ELEMENT_TYPES_IN_MODULE_FOLDERS, MODULE_NAME_PATTERN, ElementFolder, element_folder_path, find_element_folder,
+    remove_empty_module_folder,
+)
 from veloiq_framework.documentation_workflow.specification_front_matter import join_front_matter, split_front_matter
 from veloiq_framework.documentation_workflow.validate_documentation_change import DESCRIPTIVE_NAME_PATTERN, NUMBERED_NAME_PATTERN
 from veloiq_framework.documentation_workflow.workflow_constants import (
@@ -102,14 +106,63 @@ def _element_exists(project_root: Path, change_folder: Path, element_name: str) 
     for root in (project_root / OPENSPEC_FOLDER_NAME / SPECIFICATIONS_FOLDER_NAME, change_folder / SPECIFICATIONS_FOLDER_NAME):
         if root.exists():
             for type_folder in root.iterdir():
-                if (type_folder / element_name / SPECIFICATION_FILE_NAME).exists():
+                found = find_element_folder(root, type_folder.name, element_name)
+                if found and (found.folder / SPECIFICATION_FILE_NAME).exists():
                     return type_folder.name
     return None
 
 
+def _checked_module(project_root: Path, change_folder: Path, element_type: str, module: str) -> None:
+    """Refuse a module name that is not valid, or that is the name of an element of the type."""
+    if not MODULE_NAME_PATTERN.match(module):
+        raise ScaffoldError(f"Module {module!r} must be the code's module folder name, or lower case words joined by hyphens or underscores.")
+    for root in (project_root / OPENSPEC_FOLDER_NAME / SPECIFICATIONS_FOLDER_NAME, change_folder / SPECIFICATIONS_FOLDER_NAME):
+        if (root / element_type / module / SPECIFICATION_FILE_NAME).exists():
+            raise ScaffoldError(f"{module!r} is the name of an element of type {element_type}, so it cannot also be a module there.")
+
+
+# spec: record-modules-as-openspec-areas :: Assign a module to an existing element
+def move_element_to_module(project_root: Path, element_name: str, module: str) -> list[str]:
+    """Move an element (other than a feature) into `module` (empty: out of any), applied and in every pending change.
+
+    Returns the folders moved to. Archived changes keep their paths: their history is matched by element name.
+    """
+    openspec_root = project_root / OPENSPEC_FOLDER_NAME
+    changes_folder = openspec_root / CHANGES_FOLDER_NAME
+    roots = [openspec_root / SPECIFICATIONS_FOLDER_NAME]
+    if changes_folder.is_dir():
+        roots += [folder / SPECIFICATIONS_FOLDER_NAME for folder in sorted(changes_folder.iterdir())
+                  if folder.is_dir() and folder.name != ARCHIVE_FOLDER_NAME]
+    found: list[tuple[Path, ElementFolder]] = []
+    for root in roots:
+        for element_type in ELEMENT_TYPES_IN_MODULE_FOLDERS:
+            element = find_element_folder(root, element_type, element_name)
+            if element:
+                found.append((root, element))
+    if not found:
+        raise ScaffoldError(f"No element that can be in a module is named {element_name!r} (a feature takes the module of its capability).")
+    if len({element.element_type for _root, element in found}) > 1:
+        raise ScaffoldError(f"The name {element_name!r} is used by more than one element type.")
+    moves = [(root, element, element_folder_path(root, element.element_type, element_name, module))
+             for root, element in found if element.module != module]
+    # Check everything before moving anything, so a refusal leaves the specification as it was.
+    for _root, element, target in moves:
+        if target.exists():
+            raise ScaffoldError(f"{target} already exists.")
+        if module:
+            _checked_module(project_root, _root.parent, element.element_type, module)
+    moved: list[str] = []
+    for root, element, target in moves:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        element.folder.rename(target)
+        remove_empty_module_folder(root, element.element_type, element.module)
+        moved.append(target.relative_to(project_root).as_posix())
+    return moved
+
+
 def create_element_delta(project_root: Path, change_name: str, element_type: str, element_name: str,
                          story_names: list[str] | None = None, capability_name: str | None = None,
-                         data_not_applicable_reason: str | None = None) -> str:
+                         data_not_applicable_reason: str | None = None, module: str | None = None) -> str:
     """Create specs/<type>/<name>/spec.md in the change with its front matter filled in; return the file path.
 
     An entity definition also gets `definition.md` (its fields and relations; an existing one is copied as the start). A feature whose
@@ -142,18 +195,31 @@ def create_element_delta(project_root: Path, change_name: str, element_type: str
         raise ScaffoldError("`--data-not-applicable` is only for features.")
     if data_not_applicable_reason:
         front_matter[DATA_NOT_APPLICABLE_KEY] = data_not_applicable_reason
+    specifications_root = project_root / OPENSPEC_FOLDER_NAME / SPECIFICATIONS_FOLDER_NAME
+    applied = find_element_folder(specifications_root, element_type, element_name)
+    pending = find_element_folder(change_folder / SPECIFICATIONS_FOLDER_NAME, element_type, element_name)
+    current = applied or pending
+    if module:
+        if element_type not in ELEMENT_TYPES_IN_MODULE_FOLDERS:
+            raise ScaffoldError(f"`--module` is not for {element_type}: a feature takes the module of its capability.")
+        _checked_module(project_root, change_folder, element_type, module)
+        if current and current.module != module:
+            raise ScaffoldError(f"{element_name!r} already exists in {current.module or 'no module'}; "
+                                f"move it with `veloiq docs element move {element_name} --module {module}`.")
+    element_module = current.module if current else module or ""
+    target_folder = element_folder_path(change_folder / SPECIFICATIONS_FOLDER_NAME, element_type, element_name, element_module)
     body = _template_body(project_root, "entity-definition-spec.md" if element_type == ELEMENT_TYPE_ENTITY_DEFINITIONS else "spec.md")
     if element_type == ELEMENT_TYPE_ENTITY_DEFINITIONS:
         body = body.replace("<EntityName>", element_name)
     if is_modification:
         body = body.replace("## ADDED Requirements", "## MODIFIED Requirements", 1)
-    created = _write_new_file(change_folder / SPECIFICATIONS_FOLDER_NAME / element_type / element_name / SPECIFICATION_FILE_NAME,
+    created = _write_new_file(target_folder / SPECIFICATION_FILE_NAME,
                               join_front_matter(front_matter, body))
     if element_type == ELEMENT_TYPE_ENTITY_DEFINITIONS:
-        existing_definition = project_root / OPENSPEC_FOLDER_NAME / SPECIFICATIONS_FOLDER_NAME / element_type / element_name / ENTITY_DEFINITION_FILE_NAME
+        existing_definition = (applied.folder if applied else target_folder) / ENTITY_DEFINITION_FILE_NAME
         definition_text = existing_definition.read_text(encoding="utf-8") if existing_definition.exists() \
             else _template_body(project_root, ENTITY_DEFINITION_FILE_NAME)
-        (change_folder / SPECIFICATIONS_FOLDER_NAME / element_type / element_name / ENTITY_DEFINITION_FILE_NAME).write_text(definition_text, encoding="utf-8")
+        (target_folder / ENTITY_DEFINITION_FILE_NAME).write_text(definition_text, encoding="utf-8")
     _list_element_in_proposal(change_folder / "proposal.md", element_type, element_name, is_modification)
     return created
 

@@ -67,11 +67,14 @@ def _split_sections(text: str) -> tuple[list[str], list[tuple[str, list[str]]]]:
     return before, sections
 
 
-def render_home_page(site_name: str, rows: list[tuple[str, int, Counter]], pending_counts: dict[str, int] | None = None) -> str:
+# spec: browse-documentation-site-by-module :: Module on pages and tables
+def render_home_page(site_name: str, rows: list[tuple[str, int, Counter]], pending_counts: dict[str, int] | None = None,
+                     module_rows: list[tuple[str, str, int, int]] | None = None) -> str:
     """The home page: what the specification has, by element type, with how much of it is built.
 
     :param rows: ``(element type, number of elements, counts by implementation status)``; the counts are empty for a type that is not built.
     :param pending_counts: ``{element type: new elements of pending changes}``; empty leaves the column out.
+    :param module_rows: ``(module, element type, applied elements, new pending elements)``; empty leaves the module table out.
     """
     has_status = any(counts for _type, _total, counts in rows)
     headers = ["Element type", "Elements"] + (["Implemented", "Partial", "Planned"] if has_status else [])
@@ -82,7 +85,13 @@ def render_home_page(site_name: str, rows: list[tuple[str, int, Counter]], pendi
         headers.append("Pending")
         for table_row, (element_type, _total, _counts) in zip(table_rows, rows):
             table_row.append(str(pending_counts.get(element_type, 0)))
-    return f"# {site_name}\n\nProduct Specification, current state at this version.\n\n" + _table(headers, table_rows) + "\n"
+    modules_table = ""
+    if module_rows:
+        has_pending = any(pending for _module, _type, _applied, pending in module_rows)
+        modules_table = "\n## Elements by module\n\n" + _table(
+            ["Module", "Element type", "Elements"] + (["Pending"] if has_pending else []),
+            [[module, element_type, str(applied)] + ([str(pending)] if has_pending else []) for module, element_type, applied, pending in module_rows]) + "\n"
+    return f"# {site_name}\n\nProduct Specification, current state at this version.\n\n" + _table(headers, table_rows) + "\n" + modules_table
 
 
 def render_changelog_page(changelog_text: str, links: TableLinks, page_path: str) -> str:
@@ -113,17 +122,21 @@ def render_changelog_page(changelog_text: str, links: TableLinks, page_path: str
     return "\n".join(output).rstrip("\n") + "\n"
 
 
-def render_module_view(text: str, links: TableLinks, page_path: str) -> str:
+# spec: browse-documentation-site-by-module :: Module on pages and tables
+def render_module_view(text: str, links: TableLinks, page_path: str, element_modules: dict[str, list[str]] | None = None) -> str:
     """The view of the elements by code module: one row for each module and element."""
-    return _render_grouped_view(text, links, page_path, "Code module", group_link_kind=None)
+    return _render_grouped_view(text, links, page_path, "Code module", group_link_kind=None, element_modules=element_modules)
 
 
-def render_epic_view(text: str, links: TableLinks, page_path: str) -> str:
+# spec: browse-documentation-site-by-module :: Module on pages and tables
+def render_epic_view(text: str, links: TableLinks, page_path: str, element_modules: dict[str, list[str]] | None = None) -> str:
     """The view of the implemented elements by epic: one row for each epic and element."""
-    return _render_grouped_view(text, links, page_path, "Epic", group_link_kind="epics")
+    return _render_grouped_view(text, links, page_path, "Epic", group_link_kind="epics", element_modules=element_modules)
 
 
-def _render_grouped_view(text: str, links: TableLinks, page_path: str, group_header: str, group_link_kind: str | None) -> str:
+def _render_grouped_view(text: str, links: TableLinks, page_path: str, group_header: str, group_link_kind: str | None,
+                         element_modules: dict[str, list[str]] | None = None) -> str:
+    """One row for each group and element; with modules in the specification, a first column says the element's module, if it has one."""
     before, sections = _split_sections(text)
     rows: list[list[str]] = []
     unparsed: list[str] = []
@@ -137,9 +150,10 @@ def _render_grouped_view(text: str, links: TableLinks, page_path: str, group_hea
                 continue
             key = bullet.group("text").strip("`")
             element_type = key.split("/", 1)[0] if "/" in key else ""
-            rows.append([group_cell, element_type, _element_link(links, key, page_path)])
+            module_cell = [", ".join(element_modules.get(key, []))] if element_modules else []
+            rows.append([*module_cell, group_cell, element_type, _element_link(links, key, page_path)])
     intro = "\n".join(line for line in before if line.strip())
-    body = _table([group_header, "Element type", "Element"], rows) if rows else "No specification element has code markers yet."
+    body = _table([*(["Module"] if element_modules else []), group_header, "Element type", "Element"], rows) if rows else "No specification element has code markers yet."
     return f"{intro}\n\n{body}\n" + ("\n" + "\n".join(unparsed) + "\n" if unparsed else "")
 
 
@@ -156,13 +170,15 @@ def split_status_label(label: str) -> tuple[str, str]:
 
 
 # spec: show-elements-of-pending-changes :: Show pending elements on the status page
+# spec: browse-documentation-site-by-module :: Module on pages and tables
 def render_status_view(text: str, links: TableLinks, page_path: str, pending_rows: list[list[str]] | None = None,
-                       pending_total: int = 0) -> str:
+                       pending_total: int = 0, element_modules: dict[str, list[str]] | None = None) -> str:
     """The implementation status by epic: a summary of the statuses, then one row for each epic and element."""
     before, sections = _split_sections(text)
     rows: list[list[str]] = []
     counts: Counter = Counter()
     seen: set[str] = set()
+    row_keys: list[str] = []
     unparsed: list[str] = []
     for epic, lines in sections:
         for line in lines:
@@ -176,6 +192,7 @@ def render_status_view(text: str, links: TableLinks, page_path: str, pending_row
             if element_key not in seen:                           # an element in several epics counts once in the summary
                 seen.add(element_key)
                 counts[status] += 1
+            row_keys.append(element_key)
             rows.append([links.link("epics", epic, epic, page_path), element_key.split("/", 1)[0], _element_link(links, element_key, page_path), status, detail])
     intro = "\n".join(line for line in before if line.strip())
     summary_rows = [[label, str(counts.get(label, 0))] for label in (IMPLEMENTED_LABEL, PARTIAL_LABEL, PLANNED_LABEL)]
@@ -183,9 +200,15 @@ def render_status_view(text: str, links: TableLinks, page_path: str, pending_row
         summary_rows.append(["Pending, not applied", str(pending_total)])
     # The wrapper tells site_tables.js that the counts get no search, sorting or filters.
     summary = f'<div class="site-summary-table" markdown="1">\n\n{_table(["Status", "Elements"], summary_rows)}\n\n</div>'
-    table = _table(["Epic", "Element type", "Element", "Status", "Detail"], rows) if rows else "No element has a status yet."
+    headers, pending_headers = ["Epic", "Element type", "Element", "Status", "Detail"], ["Epic", "Element type", "Element", "Change", "Tasks done"]
+    if element_modules:
+        headers, pending_headers = ["Module", *headers], ["Module", *pending_headers]
+        rows = [[", ".join(element_modules.get(key, [])), *row] for key, row in zip(row_keys, rows)]
+        # A pending row names its element as a link: [name](page), after its element type.
+        pending_rows = [[", ".join(element_modules.get(f"{row[1]}/{row[2][1:row[2].index(']')]}", [])), *row] for row in pending_rows or []]
+    table = _table(headers, rows) if rows else "No element has a status yet."
     if pending_rows:
-        table += "\n\n## Pending, not applied\n\n" + _table(["Epic", "Element type", "Element", "Change", "Tasks done"], pending_rows)
+        table += "\n\n## Pending, not applied\n\n" + _table(pending_headers, pending_rows)
     return f"{intro}\n\n{summary}\n\n{table}\n" + ("\n" + "\n".join(unparsed) + "\n" if unparsed else "")
 
 
