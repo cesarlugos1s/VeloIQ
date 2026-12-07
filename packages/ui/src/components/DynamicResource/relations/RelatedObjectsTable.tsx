@@ -102,6 +102,7 @@ import { resolveListVisibilityOnDetailLevelChange } from "../utils/listVisibilit
 import { DEFAULT_MAXIMUM_COLUMNS_IN_KANBAN_VIEW } from "../utils/kanban";
 import { sortRecordsBySortList } from "../viewState/sortRecords";
 import { RelationViewTypeSwitchSlot } from "./RelationViewTypeSwitch";
+import { relationRowDeleteUrl } from "./helpers";
 import { AnalyzePanel } from "../analysis/AnalyzePanel";
 import { CrosstabConfigPanel } from "../analysis/CrosstabConfigPanel";
 import { useAnalyzeResults, useAnalyzeSettings } from "../analysis/useAnalyze";
@@ -1039,10 +1040,7 @@ export const RelatedObjectsTable: React.FC<{
 
     const handleDeleteRelationRow = useCallback((row: any) => {
         const relationRow = row?.__relationRow;
-        const deleteId = relationRow && rel.targetKey && rel.otherKey
-            ? `${relationRow["eid_from"]}:${relationRow["eid_to"]}`
-            : relationRow?.id ?? relationRow?.eid;
-        if (deleteId === undefined || deleteId === null) return;
+        if (!relationRow) return;
 
         Modal.confirm({
             title: _("Delete"),
@@ -1052,7 +1050,10 @@ export const RelatedObjectsTable: React.FC<{
             onOk: async () => {
                 try {
                     const relationResource = rel.resourcePath || resolveResourcePath(rel.resource, allModels);
-                    const response = await authenticatedFetch(`${apiUrl}/${relationResource}/${encodeURIComponent(String(deleteId))}`, {
+                    const deleteUrl = relationRowDeleteUrl(
+                        `${apiUrl}/${relationResource}`, rel, relationRow[rel.targetKey!], relationRow[rel.otherKey!], relationRow);
+                    if (!deleteUrl) throw new Error("Delete failed");
+                    const response = await authenticatedFetch(deleteUrl, {
                         method: "DELETE",
                     });
                     if (!response.ok) {
@@ -1065,10 +1066,10 @@ export const RelatedObjectsTable: React.FC<{
                         }
                         const itemRelationRow = item?.__relationRow;
                         if (!itemRelationRow) return true;
-                        const itemDeleteId = rel.targetKey && rel.otherKey
-                            ? `${itemRelationRow[rel.targetKey]}:${itemRelationRow[rel.otherKey]}`
-                            : itemRelationRow?.id ?? itemRelationRow?.eid;
-                        return String(itemDeleteId) !== String(deleteId);
+                        const identify = (one: any) => rel.targetKey && rel.otherKey
+                            ? `${one[rel.targetKey]}:${one[rel.otherKey]}`
+                            : String(one.id ?? one.eid);
+                        return identify(itemRelationRow) !== identify(relationRow);
                     }));
                     message.success(_("Relation deleted."));
                 } catch (err) {
@@ -2276,7 +2277,7 @@ export const RelatedObjectsTable: React.FC<{
                                         const id = row?.eid ?? row?.id;
                                         const relationRow = row?.__relationRow;
                                         const deleteId = relationRow && rel.targetKey && rel.otherKey
-                                            ? `${relationRow["eid_from"]}:${relationRow["eid_to"]}`
+                                            ? `${relationRow[rel.targetKey]}:${relationRow[rel.otherKey]}`
                                             : relationRow?.id ?? relationRow?.eid;
                                             return (
                                                 <Space>

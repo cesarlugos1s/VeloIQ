@@ -5,6 +5,7 @@ import { useSelect } from "@refinedev/antd";
 import { authenticatedFetch } from "../../../utils/authenticatedFetch";
 import type { ModelDef, RelationDef } from "../types";
 import { resolveResourcePath, getRecordId } from "../utils/model";
+import { relationRowDeleteUrl } from "./helpers";
 
 export const RelatedObjectSingleSelect: React.FC<{
     rel: RelationDef;
@@ -71,8 +72,9 @@ export const RelatedObjectSingleSelect: React.FC<{
         setSaving(true);
         try {
             if (currentLinkRow) {
-                const linkId = getRecordId(currentLinkRow);
-                const del = await authenticatedFetch(`${apiUrl}/${linkResource}/${linkId}`, { method: "DELETE" });
+                const deleteUrl = relationRowDeleteUrl(
+                    `${apiUrl}/${linkResource}`, rel, recordId, currentLinkRow[rel.otherKey], currentLinkRow)!;
+                const del = await authenticatedFetch(deleteUrl, { method: "DELETE" });
                 if (!del.ok) throw new Error("Failed to remove existing relation");
             }
             if (newValue !== null && newValue !== undefined) {

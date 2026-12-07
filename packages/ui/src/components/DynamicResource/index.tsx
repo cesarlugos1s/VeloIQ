@@ -674,17 +674,25 @@ const DynamicListPage: React.FC<{
         if (!selectModeFk && !selectModeRelateOtherKey) return;
         setSelectModeAssociating(true);
         try {
+            // A request the server rejects does not throw, so each response is checked.
+            const rejections: string[] = [];
+            const noteRejection = async (response: Response) => {
+                if (response.ok) return;
+                const body = await response.json().catch(() => null);
+                rejections.push(typeof body?.detail === "string" ? body.detail : `${response.status}`);
+            };
             for (const rowKey of bulkSelectedRowKeys) {
                 if (selectModeFk) {
-                    await authenticatedFetch(`${apiUrl}/${selectModeRelateResource}/${rowKey}`, {
+                    const patched = await authenticatedFetch(`${apiUrl}/${selectModeRelateResource}/${rowKey}`, {
                         method: "PATCH",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
                             [selectModeRelateTargetKey]: selectModeRelateTargetId,
                         }),
                     });
+                    await noteRejection(patched);
                 } else {
-                    await authenticatedFetch(`${apiUrl}/${selectModeRelateResource}`, {
+                    const posted = await authenticatedFetch(`${apiUrl}/${selectModeRelateResource}`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
@@ -692,7 +700,12 @@ const DynamicListPage: React.FC<{
                             [selectModeRelateOtherKey!]: rowKey,
                         }),
                     });
+                    await noteRejection(posted);
                 }
+            }
+            if (rejections.length > 0) {
+                message.error(`${_("Failed to add relations.")} ${rejections[0]}`, 8);
+                return;
             }
             message.success(_("Relations added."));
             if (selectModeReturnTo && selectModeReturnTo.startsWith("/")) {

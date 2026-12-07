@@ -445,6 +445,10 @@ def create_crud_router(
     _prefix = prefix if prefix is not None else f"/{tablename}"
     _tags = tags or [tablename]
     pk_field = get_pk_field_name(model_class)
+    # A key of several columns (a relation table: one id per side) is the row's content, not an
+    # id the database generates, so a new row keeps the values the client sends for it.
+    from sqlalchemy.inspection import inspect as sa_inspect
+    primary_key_is_one_column = len(sa_inspect(model_class).primary_key) == 1
 
     router = APIRouter(prefix=_prefix, tags=_tags)
 
@@ -818,7 +822,8 @@ def create_crud_router(
         _require_model_access(request, model_class, "create")
         user = getattr(request.state, "user", None) or {}
         user_roles = user.get("roles", [])
-        payload.pop(pk_field, None)
+        if primary_key_is_one_column:
+            payload.pop(pk_field, None)
         filtered = _filter_write_payload(payload, model_class, user_roles)
         filtered, link_table_selections = split_link_table_selections(filtered, model_class)
         coerced = {k: _coerce_value(k, v) for k, v in filtered.items()}
@@ -917,6 +922,33 @@ def create_crud_router(
             raise HTTPException(status_code=404, detail=f"{tablename} {record_id} not found")
         session.delete(row)
         session.commit()
+
+    if not primary_key_is_one_column:
+        mapper = sa_inspect(model_class)
+        key_columns = {mapper.get_property_by_column(column).key: column for column in mapper.primary_key}
+
+        @router.delete("", status_code=204, summary=f"Delete one {tablename} row by its key columns")
+        def delete_item_by_key_columns(request: Request, session: Session = Depends(get_session)):
+            """Delete the row named by one query parameter per primary key column, in any order."""
+            _require_model_access(request, model_class, "delete")
+            sent = request.query_params
+            if set(sent.keys()) != set(key_columns):
+                raise HTTPException(status_code=422, detail=f"Send exactly: {', '.join(key_columns)}")
+            statement = select(model_class)
+            for key, column in key_columns.items():
+                try:
+                    value = column.type.python_type(sent[key])
+                except (TypeError, ValueError):
+                    raise HTTPException(status_code=422, detail=f"Invalid value for {key}")
+                statement = statement.where(getattr(model_class, key) == value)
+            rebac_clause = _build_rebac_clause(model_class, getattr(request.state, "user", None) or {}, session)
+            if rebac_clause is not None:
+                statement = statement.where(rebac_clause)
+            row = session.exec(statement).first()
+            if row is None:
+                raise HTTPException(status_code=404, detail=f"{tablename} row not found")
+            session.delete(row)
+            session.commit()
 
     # These routes check module and model together in the handler, so the
     # module-level access dependency added by the loader skips them.

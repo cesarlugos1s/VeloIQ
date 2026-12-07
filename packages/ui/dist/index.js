@@ -10624,6 +10624,12 @@ function useLicensePool() {
   );
   return { pool, loading, isModuleLicensed, isModuleWriteAllowed };
 }
+var SAMPLE_PAGE_SIZE = 10;
+var cellText2 = (value) => {
+  if (value === null || value === void 0) return "";
+  return typeof value === "object" ? JSON.stringify(value) : String(value);
+};
+var compareCellValues = (first, second) => typeof first === "number" && typeof second === "number" ? first - second : cellText2(first).localeCompare(cellText2(second), void 0, { numeric: true });
 var SampleRowsTable = ({ rows }) => {
   if (!rows.length) return null;
   return /* @__PURE__ */ jsxRuntime.jsx(
@@ -10631,14 +10637,20 @@ var SampleRowsTable = ({ rows }) => {
     {
       size: "small",
       style: { marginTop: 4 },
-      pagination: false,
+      pagination: { defaultPageSize: SAMPLE_PAGE_SIZE, hideOnSinglePage: true, size: "small" },
       scroll: { x: true },
       dataSource: rows,
-      rowKey: (_record, index) => String(index),
+      rowKey: (record) => String(rows.indexOf(record)),
       columns: Object.keys(rows[0]).map((key) => ({
+        key,
         title: key,
-        dataIndex: key,
-        ellipsis: true
+        // Reading the value here keeps a column name containing dots from being read as a path.
+        render: (_value, record) => cellText2(record[key]),
+        ellipsis: true,
+        sorter: (first, second) => compareCellValues(first[key], second[key]),
+        filters: Array.from(new Set(rows.map((row) => cellText2(row[key])))).sort(compareCellValues).map((text) => ({ text, value: text })),
+        filterSearch: true,
+        onFilter: (value, record) => cellText2(record[key]) === value
       }))
     }
   );
@@ -11279,6 +11291,13 @@ var getTabDisplayLabel = (tabName) => {
   const direct = _41(tabName);
   if (direct !== tabName) return direct;
   return translateRelationKey(tabName);
+};
+var relationRowDeleteUrl = (resourceUrl, rel, targetValue, otherValue, linkRow) => {
+  const ownId = linkRow?.id ?? linkRow?.eid;
+  if (ownId !== void 0 && ownId !== null) return `${resourceUrl}/${encodeURIComponent(String(ownId))}`;
+  if (!rel.targetKey || !rel.otherKey || targetValue === void 0 || otherValue === void 0) return null;
+  const keys = new URLSearchParams({ [rel.targetKey]: String(targetValue), [rel.otherKey]: String(otherValue) });
+  return `${resourceUrl}?${keys.toString()}`;
 };
 var _42 = window._ || ((text) => text);
 var DARK_GRAY = "#444";
@@ -17160,8 +17179,8 @@ var RelatedObjectsEditableList = ({ rel, record, allModels }) => {
       const toAdd = [...selectedIds].filter((id) => !baselineIds.has(id));
       const toRemove = [...baselineIds].filter((id) => !selectedIds.has(id));
       for (const id of toRemove) {
-        const deleteId = rel.targetKey === "eid_from" ? `${recordId2}:${id}` : `${id}:${recordId2}`;
-        const resp = await authenticatedFetch(`${apiUrl}/${relationResource}/${encodeURIComponent(deleteId)}`, { method: "DELETE" });
+        const deleteUrl = relationRowDeleteUrl(`${apiUrl}/${relationResource}`, rel, recordId2, id);
+        const resp = await authenticatedFetch(deleteUrl, { method: "DELETE" });
         if (!resp.ok) {
           let detail = `Failed to remove relation (${resp.status})`;
           try {
@@ -17434,8 +17453,8 @@ var RelatedObjectsEditableCsv = ({ rel, record, allModels }) => {
     try {
       const relationResource = rel.resourcePath || resolveResourcePath(rel.resource, allModels);
       for (const id of toRemove) {
-        const deleteId = rel.targetKey === "eid_from" ? `${recordId2}:${id}` : `${id}:${recordId2}`;
-        const resp = await authenticatedFetch(`${apiUrl}/${relationResource}/${encodeURIComponent(deleteId)}`, { method: "DELETE" });
+        const deleteUrl = relationRowDeleteUrl(`${apiUrl}/${relationResource}`, rel, recordId2, id);
+        const resp = await authenticatedFetch(deleteUrl, { method: "DELETE" });
         if (!resp.ok) errors.push(`Failed to remove (${resp.status})`);
       }
       for (const id of toAdd) {
@@ -18306,8 +18325,7 @@ var RelatedObjectsTable = ({ rel, record, relatedModel, parentModel, showActions
   }, [allowInlineEdit, apiUrl, form, normalizeFieldValue, relatedModel.fields, relatedModel.name, relatedModel.resource, allModels, rows]);
   const handleDeleteRelationRow = React6.useCallback((row) => {
     const relationRow = row?.__relationRow;
-    const deleteId = relationRow && rel.targetKey && rel.otherKey ? `${relationRow["eid_from"]}:${relationRow["eid_to"]}` : relationRow?.id ?? relationRow?.eid;
-    if (deleteId === void 0 || deleteId === null) return;
+    if (!relationRow) return;
     antd.Modal.confirm({
       title: _73("Delete"),
       content: _73("Are you sure you want to delete this relation?"),
@@ -18316,7 +18334,15 @@ var RelatedObjectsTable = ({ rel, record, relatedModel, parentModel, showActions
       onOk: async () => {
         try {
           const relationResource = rel.resourcePath || resolveResourcePath(rel.resource, allModels);
-          const response = await authenticatedFetch(`${apiUrl}/${relationResource}/${encodeURIComponent(String(deleteId))}`, {
+          const deleteUrl = relationRowDeleteUrl(
+            `${apiUrl}/${relationResource}`,
+            rel,
+            relationRow[rel.targetKey],
+            relationRow[rel.otherKey],
+            relationRow
+          );
+          if (!deleteUrl) throw new Error("Delete failed");
+          const response = await authenticatedFetch(deleteUrl, {
             method: "DELETE"
           });
           if (!response.ok) {
@@ -18329,8 +18355,8 @@ var RelatedObjectsTable = ({ rel, record, relatedModel, parentModel, showActions
             }
             const itemRelationRow = item?.__relationRow;
             if (!itemRelationRow) return true;
-            const itemDeleteId = rel.targetKey && rel.otherKey ? `${itemRelationRow[rel.targetKey]}:${itemRelationRow[rel.otherKey]}` : itemRelationRow?.id ?? itemRelationRow?.eid;
-            return String(itemDeleteId) !== String(deleteId);
+            const identify = (one) => rel.targetKey && rel.otherKey ? `${one[rel.targetKey]}:${one[rel.otherKey]}` : String(one.id ?? one.eid);
+            return identify(itemRelationRow) !== identify(relationRow);
           }));
           antd.message.success(_73("Relation deleted."));
         } catch (err) {
@@ -19437,7 +19463,7 @@ var RelatedObjectsTable = ({ rel, record, relatedModel, parentModel, showActions
                         render: (_unused, row) => {
                           const id = row?.eid ?? row?.id;
                           const relationRow = row?.__relationRow;
-                          const deleteId = relationRow && rel.targetKey && rel.otherKey ? `${relationRow["eid_from"]}:${relationRow["eid_to"]}` : relationRow?.id ?? relationRow?.eid;
+                          const deleteId = relationRow && rel.targetKey && rel.otherKey ? `${relationRow[rel.targetKey]}:${relationRow[rel.otherKey]}` : relationRow?.id ?? relationRow?.eid;
                           return /* @__PURE__ */ jsxRuntime.jsxs(antd.Space, { children: [
                             id && /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
                               /* @__PURE__ */ jsxRuntime.jsx(antd.Tooltip, { title: _73("View"), children: /* @__PURE__ */ jsxRuntime.jsx(antd.Button, { size: "small", icon: /* @__PURE__ */ jsxRuntime.jsx(AntDIcons2.EyeOutlined, {}), onClick: () => {
@@ -19566,8 +19592,14 @@ var RelatedObjectSingleSelect = ({ rel, record, allModels, required }) => {
     setSaving(true);
     try {
       if (currentLinkRow) {
-        const linkId = getRecordId(currentLinkRow);
-        const del = await authenticatedFetch(`${apiUrl}/${linkResource}/${linkId}`, { method: "DELETE" });
+        const deleteUrl = relationRowDeleteUrl(
+          `${apiUrl}/${linkResource}`,
+          rel,
+          recordId2,
+          currentLinkRow[rel.otherKey],
+          currentLinkRow
+        );
+        const del = await authenticatedFetch(deleteUrl, { method: "DELETE" });
         if (!del.ok) throw new Error("Failed to remove existing relation");
       }
       if (newValue !== null && newValue !== void 0) {
@@ -20746,17 +20778,24 @@ var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, rel
     if (!selectModeFk && !selectModeRelateOtherKey) return;
     setSelectModeAssociating(true);
     try {
+      const rejections = [];
+      const noteRejection = async (response) => {
+        if (response.ok) return;
+        const body = await response.json().catch(() => null);
+        rejections.push(typeof body?.detail === "string" ? body.detail : `${response.status}`);
+      };
       for (const rowKey of bulkSelectedRowKeys) {
         if (selectModeFk) {
-          await authenticatedFetch(`${apiUrl}/${selectModeRelateResource}/${rowKey}`, {
+          const patched = await authenticatedFetch(`${apiUrl}/${selectModeRelateResource}/${rowKey}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               [selectModeRelateTargetKey]: selectModeRelateTargetId
             })
           });
+          await noteRejection(patched);
         } else {
-          await authenticatedFetch(`${apiUrl}/${selectModeRelateResource}`, {
+          const posted = await authenticatedFetch(`${apiUrl}/${selectModeRelateResource}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -20764,7 +20803,12 @@ var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, rel
               [selectModeRelateOtherKey]: rowKey
             })
           });
+          await noteRejection(posted);
         }
+      }
+      if (rejections.length > 0) {
+        antd.message.error(`${_77("Failed to add relations.")} ${rejections[0]}`, 8);
+        return;
       }
       antd.message.success(_77("Relations added."));
       if (selectModeReturnTo && selectModeReturnTo.startsWith("/")) {

@@ -82,3 +82,21 @@ export const getTabDisplayLabel = (tabName: string) => {
     if (direct !== tabName) return direct;
     return translateRelationKey(tabName);
 };
+
+/**
+ * The URL that removes one row of a relation table: by the row's own id when it has one,
+ * else by its two key columns, which the server accepts in any order.
+ */
+export const relationRowDeleteUrl = (
+    resourceUrl: string,
+    rel: { targetKey?: string; otherKey?: string },
+    targetValue: unknown,
+    otherValue: unknown,
+    linkRow?: { id?: unknown; eid?: unknown } | null,
+): string | null => {
+    const ownId = linkRow?.id ?? linkRow?.eid;
+    if (ownId !== undefined && ownId !== null) return `${resourceUrl}/${encodeURIComponent(String(ownId))}`;
+    if (!rel.targetKey || !rel.otherKey || targetValue === undefined || otherValue === undefined) return null;
+    const keys = new URLSearchParams({ [rel.targetKey]: String(targetValue), [rel.otherKey]: String(otherValue) });
+    return `${resourceUrl}?${keys.toString()}`;
+};

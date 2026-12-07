@@ -5,6 +5,7 @@ import { authenticatedFetch } from "../../../utils/authenticatedFetch";
 import type { ModelDef, RelationDef } from "../types";
 import { getRecordDisplayLabel, resolveResourcePath } from "../utils/model";
 import { useRelatedInlineItems } from "./hooks";
+import { relationRowDeleteUrl } from "./helpers";
 
 const _ = (((window as any)._ as ((text: string) => string) | undefined) || ((text: string) => text));
 
@@ -70,8 +71,8 @@ export const RelatedObjectsEditableCsv: React.FC<{
         try {
             const relationResource = rel.resourcePath || resolveResourcePath(rel.resource, allModels);
             for (const id of toRemove) {
-                const deleteId = rel.targetKey === "eid_from" ? `${recordId}:${id}` : `${id}:${recordId}`;
-                const resp = await authenticatedFetch(`${apiUrl}/${relationResource}/${encodeURIComponent(deleteId)}`, { method: "DELETE" });
+                const deleteUrl = relationRowDeleteUrl(`${apiUrl}/${relationResource}`, rel, recordId, id)!;
+                const resp = await authenticatedFetch(deleteUrl, { method: "DELETE" });
                 if (!resp.ok) errors.push(`Failed to remove (${resp.status})`);
             }
             for (const id of toAdd) {
