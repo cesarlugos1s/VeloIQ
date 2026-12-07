@@ -18,3 +18,10 @@ def test_an_unquoted_alias_is_still_shown_as_the_name_of_its_field():
 def test_an_aggregate_column_keeps_its_alias():
     sql = 'SELECT SUM(item.quantity) as "quantity(SUM)" FROM item'
     assert _derive_display_column_names(sql, ['quantity(SUM)']) == ['quantity(SUM)']
+
+
+def test_an_ambiguous_field_aliased_with_its_table_name_is_headed_by_the_table_name():
+    """Two columns of the same field name keep unambiguous headers: the main attribute of an entity,
+    aliased with its table name, is headed by that table name."""
+    sql = ('SELECT levels.min_quantity as "LEVELS" , item.min_quantity as "min_quantity" FROM levels , item')
+    assert _derive_display_column_names(sql, ['LEVELS', 'min_quantity']) == ['levels', 'min_quantity']

@@ -484,6 +484,7 @@ def _derive_display_column_names(sql_statement: str, alias_columns: List[str]) -
     parts = _split_select_columns(select_match.group(1))
 
     alias_to_field: Dict[str, str] = {}
+    alias_to_table: Dict[str, str] = {}
     for part in parts:
         part = part.strip()
         # The alias may be quoted ("ALIAS", as the native NL parser writes it, or `ALIAS`).
@@ -502,6 +503,11 @@ def _derive_display_column_names(sql_statement: str, alias_columns: List[str]) -
         raw_field = field_match.group(1).lower()
         base_field = raw_field[3:] if raw_field.startswith("cw_") else raw_field
         alias_to_field[alias] = base_field
+        # A column aliased with the name of its own table (the native parser's alias of an
+        # entity's main attribute) is headed by that table name when its field name is ambiguous.
+        table_match = re.search(r"(\w+)\.\w+\s*$", expr)
+        if table_match and table_match.group(1).lower() == alias:
+            alias_to_table[alias] = alias
 
     from collections import Counter
     field_count = Counter(alias_to_field.values())
@@ -511,6 +517,8 @@ def _derive_display_column_names(sql_statement: str, alias_columns: List[str]) -
         base_field = alias_to_field.get(alias.lower())
         if base_field and field_count[base_field] == 1:
             display_names.append(base_field)
+        elif alias.lower() in alias_to_table:
+            display_names.append(alias_to_table[alias.lower()])
         else:
             display_names.append(alias)
     return display_names
