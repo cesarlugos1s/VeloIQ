@@ -12,6 +12,7 @@ def _run(cmd: list[str], cwd: Path, **kwargs) -> subprocess.CompletedProcess:
 
 
 @pytest.mark.slow
+@pytest.mark.run_last(1)
 def test_veloiq_new_creates_runnable_app(tmp_path, register_summary_path):
     # Create new app
     result = _run(["veloiq", "new", "smoke-app"], tmp_path)

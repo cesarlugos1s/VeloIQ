@@ -101,6 +101,22 @@ def viewer_auth(viewer_token):
 
 
 # ---------------------------------------------------------------------------
+# Test order — slow tests run last, so faster failures show up first
+# ---------------------------------------------------------------------------
+
+def pytest_collection_modifyitems(items):
+    """Move tests marked ``run_last(position)`` to the end, lowest position first.
+
+    Unmarked tests count as position 0 and keep their order.
+    """
+    def run_position(item):
+        marker = item.get_closest_marker("run_last")
+        return marker.args[0] if marker else 0
+
+    items.sort(key=run_position)
+
+
+# ---------------------------------------------------------------------------
 # Terminal summary — lets any test register extra paths to display at the end
 # ---------------------------------------------------------------------------
 

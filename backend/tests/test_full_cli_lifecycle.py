@@ -78,6 +78,7 @@ def _free_port() -> int:
 
 
 @pytest.mark.e2e
+@pytest.mark.run_last(2)
 def test_full_cli_lifecycle_app_boots_in_browser(tmp_path, register_summary_path):
     app_name = "lifecycle-app"
     app_dir = tmp_path / app_name

@@ -162,4 +162,5 @@ addopts = "--junit-xml=tests/results.xml --html=tests/results.html --self-contai
 markers = [
     "slow: end-to-end CLI tests (deselected by default in run_tests.sh)",
     "e2e: full-lifecycle CLI + real-server + browser tests (run by run_tests.sh)",
+    "run_last(position): slow tests moved to the end of the run, lowest position first (see tests/conftest.py)",
 ]
