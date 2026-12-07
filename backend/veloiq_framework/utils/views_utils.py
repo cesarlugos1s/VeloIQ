@@ -486,7 +486,8 @@ def _derive_display_column_names(sql_statement: str, alias_columns: List[str]) -
     alias_to_field: Dict[str, str] = {}
     for part in parts:
         part = part.strip()
-        as_match = re.search(r"(?i)\bAS\s+(\w+)\s*$", part)
+        # The alias may be quoted ("ALIAS", as the native NL parser writes it, or `ALIAS`).
+        as_match = re.search(r'(?i)\bAS\s+["`]?(\w+)["`]?\s*$', part)
         if not as_match:
             continue
         alias = as_match.group(1).lower()
