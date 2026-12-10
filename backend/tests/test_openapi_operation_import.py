@@ -150,3 +150,11 @@ def test_a_content_type_that_cannot_be_sent_is_not_sent(sent):
     with pytest.raises(RegistryRuleError, match="multipart/form-data"):
         send("multipart/form-data", {"a": 1})
     assert sent == []
+
+
+def test_other_products_can_prepare_a_body_for_its_content_type():
+    content_type = operation_test_call.sendable_content_type("application/x-www-form-urlencoded")
+    assert operation_test_call.request_content_for({"a": 1}, content_type) == {"headers": {}, "body": None, "form": [("a", "1")]}
+    assert operation_test_call.sendable_content_type(None) == "application/json"
+    with pytest.raises(RegistryRuleError):
+        operation_test_call.sendable_content_type("text/xml")

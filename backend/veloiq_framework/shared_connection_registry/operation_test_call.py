@@ -75,12 +75,12 @@ def build_authentication_headers(connection: Connection) -> dict[str, str]:
 
 
 # spec: test-an-operation-from-the-registry :: Send the body in its declared format
-def _sendable_content_type(parameters_schema: dict[str, Any]) -> str:
-    """The content type the operation's body is sent in; JSON when none is recorded.
+def sendable_content_type(content_type: str | None) -> str:
+    """The content type a recorded body is sent in; JSON when none is recorded.
 
     :raises RegistryRuleError: When the recorded content type is one the registry cannot send.
     """
-    content_type = str(parameters_schema.get("body_content_type") or JSON_CONTENT_TYPE)
+    content_type = str(content_type or JSON_CONTENT_TYPE)
     media_type = content_type.split(";")[0].strip().lower()
     if media_type in (JSON_CONTENT_TYPE, URL_ENCODED_CONTENT_TYPE) or media_type.endswith("+json"):
         return content_type
@@ -93,7 +93,7 @@ def _sample_values(operation: Operation, sample_values: dict[str, Any]) -> tuple
     given_path, given_query = sample_values.get("path") or {}, sample_values.get("query") or {}
     path_values = {p["name"]: str(given_path.get(p["name"], p.get("default", ""))) for p in schema.get("path", []) if p.get("name")}
     query_values = {p["name"]: str(given_query.get(p["name"], p.get("default", ""))) for p in schema.get("query", []) if p.get("name")}
-    return path_values, {name: value for name, value in query_values.items() if value != ""}, sample_values.get("body"), _sendable_content_type(schema)
+    return path_values, {name: value for name, value in query_values.items() if value != ""}, sample_values.get("body"), sendable_content_type(schema.get("body_content_type"))
 
 
 def _form_fields(value: Any, name: str) -> list[tuple[str, str]]:
@@ -110,7 +110,7 @@ def _form_fields(value: Any, name: str) -> list[tuple[str, str]]:
     return [(name, str(value))]
 
 
-def _request_content(body: Any, content_type: str) -> dict[str, Any]:
+def request_content_for(body: Any, content_type: str) -> dict[str, Any]:
     """The headers, JSON body and form fields that send ``body`` in ``content_type``.
 
     :raises RegistryRuleError: When a form-encoded body is not an object.
@@ -138,7 +138,7 @@ def run_operation_test(connection: Connection, operation: Operation, sample_valu
         raise RegistryRuleError(_("Only a REST connection can be tested."))
     settings = connection.connection_has_rest_connection_settings[0]
     path_values, query_values, body, content_type = _sample_values(operation, sample_values or {})
-    request_content = _request_content(body, content_type)
+    request_content = request_content_for(body, content_type)
     path = operation.path
     for name, value in path_values.items():
         path = path.replace("{" + name + "}", quote(value, safe=""))
