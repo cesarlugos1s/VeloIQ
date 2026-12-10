@@ -9,14 +9,18 @@ last-changed-in-version: v0.9.10
 origin:
   changes:
   - specify-the-shared-connection-and-operation-registry
+  - complete-the-openapi-operation-import
   epics:
   - specify-the-registry-where-it-is-built
+  - import-vendor-api-descriptions-reliably
   stories:
   - developer-reads-the-registry-specification-in-the-framework
+  - admin-imports-operations-with-all-their-inputs
 implemented-by:
   functions:
   - backend/veloiq_framework/shared_connection_registry/connection_registry_router.py::record_response_schema
   - backend/veloiq_framework/shared_connection_registry/connection_registry_router.py::test_operation
+  - backend/veloiq_framework/shared_connection_registry/operation_test_call.py::_sendable_content_type
   - backend/veloiq_framework/shared_connection_registry/operation_test_call.py::run_operation_test
 implementation-status: implemented
 implemented-in-version: unreleased
@@ -63,3 +67,15 @@ Data: Operation.method
 #### Scenario: Test in IQVigilant
 - **WHEN** an administrator tests an operation from IQVigilant's API tools
 - **THEN** the same test panel as in the Integration Hub is used
+
+### Requirement: Send the body in its declared format
+The system SHALL send the request body of an operation in the content type recorded with it, as JSON or form-encoded, both in a test and when a flow or a product calls the operation. An operation without a recorded content type SHALL be sent as JSON. For a content type it cannot send, the system SHALL not send the call and SHALL say why.
+Data: Operation.parameters_schema, Operation.method
+
+#### Scenario: Form-encoded call
+- **WHEN** an operation recorded as form-encoded is called with a body
+- **THEN** the body is sent form-encoded
+
+#### Scenario: Multipart
+- **WHEN** an operation recorded as multipart is tested
+- **THEN** the call is not sent and the message says the content type is not supported

@@ -20,7 +20,7 @@ from veloiq_framework.utils.i18n_utils import _
 
 from .http_calls_to_other_systems import send_http_request
 from .json_schema_from_sample import infer_json_schema
-from .openapi_operation_import import list_operations_of_description
+from .openapi_operation_import import describe_operations_of_description, list_operations_of_description
 from .registry_choice_values import OPERATION_METHODS
 
 NUMBER_PATTERN = re.compile(r"^-?\d+(\.\d+)?$")
@@ -101,7 +101,9 @@ def _find_in_openapi_description(base_url: str, literal_path: str, method: str) 
         on_this_path = [operation for operation in operations if _template_matches(operation["path"], literal_path)]
         chosen = next((operation for operation in on_this_path if operation["method"] == method), None) or (on_this_path[0] if on_this_path else None)
         if chosen is not None:
-            return chosen
+            described = describe_operations_of_description(result.text, [chosen])["operations"]
+            if described:
+                return described[0]
     return None
 
 
@@ -138,6 +140,8 @@ def discover_operation_from_url(url: str, method: str = "GET") -> dict[str, Any]
         discovered["path_parameters"] = parameters.get("path") or discovered["path_parameters"]
         discovered["query_parameters"] = parameters.get("query") or discovered["query_parameters"]
         discovered["body_schema"] = parameters.get("body")
+        discovered["body_content_type"] = parameters.get("body_content_type")
+        discovered["header_parameters"] = parameters.get("header")
         discovered["response_schema"] = json.loads(described["response_schema"]) if described["response_schema"] else None
     allowed = _allowed_methods(base_url, literal_path)
     if allowed:
@@ -161,7 +165,8 @@ def discover_operation_from_url(url: str, method: str = "GET") -> dict[str, Any]
         discovered["description"] = f"{discovered['method']} {discovered['path']}"
     discovered["parameters_schema"] = json.dumps(
         {key: value for key, value in (("path", discovered["path_parameters"]), ("query", discovered["query_parameters"]),
-                                       ("body", discovered["body_schema"])) if value}, ensure_ascii=False) or None
+                                       ("header", discovered.get("header_parameters")),
+                                       ("body", discovered["body_schema"]), ("body_content_type", discovered.get("body_content_type"))) if value}, ensure_ascii=False) or None
     discovered["response_schema"] = json.dumps(discovered["response_schema"], ensure_ascii=False) if discovered["response_schema"] else None
     discovered["http_method"] = discovered["method"]
     discovered["summary"] = discovered["description"]

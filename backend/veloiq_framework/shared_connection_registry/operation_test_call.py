@@ -15,6 +15,7 @@ from veloiq_framework.utils.i18n_utils import _
 from .connection_registry_models import Connection, Operation
 from .connection_registry_store import RegistryRuleError
 from .http_calls_to_other_systems import send_http_request
+from .openapi_operation_import import JSON_CONTENT_TYPE, URL_ENCODED_CONTENT_TYPE
 from .rest_authentication_resolution import resolve_rest_authentication
 
 MUTATING_METHODS = ("POST", "PUT", "PATCH", "DELETE")
@@ -73,13 +74,54 @@ def build_authentication_headers(connection: Connection) -> dict[str, str]:
     return build_authentication(connection)[0]
 
 
-def _sample_values(operation: Operation, sample_values: dict[str, Any]) -> tuple[dict[str, str], dict[str, str], Any]:
-    """Path values, query values and body: the sample values given, else the defaults of the operation's parameters."""
+# spec: test-an-operation-from-the-registry :: Send the body in its declared format
+def _sendable_content_type(parameters_schema: dict[str, Any]) -> str:
+    """The content type the operation's body is sent in; JSON when none is recorded.
+
+    :raises RegistryRuleError: When the recorded content type is one the registry cannot send.
+    """
+    content_type = str(parameters_schema.get("body_content_type") or JSON_CONTENT_TYPE)
+    media_type = content_type.split(";")[0].strip().lower()
+    if media_type in (JSON_CONTENT_TYPE, URL_ENCODED_CONTENT_TYPE) or media_type.endswith("+json"):
+        return content_type
+    raise RegistryRuleError(_("The call was not sent: the content type {content_type} is not supported.").format(content_type=content_type))
+
+
+def _sample_values(operation: Operation, sample_values: dict[str, Any]) -> tuple[dict[str, str], dict[str, str], Any, str]:
+    """Path values, query values, body and content type: the sample values given, else the defaults of the operation's parameters."""
     schema = json.loads(operation.parameters_schema) if operation.parameters_schema else {}
     given_path, given_query = sample_values.get("path") or {}, sample_values.get("query") or {}
     path_values = {p["name"]: str(given_path.get(p["name"], p.get("default", ""))) for p in schema.get("path", []) if p.get("name")}
     query_values = {p["name"]: str(given_query.get(p["name"], p.get("default", ""))) for p in schema.get("query", []) if p.get("name")}
-    return path_values, {name: value for name, value in query_values.items() if value != ""}, sample_values.get("body")
+    return path_values, {name: value for name, value in query_values.items() if value != ""}, sample_values.get("body"), _sendable_content_type(schema)
+
+
+def _form_fields(value: Any, name: str) -> list[tuple[str, str]]:
+    """The fields of a form-encoded value: nested objects as ``name[key]``, a list of plain values as a repeated name."""
+    if value is None:
+        return []
+    if isinstance(value, dict):
+        return [field for key, nested in value.items() for field in _form_fields(nested, f"{name}[{key}]" if name else str(key))]
+    if isinstance(value, list):
+        return [field for index, nested in enumerate(value)
+                for field in _form_fields(nested, f"{name}[{index}]" if isinstance(nested, (dict, list)) else name)]
+    if isinstance(value, bool):
+        return [(name, "true" if value else "false")]
+    return [(name, str(value))]
+
+
+def _request_content(body: Any, content_type: str) -> dict[str, Any]:
+    """The headers, JSON body and form fields that send ``body`` in ``content_type``.
+
+    :raises RegistryRuleError: When a form-encoded body is not an object.
+    """
+    if body is None:
+        return {"headers": {}, "body": None, "form": None}
+    if content_type.split(";")[0].strip().lower() != URL_ENCODED_CONTENT_TYPE:
+        return {"headers": {"Content-Type": content_type}, "body": body, "form": None}
+    if not isinstance(body, dict):
+        raise RegistryRuleError(_("The call was not sent: a form-encoded body must be an object with named values."))
+    return {"headers": {}, "body": None, "form": _form_fields(body, "")}
 
 
 # spec: test-an-operation-from-the-registry :: Operation test
@@ -95,7 +137,8 @@ def run_operation_test(connection: Connection, operation: Operation, sample_valu
     if not connection.connection_has_rest_connection_settings:
         raise RegistryRuleError(_("Only a REST connection can be tested."))
     settings = connection.connection_has_rest_connection_settings[0]
-    path_values, query_values, body = _sample_values(operation, sample_values or {})
+    path_values, query_values, body, content_type = _sample_values(operation, sample_values or {})
+    request_content = _request_content(body, content_type)
     path = operation.path
     for name, value in path_values.items():
         path = path.replace("{" + name + "}", quote(value, safe=""))
@@ -108,14 +151,14 @@ def run_operation_test(connection: Connection, operation: Operation, sample_valu
         return {"status": "warning", "http_status": None, "headers": {}, "body": "", "body_parsed": None, "duration_ms": 0, "url": url,
                 "warning": _("This is a {method} request, which can change data. Confirm to send it to: {url}").format(method=operation.method, url=url)}
     sent_url = url + (("&" if "?" in url else "?") + urlencode(authentication_query) if authentication_query else "")    # a key in the query is sent, not shown
-    result = send_http_request(operation.method, sent_url, headers=authentication_headers, body=body,
-                               timeout_seconds=settings.timeout_seconds, verify_tls=settings.is_tls_verified)
+    result = send_http_request(operation.method, sent_url, headers={**request_content["headers"], **authentication_headers}, body=request_content["body"],
+                               form=request_content["form"], timeout_seconds=settings.timeout_seconds, verify_tls=settings.is_tls_verified)
     if result.http_status == 401 and settings.authentication == "login_token":
         # The token was refused (it has probably expired): log in again and send the call once more.
         from .rest_login_token import obtain_login_token
         authentication_headers = {"Authorization": f"Bearer {obtain_login_token(connection, force_new_login=True)}"}
-        result = send_http_request(operation.method, sent_url, headers=authentication_headers, body=body,
-                                   timeout_seconds=settings.timeout_seconds, verify_tls=settings.is_tls_verified)
+        result = send_http_request(operation.method, sent_url, headers={**request_content["headers"], **authentication_headers}, body=request_content["body"],
+                                   form=request_content["form"], timeout_seconds=settings.timeout_seconds, verify_tls=settings.is_tls_verified)
     if result.failure is not None:
         return {"status": "error", "http_status": None, "headers": {}, "body": "", "body_parsed": None, "duration_ms": result.duration_ms,
                 "warning": None, "error": f"{result.failure} ({url})", "url": url}

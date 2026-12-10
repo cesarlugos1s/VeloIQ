@@ -1,7 +1,7 @@
 /** The operation interface's client for the shared connection registry of the VeloIQ framework (`/api/registry`). */
 import { API_URL } from "../../providers/constants";
 import { authenticatedFetch } from "../../utils/authenticatedFetch";
-import type { DiscoveredOperation, OperationCall, OperationDiscoveryResult, OperationInterfaceClient, OperationTestResult } from "./operationInterfaceTypes";
+import type { DescriptionSource, DiscoveredOperation, OperationCall, OperationDiscoveryResult, OperationInterfaceClient, OperationTestResult } from "./operationInterfaceTypes";
 
 /** Read the message of a failed answer. */
 async function failureMessage(response: Response, fallback: string): Promise<string> {
@@ -26,6 +26,15 @@ export function discoveredFromRegistryOperation(operation: any): DiscoveredOpera
     };
 }
 
+/** The request that names a description: the content of the file, or the address. */
+async function descriptionBody({ address, file }: DescriptionSource): Promise<Record<string, any>> {
+    return file ? { content: await file.text() } : { address };
+}
+
+function postJson(path: string, body: unknown) {
+    return authenticatedFetch(`${API_URL}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+
 /**
  * Discovery and test through `/api/registry`. A description is previewed first; when the content is not a description the
  * address is treated as one endpoint and discovered. A test needs a recorded operation, so `testOperation` takes the id of
@@ -34,11 +43,16 @@ export function discoveredFromRegistryOperation(operation: any): DiscoveredOpera
 export function createRegistryOperationInterfaceClient(options: { operationId?: () => number | undefined } = {}): OperationInterfaceClient {
     return {
         async discoverOperations({ address, file }): Promise<OperationDiscoveryResult> {
-            const previewBody = file ? { content: await file.text() } : { address };
-            const preview = await authenticatedFetch(`${API_URL}/registry/openapi-previews`, {
-                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(previewBody),
-            });
-            if (preview.ok) return { operations: ((await preview.json()).operations || []).map(discoveredFromRegistryOperation) };
+            const preview = await postJson("/registry/openapi-previews", await descriptionBody({ address, file }));
+            if (preview.ok) {
+                const { operations, warnings, suggestions } = await preview.json();
+                const baseUrl = suggestions?.base_url;
+                return {
+                    operations: (operations || []).map((operation: any) => discoveredFromRegistryOperation(baseUrl ? { ...operation, base_url: baseUrl } : operation)),
+                    warnings: warnings || [],
+                    suggestions,
+                };
+            }
             if (file || !address) throw new Error(await failureMessage(preview, "Import failed"));
             const discovery = await authenticatedFetch(`${API_URL}/registry/operation-discoveries`, {
                 method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: address }),
@@ -46,6 +60,15 @@ export function createRegistryOperationInterfaceClient(options: { operationId?: 
             if (!discovery.ok) throw new Error(await failureMessage(discovery, "Import failed"));
             const found = discoveredFromRegistryOperation(await discovery.json());
             return { operations: [found], warnings: found.notice ? [found.notice] : [] };
+        },
+        async describeOperations(input, chosen): Promise<OperationDiscoveryResult> {
+            const response = await postJson("/registry/openapi-operation-details", {
+                ...(await descriptionBody(input)),
+                operations: chosen.map((operation) => ({ method: operation.http_method || operation.method, path: operation.path })),
+            });
+            if (!response.ok) throw new Error(await failureMessage(response, "Import failed"));
+            const { operations, warnings } = await response.json();
+            return { operations: (operations || []).map(discoveredFromRegistryOperation), warnings: warnings || [] };
         },
         async testOperation(_call: OperationCall, confirmMutation: boolean): Promise<OperationTestResult> {
             const operationId = options.operationId?.();

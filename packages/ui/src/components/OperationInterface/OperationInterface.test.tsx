@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { callFromFormValues, jsonTextValue, operationParameters, registryOperationFromDiscovered, valuesFromOperation } from "./operationFormFilling";
 import { createRegistryOperationInterfaceClient, discoveredFromRegistryOperation } from "./registryOperationInterfaceClient";
 import { OperationTestButton } from "./OperationTestButton";
+import { withDetails } from "./operationDetails";
 
 class MemoryStorage {
     private data = new Map<string, string>();
@@ -136,5 +137,24 @@ describe("the test button", () => {
         expect(html).toContain("Test API");
         expect(html).not.toContain("API Test Result");
         vi.unstubAllGlobals();
+    });
+});
+
+describe("operations listed without their details", () => {
+    beforeEach(() => { vi.stubGlobal("localStorage", new MemoryStorage()); });
+    afterEach(() => { vi.unstubAllGlobals(); });
+
+    it("reads the details of the chosen operations in one request and keeps the registry's parameter text", async () => {
+        const text = JSON.stringify({ header: [{ name: "X" }], body: {}, body_content_type: "application/x-www-form-urlencoded" });
+        const fetched = vi.fn().mockResolvedValue(answer(200, { operations: [{ method: "POST", path: "/a", parameters_schema: text }], warnings: ["cut"] }));
+        vi.stubGlobal("fetch", fetched);
+        const listed = [{ http_method: "POST", path: "/a", base_url: "https://h" }];
+        const details = await createRegistryOperationInterfaceClient().describeOperations!({ address: "https://h/openapi.json" }, listed);
+        expect(JSON.parse(fetched.mock.calls[0][1].body)).toEqual({ address: "https://h/openapi.json", operations: [{ method: "POST", path: "/a" }] });
+        expect(details.warnings).toEqual(["cut"]);
+        const complete = withDetails(listed[0], details.operations);
+        expect(complete.base_url).toBe("https://h");
+        expect(registryOperationFromDiscovered(complete).parameters_schema).toBe(text);
+        expect(() => withDetails({ http_method: "GET", path: "/b" }, details.operations)).toThrow("GET /b");
     });
 });

@@ -2973,3 +2973,54 @@ msgstr ""
 
 msgid "The answer to the login has no token at '{path}'."
 msgstr ""
+
+msgid "Some things were left out or shortened"
+msgstr "Some things were left out or shortened"
+
+msgid "Suggested for the connection"
+msgstr "Suggested for the connection"
+
+msgid "Server address"
+msgstr "Server address"
+
+msgid "Authentication"
+msgstr "Authentication"
+
+msgid "This operation could not be read from the description."
+msgstr "This operation could not be read from the description."
+
+msgid "The description is larger than {limit} MB, which is the largest that can be read."
+msgstr "The description is larger than {limit} MB, which is the largest that can be read."
+
+msgid "The description declares an authentication the registry does not support: {name}"
+msgstr "The description declares an authentication the registry does not support: {name}"
+
+msgid "{count} more warnings are not shown."
+msgstr "{count} more warnings are not shown."
+
+msgid "The path {path} was not read: it is described in another file."
+msgstr "The path {path} was not read: it is described in another file."
+
+msgid "{method} {path} was left out: {reason}"
+msgstr "{method} {path} was left out: {reason}"
+
+msgid "The description declares no paths."
+msgstr "The description declares no paths."
+
+msgid "No operation of the description could be read."
+msgstr "No operation of the description could be read."
+
+msgid "{method} {path} is not in the description."
+msgstr "{method} {path} is not in the description."
+
+msgid "{method} {path}: a schema was too large and was cut short."
+msgstr "{method} {path}: a schema was too large and was cut short."
+
+msgid "{method} {path}: {reference} was not read, because it is in another file."
+msgstr "{method} {path}: {reference} was not read, because it is in another file."
+
+msgid "The call was not sent: the content type {content_type} is not supported."
+msgstr "The call was not sent: the content type {content_type} is not supported."
+
+msgid "The call was not sent: a form-encoded body must be an object with named values."
+msgstr "The call was not sent: a form-encoded body must be an object with named values."

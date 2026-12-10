@@ -2972,3 +2972,54 @@ msgstr "El inicio de sesión fue rechazado con el estado {status}."
 
 msgid "The answer to the login has no token at '{path}'."
 msgstr "La respuesta al inicio de sesión no tiene token en '{path}'."
+
+msgid "Some things were left out or shortened"
+msgstr "Algunas cosas se omitieron o se acortaron"
+
+msgid "Suggested for the connection"
+msgstr "Sugerencias para la conexión"
+
+msgid "Server address"
+msgstr "Dirección del servidor"
+
+msgid "Authentication"
+msgstr "Autenticación"
+
+msgid "This operation could not be read from the description."
+msgstr "Esta operación no se pudo leer de la descripción."
+
+msgid "The description is larger than {limit} MB, which is the largest that can be read."
+msgstr "La descripción supera los {limit} MB, que es el máximo que se puede leer."
+
+msgid "The description declares an authentication the registry does not support: {name}"
+msgstr "La descripción declara una autenticación que el registro no admite: {name}"
+
+msgid "{count} more warnings are not shown."
+msgstr "Hay {count} avisos más que no se muestran."
+
+msgid "The path {path} was not read: it is described in another file."
+msgstr "La ruta {path} no se leyó: está descrita en otro archivo."
+
+msgid "{method} {path} was left out: {reason}"
+msgstr "Se omitió {method} {path}: {reason}"
+
+msgid "The description declares no paths."
+msgstr "La descripción no declara ninguna ruta."
+
+msgid "No operation of the description could be read."
+msgstr "No se pudo leer ninguna operación de la descripción."
+
+msgid "{method} {path} is not in the description."
+msgstr "{method} {path} no está en la descripción."
+
+msgid "{method} {path}: a schema was too large and was cut short."
+msgstr "{method} {path}: un esquema era demasiado grande y se acortó."
+
+msgid "{method} {path}: {reference} was not read, because it is in another file."
+msgstr "{method} {path}: {reference} no se leyó porque está en otro archivo."
+
+msgid "The call was not sent: the content type {content_type} is not supported."
+msgstr "La llamada no se envió: el tipo de contenido {content_type} no se admite."
+
+msgid "The call was not sent: a form-encoded body must be an object with named values."
+msgstr "La llamada no se envió: un cuerpo codificado como formulario debe ser un objeto con valores con nombre."

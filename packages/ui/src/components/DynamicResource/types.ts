@@ -211,6 +211,8 @@ export interface BulkActionDef {
     icon?: React.ReactNode;
     /** Called once per selected record during bulk execution. */
     onExecuteOne: (record: any) => Promise<void>;
+    /** Called once with all selected records before they are executed one by one (e.g. to read what they need in one request). */
+    prepareSelectedRecords?: (records: any[]) => Promise<void>;
     /** Extra content of the confirmation for the selected records (e.g. their summed token savings). */
     describeSelectedRecords?: (records: any[]) => React.ReactNode;
 }

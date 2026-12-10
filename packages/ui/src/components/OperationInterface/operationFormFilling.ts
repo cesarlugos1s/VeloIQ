@@ -67,7 +67,9 @@ export function registryOperationFromDiscovered(operation: DiscoveredOperation, 
         method: operation.http_method || "GET",
         path: operation.path,
         description: operation.description || operation.summary || "",
-        parameters_schema: parameters.path.length || parameters.query.length || operation.request_body
+        // The registry's own text is kept as it is: it also holds headers, allowed values and the body's content type.
+        parameters_schema: typeof operation.parameters_schema === "string" ? operation.parameters_schema
+            : parameters.path.length || parameters.query.length || operation.request_body
             ? JSON.stringify({ ...(parameters.path.length ? { path: parameters.path } : {}), ...(parameters.query.length ? { query: parameters.query } : {}),
                                ...(operation.request_body ? { body: operation.request_body } : {}) })
             : null,

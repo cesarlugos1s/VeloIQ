@@ -48,9 +48,22 @@ export interface OperationTestResult {
     url?: string;
 }
 
+/** What a description declares about the connection, for the administrator to use or ignore. */
+export interface ConnectionSuggestions {
+    base_url?: string | null;
+    authentications?: { name: string; authentication: string | null }[];
+}
+
 export interface OperationDiscoveryResult {
     operations: DiscoveredOperation[];
     warnings?: string[];
+    suggestions?: ConnectionSuggestions;
+}
+
+/** Where a description comes from: an address or an uploaded file. */
+export interface DescriptionSource {
+    address?: string;
+    file?: File | null;
 }
 
 /** How the screens reach the system that discovers and tests operations. */
@@ -58,5 +71,10 @@ export interface OperationInterfaceClient {
     /** Send the call; a write method must come back with status "warning" until `confirmMutation` is true. */
     testOperation(call: OperationCall, confirmMutation: boolean): Promise<OperationTestResult>;
     /** List the operations of an OpenAPI description (an address or a file), or discover the one endpoint of a URL. */
-    discoverOperations(input: { address?: string; file?: File | null }): Promise<OperationDiscoveryResult>;
+    discoverOperations(input: DescriptionSource): Promise<OperationDiscoveryResult>;
+    /**
+     * Read the inputs and output of listed operations, when `discoverOperations` lists them without. A client that lists
+     * complete operations leaves this out.
+     */
+    describeOperations?(input: DescriptionSource, operations: DiscoveredOperation[]): Promise<OperationDiscoveryResult>;
 }

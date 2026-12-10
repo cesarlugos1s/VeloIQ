@@ -2082,6 +2082,9 @@ const DynamicListPage: React.FC<{
         setIsBulkExecuting(true);
         let errorOccurred = false;
         try {
+            for (const actionKey of apiActionKeys) {
+                await bulkActions?.find((a) => a.key === actionKey)?.prepareSelectedRecords?.(records);
+            }
             for (const record of records) {
                 const id = record.eid ?? record.id;
                 for (const actionKey of apiActionKeys) {

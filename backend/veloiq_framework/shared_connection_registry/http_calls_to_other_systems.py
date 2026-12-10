@@ -35,7 +35,7 @@ class HttpResult:
 
 
 def send_http_request(method: str, url: str, headers: Optional[dict[str, str]] = None, body: Any = None,
-                      form: Optional[dict[str, str]] = None, timeout_seconds: int = 30, verify_tls: bool = True) -> HttpResult:
+                      form: Optional[dict[str, str] | list[tuple[str, str]]] = None, timeout_seconds: int = 30, verify_tls: bool = True) -> HttpResult:
     """Send one request. A status of 400 or more is a result, not an exception; a failure to connect is in ``failure``."""
     data = None
     request_headers = dict(headers or {})

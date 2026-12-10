@@ -11,7 +11,7 @@ from veloiq_framework.shared_connection_registry.connection_registry_models impo
 from veloiq_framework.shared_connection_registry.connection_secret_encryption import (
     REGISTRY_SECRET_KEY_ENVIRONMENT_VARIABLE, SecretCannotBeDecryptedError, decrypt_secret, encrypt_secret,
 )
-from veloiq_framework.shared_connection_registry.openapi_operation_import import OpenApiDescriptionError, list_operations_of_description
+from veloiq_framework.shared_connection_registry.openapi_operation_import import OpenApiDescriptionError, describe_operations_of_description, list_operations_of_description
 
 OPENAPI = {
     "openapi": "3.0.0",
@@ -118,8 +118,10 @@ def test_operations_are_recorded_by_hand_with_unique_names_and_checked_methods(c
 
 
 def test_an_openapi_description_lists_its_operations_with_the_fields_filled_in():
-    operations = {operation["name"]: operation for operation in list_operations_of_description(json.dumps(OPENAPI))}
-    assert set(operations) == {"getOrder", "DELETE /orders/{order_id}", "createOrder"}
+    listed = list_operations_of_description(json.dumps(OPENAPI))
+    assert {operation["name"] for operation in listed} == {"getOrder", "DELETE /orders/{order_id}", "createOrder"}
+    assert all("parameters_schema" not in operation for operation in listed)          # listing touches no schema
+    operations = {operation["name"]: operation for operation in describe_operations_of_description(json.dumps(OPENAPI), listed)["operations"]}
     read = operations["getOrder"]
     assert (read["method"], read["path"], read["description"], read["source"]) == ("GET", "/orders/{order_id}", "Read one order", "openapi_import")
     parameters = json.loads(read["parameters_schema"])

@@ -21975,6 +21975,9 @@ var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, rel
     setIsBulkExecuting(true);
     let errorOccurred = false;
     try {
+      for (const actionKey of apiActionKeys) {
+        await bulkActions?.find((a) => a.key === actionKey)?.prepareSelectedRecords?.(records);
+      }
       for (const record of records) {
         const id = record.eid ?? record.id;
         for (const actionKey of apiActionKeys) {
@@ -29404,6 +29407,18 @@ var OperationTestButton = ({ readCall, client, onRecordOutput }) => {
     /* @__PURE__ */ jsxRuntime.jsx(OperationTestWindow, { result: testResult, onClose: () => setTestResult(null), onConfirm: () => void runTest(true), onRecordOutput })
   ] });
 };
+
+// src/components/OperationInterface/operationDetails.ts
+var operationKey = (operation) => `${operation.http_method || operation.method} ${operation.path}`;
+function withDetails(listed, details) {
+  const found = details.find((operation) => operationKey(operation) === operationKey(listed));
+  if (!found) {
+    const translate = typeof window !== "undefined" ? window._ : void 0;
+    const message20 = "This operation could not be read from the description.";
+    throw new Error(`${typeof translate === "function" ? translate(message20) : message20} ${operationKey(listed)}`);
+  }
+  return { ...listed, ...found, base_url: listed.base_url };
+}
 var _94 = (text) => {
   const translate = window._;
   return typeof translate === "function" ? translate(text) : text;
@@ -29433,6 +29448,9 @@ var OperationImportCard = ({
   const [specFile, setSpecFile] = React6.useState(null);
   const [discovering, setDiscovering] = React6.useState(false);
   const [specWarnings, setSpecWarnings] = React6.useState([]);
+  const [suggestions, setSuggestions] = React6.useState(void 0);
+  const descriptionSource = React6.useRef({});
+  const operationDetails = React6.useRef(/* @__PURE__ */ new Map());
   const [importBaseUrl, setImportBaseUrl] = React6.useState("");
   const [extraValues, setExtraValues] = React6.useState({});
   const [operationsFound, setOperationsFound] = React6.useState(0);
@@ -29444,13 +29462,23 @@ var OperationImportCard = ({
     }
     setDiscovering(true);
     setSpecWarnings([]);
+    setSuggestions(void 0);
     try {
-      const { operations, warnings } = await client.discoverOperations({ address: specUrl.trim() || void 0, file: specFile });
+      const source = { address: specUrl.trim() || void 0, file: specFile };
+      const { operations, warnings, suggestions: declared } = await client.discoverOperations(source);
+      descriptionSource.current = source;
       setSpecWarnings(warnings || []);
+      setSuggestions(declared);
       if (operations.length === 1) {
+        let single = operations[0];
+        if (client.describeOperations && single.source === "openapi_import") {
+          const details = await client.describeOperations(source, operations);
+          setSpecWarnings([...warnings || [], ...details.warnings || []]);
+          single = withDetails(single, details.operations);
+        }
         discovered.setRows([]);
         setOperationsFound(0);
-        onSingleOperation(operations[0]);
+        onSingleOperation(single);
         antd.message.success(_94("Discovery completed"));
         return;
       }
@@ -29468,11 +29496,19 @@ var OperationImportCard = ({
     key: "import_discovered_operations",
     label: _94("Import Selected"),
     icon: /* @__PURE__ */ jsxRuntime.jsx(AntDIcons2.ImportOutlined, {}),
-    onExecuteOne: async (operation) => {
+    prepareSelectedRecords: async (selected) => {
+      operationDetails.current = /* @__PURE__ */ new Map();
+      if (!client.describeOperations) return;
+      const details = await client.describeOperations(descriptionSource.current, selected);
+      setSpecWarnings((shown) => Array.from(/* @__PURE__ */ new Set([...shown, ...details.warnings || []])));
+      details.operations.forEach((operation) => operationDetails.current.set(operationKey(operation), operation));
+    },
+    onExecuteOne: async (listed) => {
+      const operation = client.describeOperations ? withDetails(listed, Array.from(operationDetails.current.values())) : listed;
       await onImportOperation({ ...operation, base_url: importBaseUrl.trim() || operation.base_url || "" }, { base_url: importBaseUrl.trim(), ...extraValues });
       if (refreshResource) void invalidate({ resource: refreshResource, invalidates: ["list", "many"] });
     }
-  }], [importBaseUrl, extraValues, onImportOperation, refreshResource, invalidate]);
+  }], [client, importBaseUrl, extraValues, onImportOperation, refreshResource, invalidate]);
   return /* @__PURE__ */ jsxRuntime.jsxs(antd.Card, { size: "small", title: /* @__PURE__ */ jsxRuntime.jsxs(antd.Space, { children: [
     /* @__PURE__ */ jsxRuntime.jsx(AntDIcons2.ImportOutlined, {}),
     /* @__PURE__ */ jsxRuntime.jsx("span", { children: _94("Import from OpenAPI Spec") })
@@ -29502,10 +29538,25 @@ var OperationImportCard = ({
         type: "warning",
         showIcon: true,
         style: { marginTop: 16 },
-        message: _94("Some sections could not be parsed"),
-        description: /* @__PURE__ */ jsxRuntime.jsx("ul", { style: { margin: 0, paddingLeft: 20 }, children: specWarnings.map((warning, index) => /* @__PURE__ */ jsxRuntime.jsx("li", { children: warning }, index)) })
+        message: _94("Some things were left out or shortened"),
+        description: /* @__PURE__ */ jsxRuntime.jsx("ul", { style: { margin: 0, paddingLeft: 20, maxHeight: 160, overflowY: "auto" }, children: specWarnings.map((warning, index) => /* @__PURE__ */ jsxRuntime.jsx("li", { children: warning }, index)) })
       }
     ),
+    (suggestions?.base_url || (suggestions?.authentications?.length ?? 0) > 0) && /* @__PURE__ */ jsxRuntime.jsx(antd.Alert, { type: "info", showIcon: true, style: { marginTop: 16 }, message: _94("Suggested for the connection"), description: /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
+      suggestions?.base_url && /* @__PURE__ */ jsxRuntime.jsxs("div", { children: [
+        _94("Server address"),
+        ": ",
+        suggestions.base_url
+      ] }),
+      (suggestions?.authentications || []).filter((declared) => declared.authentication).map((declared) => /* @__PURE__ */ jsxRuntime.jsxs("div", { children: [
+        _94("Authentication"),
+        ": ",
+        _94(declared.authentication.replace(/_/g, " ")),
+        " (",
+        declared.name,
+        ")"
+      ] }, declared.name))
+    ] }) }),
     operationsFound > 1 && /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
       /* @__PURE__ */ jsxRuntime.jsxs(antd.Row, { gutter: [16, 16], style: { marginTop: 16 }, children: [
         /* @__PURE__ */ jsxRuntime.jsx(antd.Col, { xs: 24, md: 12, children: /* @__PURE__ */ jsxRuntime.jsx(antd.Form.Item, { label: _94("Base URL for Selected"), style: { marginBottom: 8 }, children: /* @__PURE__ */ jsxRuntime.jsx(antd.Input, { value: importBaseUrl, onChange: (event) => setImportBaseUrl(event.target.value), placeholder: "https://api.example.com" }) }) }),
@@ -29544,16 +29595,25 @@ function discoveredFromRegistryOperation(operation) {
     response_type: operation.response_type || output.type || void 0
   };
 }
+async function descriptionBody({ address, file }) {
+  return file ? { content: await file.text() } : { address };
+}
+function postJson(path, body) {
+  return authenticatedFetch(`${API_URL2}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
 function createRegistryOperationInterfaceClient(options = {}) {
   return {
     async discoverOperations({ address, file }) {
-      const previewBody = file ? { content: await file.text() } : { address };
-      const preview = await authenticatedFetch(`${API_URL2}/registry/openapi-previews`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(previewBody)
-      });
-      if (preview.ok) return { operations: ((await preview.json()).operations || []).map(discoveredFromRegistryOperation) };
+      const preview = await postJson("/registry/openapi-previews", await descriptionBody({ address, file }));
+      if (preview.ok) {
+        const { operations, warnings, suggestions } = await preview.json();
+        const baseUrl = suggestions?.base_url;
+        return {
+          operations: (operations || []).map((operation) => discoveredFromRegistryOperation(baseUrl ? { ...operation, base_url: baseUrl } : operation)),
+          warnings: warnings || [],
+          suggestions
+        };
+      }
       if (file || !address) throw new Error(await failureMessage(preview, "Import failed"));
       const discovery = await authenticatedFetch(`${API_URL2}/registry/operation-discoveries`, {
         method: "POST",
@@ -29563,6 +29623,15 @@ function createRegistryOperationInterfaceClient(options = {}) {
       if (!discovery.ok) throw new Error(await failureMessage(discovery, "Import failed"));
       const found = discoveredFromRegistryOperation(await discovery.json());
       return { operations: [found], warnings: found.notice ? [found.notice] : [] };
+    },
+    async describeOperations(input, chosen) {
+      const response = await postJson("/registry/openapi-operation-details", {
+        ...await descriptionBody(input),
+        operations: chosen.map((operation) => ({ method: operation.http_method || operation.method, path: operation.path }))
+      });
+      if (!response.ok) throw new Error(await failureMessage(response, "Import failed"));
+      const { operations, warnings } = await response.json();
+      return { operations: (operations || []).map(discoveredFromRegistryOperation), warnings: warnings || [] };
     },
     async testOperation(_call, confirmMutation) {
       const operationId = options.operationId?.();
@@ -29635,7 +29704,8 @@ function registryOperationFromDiscovered(operation, name) {
     method: operation.http_method || "GET",
     path: operation.path,
     description: operation.description || operation.summary || "",
-    parameters_schema: parameters.path.length || parameters.query.length || operation.request_body ? JSON.stringify({
+    // The registry's own text is kept as it is: it also holds headers, allowed values and the body's content type.
+    parameters_schema: typeof operation.parameters_schema === "string" ? operation.parameters_schema : parameters.path.length || parameters.query.length || operation.request_body ? JSON.stringify({
       ...parameters.path.length ? { path: parameters.path } : {},
       ...parameters.query.length ? { query: parameters.query } : {},
       ...operation.request_body ? { body: operation.request_body } : {}

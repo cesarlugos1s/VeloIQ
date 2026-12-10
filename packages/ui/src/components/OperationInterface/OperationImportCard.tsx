@@ -3,14 +3,15 @@
  * description, the address of one endpoint. One operation is handed to `onSingleOperation` (to fill a form); several are listed,
  * and the selected ones are handed one by one to `onImportOperation`. Taken from IQVigilant's API tool page.
  */
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Alert, Button, Card, Col, Form, Input, Row, Space, Typography, Upload, message } from "antd";
 import { ImportOutlined, SearchOutlined, UploadOutlined } from "@ant-design/icons";
 import { useInvalidate } from "@refinedev/core";
 import { DynamicList } from "../DynamicResource";
 import type { BulkActionDef, ModelDef } from "../DynamicResource/types";
 import { useInPageRowsStore } from "../../hooks/useInPageRowsStore";
-import type { DiscoveredOperation, OperationInterfaceClient } from "./operationInterfaceTypes";
+import { operationKey, withDetails } from "./operationDetails";
+import type { ConnectionSuggestions, DescriptionSource, DiscoveredOperation, OperationInterfaceClient } from "./operationInterfaceTypes";
 
 // Resolved when called (not when the file loads), so the host's translations are always the current ones.
 const _ = (text: string): string => {
@@ -54,6 +55,10 @@ export const OperationImportCard: React.FC<OperationImportCardProps> = ({
     const [specFile, setSpecFile] = useState<File | null>(null);
     const [discovering, setDiscovering] = useState(false);
     const [specWarnings, setSpecWarnings] = useState<string[]>([]);
+    const [suggestions, setSuggestions] = useState<ConnectionSuggestions | undefined>(undefined);
+    /** The description the listed operations came from, and the details read for the selected ones. */
+    const descriptionSource = useRef<DescriptionSource>({});
+    const operationDetails = useRef(new Map<string, DiscoveredOperation>());
     const [importBaseUrl, setImportBaseUrl] = useState("");
     const [extraValues, setExtraValues] = useState<Record<string, string>>({});
     const [operationsFound, setOperationsFound] = useState(0);
@@ -66,14 +71,25 @@ export const OperationImportCard: React.FC<OperationImportCardProps> = ({
         }
         setDiscovering(true);
         setSpecWarnings([]);
+        setSuggestions(undefined);
         try {
-            const { operations, warnings } = await client.discoverOperations({ address: specUrl.trim() || undefined, file: specFile });
+            const source = { address: specUrl.trim() || undefined, file: specFile };
+            const { operations, warnings, suggestions: declared } = await client.discoverOperations(source);
+            descriptionSource.current = source;
             setSpecWarnings(warnings || []);
+            setSuggestions(declared);
             if (operations.length === 1) {
+                let single = operations[0];
+                // An operation listed from a description still needs its inputs; a discovered endpoint already has them.
+                if (client.describeOperations && single.source === "openapi_import") {
+                    const details = await client.describeOperations(source, operations);
+                    setSpecWarnings([...(warnings || []), ...(details.warnings || [])]);
+                    single = withDetails(single, details.operations);
+                }
                 // A single endpoint (discovery, or a one-operation description) fills the form.
                 discovered.setRows([]);
                 setOperationsFound(0);
-                onSingleOperation(operations[0]);
+                onSingleOperation(single);
                 message.success(_("Discovery completed"));
                 return;
             }
@@ -92,11 +108,19 @@ export const OperationImportCard: React.FC<OperationImportCardProps> = ({
         key: "import_discovered_operations",
         label: _("Import Selected"),
         icon: <ImportOutlined />,
-        onExecuteOne: async (operation: any) => {
+        prepareSelectedRecords: async (selected: any[]) => {
+            operationDetails.current = new Map();
+            if (!client.describeOperations) return;
+            const details = await client.describeOperations(descriptionSource.current, selected);
+            setSpecWarnings((shown) => Array.from(new Set([...shown, ...(details.warnings || [])])));
+            details.operations.forEach((operation) => operationDetails.current.set(operationKey(operation), operation));
+        },
+        onExecuteOne: async (listed: any) => {
+            const operation = client.describeOperations ? withDetails(listed, Array.from(operationDetails.current.values())) : listed;
             await onImportOperation({ ...operation, base_url: importBaseUrl.trim() || operation.base_url || "" }, { base_url: importBaseUrl.trim(), ...extraValues });
             if (refreshResource) void invalidate({ resource: refreshResource, invalidates: ["list", "many"] });
         },
-    }], [importBaseUrl, extraValues, onImportOperation, refreshResource, invalidate]);
+    }], [client, importBaseUrl, extraValues, onImportOperation, refreshResource, invalidate]);
 
     return (
         <Card size="small" title={<Space><ImportOutlined /><span>{_("Import from OpenAPI Spec")}</span></Space>} style={{ marginBottom: 16 }}>
@@ -122,8 +146,18 @@ export const OperationImportCard: React.FC<OperationImportCardProps> = ({
                 </Col>
             </Row>
             {specWarnings.length > 0 && (
-                <Alert type="warning" showIcon style={{ marginTop: 16 }} message={_("Some sections could not be parsed")}
-                       description={<ul style={{ margin: 0, paddingLeft: 20 }}>{specWarnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>} />
+                <Alert type="warning" showIcon style={{ marginTop: 16 }} message={_("Some things were left out or shortened")}
+                       description={<ul style={{ margin: 0, paddingLeft: 20, maxHeight: 160, overflowY: "auto" }}>{specWarnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>} />
+            )}
+            {(suggestions?.base_url || (suggestions?.authentications?.length ?? 0) > 0) && (
+                <Alert type="info" showIcon style={{ marginTop: 16 }} message={_("Suggested for the connection")} description={
+                    <>
+                        {suggestions?.base_url && <div>{_("Server address")}: {suggestions.base_url}</div>}
+                        {(suggestions?.authentications || []).filter((declared) => declared.authentication).map((declared) => (
+                            <div key={declared.name}>{_("Authentication")}: {_(declared.authentication!.replace(/_/g, " "))} ({declared.name})</div>
+                        ))}
+                    </>
+                } />
             )}
             {operationsFound > 1 && (
                 <>

@@ -9,6 +9,7 @@
 * ``POST /registry/connections/{id}/operation-imports/preview`` (an address or the content of an OpenAPI description)
 * ``POST /registry/connections/{id}/operation-imports`` (record the operations the administrator chose)
 * ``POST /registry/openapi-previews`` (the operations of an OpenAPI description, before a connection is chosen)
+* ``POST /registry/openapi-operation-details`` (the schemas of the operations chosen from a description)
 * ``POST /registry/operation-discoveries`` (work out an operation from a URL)
 * ``POST /registry/operations/{id}/tests`` (send an operation; a write method needs confirmation)
 * ``POST /registry/operations/{id}/response-schema-from-sample`` (learn the output from a test)
@@ -43,7 +44,9 @@ def make_connection_registry_router(cfg) -> APIRouter:
     from .json_schema_from_sample import infer_json_schema
     from .operation_discovery_from_url import discover_operation_from_url
     from .operation_test_call import run_operation_test
-    from .openapi_operation_import import OpenApiDescriptionError, fetch_openapi_description, list_operations_of_description
+    from .openapi_operation_import import (
+        OpenApiDescriptionError, describe_operations_of_description, fetch_openapi_description, preview_openapi_content,
+    )
 
     router = APIRouter(tags=["connection-registry"])
 
@@ -234,6 +237,15 @@ def make_connection_registry_router(cfg) -> APIRouter:
             except store.RegistryRuleError as in_use:
                 _refuse(in_use, 409)
 
+    def _previewed(body: dict[str, Any]) -> dict[str, Any]:
+        """The operations, warnings and suggestions of a description given as its content or its address."""
+        address = str(body.get("address") or "")
+        try:
+            content = body.get("content") or fetch_openapi_description(address)
+            return preview_openapi_content(content, address or None)
+        except OpenApiDescriptionError as unreadable:
+            _refuse(unreadable)
+
     # spec: import-api-operations-through-a-guided-wizard :: Import wizard
     # spec: import-api-operations-through-a-guided-wizard :: Unreachable address
     @router.post("/registry/connections/{connection_id}/operation-imports/preview")
@@ -242,11 +254,7 @@ def make_connection_registry_router(cfg) -> APIRouter:
         _require_admin(request)
         with Session(get_engine()) as session:
             _connection_or_404(session, connection_id)
-        try:
-            content = body.get("content") or fetch_openapi_description(str(body.get("address") or ""))
-            return {"operations": list_operations_of_description(content)}
-        except OpenApiDescriptionError as unreadable:
-            _refuse(unreadable)
+        return _previewed(body)
 
     @router.post("/registry/connections/{connection_id}/operation-imports", status_code=201)
     def record_imported_operations(connection_id: int, request: Request, body: dict[str, Any] = Body(...)):
@@ -290,9 +298,16 @@ def make_connection_registry_router(cfg) -> APIRouter:
     def preview_openapi_description(request: Request, body: dict[str, Any] = Body(...)):
         """List the operations of an OpenAPI description (address or content) before a connection is chosen; nothing is recorded."""
         _require_admin(request)
+        return _previewed(body)
+
+    # spec: import-and-record-api-operations :: Operation import
+    @router.post("/registry/openapi-operation-details")
+    def describe_openapi_operations(request: Request, body: dict[str, Any] = Body(...)):
+        """Read the parameter and output schemas of the chosen operations (``method`` and ``path``); nothing is recorded."""
+        _require_admin(request)
         try:
             content = body.get("content") or fetch_openapi_description(str(body.get("address") or ""))
-            return {"operations": list_operations_of_description(content)}
+            return describe_operations_of_description(content, [chosen for chosen in body.get("operations") or [] if isinstance(chosen, dict)])
         except OpenApiDescriptionError as unreadable:
             _refuse(unreadable)
 
