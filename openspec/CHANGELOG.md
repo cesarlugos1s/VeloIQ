@@ -2,6 +2,10 @@
 
 ## v0.9.10
 
+- keep-the-import-list-readable-while-and-after-reading (2026-12-10): modified features/import-from-a-listed-vendor-description
+- offer-vendors-only-when-adding (2026-12-10): modified features/import-from-a-listed-vendor-description
+- offer-vendor-published-api-descriptions (2026-12-10): added features/import-from-a-listed-vendor-description
+- ship-api-candidates-with-the-shared-registry (2026-12-10): added features/add-operations-from-api-candidates
 - complete-the-openapi-operation-import (2026-12-10): added non-functional-requirements/openapi-import-stays-within-bounded-memory; modified features/import-and-record-api-operations, features/test-an-operation-from-the-registry
 - keep-element-history-when-requirements-are-removed (2026-12-10): added capabilities/keep-the-history-of-specification-elements, features/keep-history-when-requirements-are-removed
 - specify-the-shared-connection-and-operation-registry (2026-12-10): added capabilities/shared-connection-and-operation-registry, entity-definitions/Connection, entity-definitions/ConnectionSecret, entity-definitions/DatabaseConnectionSettings, entity-definitions/FileConnectionSettings, entity-definitions/InboundApiEndpointSettings, entity-definitions/Operation, entity-definitions/RestConnectionSettings, entity-definitions/UsageSelection, entity-definitions/WebhookEndpointSettings, features/authenticate-a-rest-connection, features/discover-an-operation-from-a-url, features/import-and-record-api-operations, features/import-api-operations-through-a-guided-wizard, features/manage-connections-with-secrets-and-a-connection-test, features/select-shared-items-per-usage, features/test-an-operation-from-the-registry

@@ -20,8 +20,8 @@ implemented-by:
   functions:
   - backend/veloiq_framework/shared_connection_registry/connection_registry_router.py::record_response_schema
   - backend/veloiq_framework/shared_connection_registry/connection_registry_router.py::test_operation
-  - backend/veloiq_framework/shared_connection_registry/operation_test_call.py::_sendable_content_type
   - backend/veloiq_framework/shared_connection_registry/operation_test_call.py::run_operation_test
+  - backend/veloiq_framework/shared_connection_registry/operation_test_call.py::sendable_content_type
 implementation-status: implemented
 implemented-in-version: unreleased
 requirements-marked-by-hand: 1

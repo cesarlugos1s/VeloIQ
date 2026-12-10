@@ -4,7 +4,7 @@ import { ThemedLayoutV2, useForm, DeleteButton, RefineThemes, List as List$1, Sh
 import { useMenu, useGo, useApiUrl, useCan, useGetIdentity, useLogout, useInvalidate, useOne, useCustom, useLogin, useResource, Refine, Authenticated, useNavigation, useTranslate, useUserFriendlyName, useRefineContext, useLink, matchResourceFromRoute, pickNotDeprecated, useWarnAboutChange } from '@refinedev/core';
 import { Typography, Carousel, theme, Empty, Button, Form, Drawer, Divider, AutoComplete, Space, InputNumber, Select, Input, Tooltip, ConfigProvider, Menu, Layout, Spin, Row, Col, Card, Grid, Skeleton, Modal, Result, Switch, Segmented, Dropdown, Popover, Checkbox, Tag, Table, message, Slider, Alert, Breadcrumb, Tree, Tabs, List, Descriptions, Badge, Collapse, Upload, Radio, TreeSelect, DatePicker, Avatar, TimePicker, Pagination, Rate, Progress, Popconfirm } from 'antd';
 import * as AntDIcons2 from '@ant-design/icons';
-import { ArrowLeftOutlined, ArrowRightOutlined, ArrowUpOutlined, VerticalAlignTopOutlined, VerticalAlignBottomOutlined, ArrowDownOutlined, SettingOutlined, FullscreenOutlined, MinusSquareOutlined, SearchOutlined, CloseOutlined, PushpinFilled, ClockCircleOutlined, AppstoreOutlined, ThunderboltOutlined, RightOutlined, DatabaseOutlined, QuestionCircleOutlined, LockOutlined, LogoutOutlined, LayoutOutlined, TableOutlined, FileTextOutlined, FilterOutlined, PlusOutlined, InfoCircleOutlined, SaveOutlined, SlidersOutlined, DownOutlined, UserOutlined, ReloadOutlined, PushpinOutlined, DashboardOutlined, ApiOutlined, PlayCircleOutlined, ImportOutlined, UploadOutlined, DoubleRightOutlined, DoubleLeftOutlined, UpOutlined, CheckOutlined, DeleteOutlined, MenuOutlined, MenuUnfoldOutlined, MenuFoldOutlined, BorderInnerOutlined, ApartmentOutlined, SaveFilled, VerticalAlignMiddleOutlined, ColumnWidthOutlined, EyeOutlined, CheckCircleOutlined, CloseCircleOutlined, UnorderedListOutlined, DownloadOutlined, CameraOutlined, LinkOutlined, ShareAltOutlined, ColumnHeightOutlined, SwapOutlined, BugOutlined, EditOutlined, HomeOutlined, CopyOutlined, BarChartOutlined, CalendarOutlined, FilePdfOutlined, InboxOutlined, PlusSquareOutlined, CommentOutlined, FullscreenExitOutlined, FolderOutlined, FileOutlined, StockOutlined, RiseOutlined, RadarChartOutlined, PieChartOutlined, LineChartOutlined, HeatMapOutlined, FundOutlined, FallOutlined, DotChartOutlined, DeploymentUnitOutlined, BuildOutlined, BoxPlotOutlined, AreaChartOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, ArrowRightOutlined, ArrowUpOutlined, VerticalAlignTopOutlined, VerticalAlignBottomOutlined, ArrowDownOutlined, SettingOutlined, FullscreenOutlined, MinusSquareOutlined, SearchOutlined, CloseOutlined, PushpinFilled, ClockCircleOutlined, AppstoreOutlined, ThunderboltOutlined, RightOutlined, DatabaseOutlined, QuestionCircleOutlined, LockOutlined, LogoutOutlined, LayoutOutlined, TableOutlined, FileTextOutlined, FilterOutlined, PlusOutlined, InfoCircleOutlined, SaveOutlined, SlidersOutlined, DownOutlined, UserOutlined, ReloadOutlined, PushpinOutlined, DashboardOutlined, ApiOutlined, PlayCircleOutlined, ImportOutlined, UploadOutlined, LoadingOutlined, DoubleRightOutlined, DoubleLeftOutlined, UpOutlined, CheckOutlined, DeleteOutlined, MenuOutlined, MenuUnfoldOutlined, MenuFoldOutlined, BorderInnerOutlined, ApartmentOutlined, SaveFilled, VerticalAlignMiddleOutlined, ColumnWidthOutlined, EyeOutlined, CheckCircleOutlined, CloseCircleOutlined, UnorderedListOutlined, DownloadOutlined, CameraOutlined, LinkOutlined, ShareAltOutlined, ColumnHeightOutlined, SwapOutlined, BugOutlined, EditOutlined, HomeOutlined, CopyOutlined, BarChartOutlined, CalendarOutlined, FilePdfOutlined, InboxOutlined, PlusSquareOutlined, CommentOutlined, FullscreenExitOutlined, FolderOutlined, FileOutlined, StockOutlined, RiseOutlined, RadarChartOutlined, PieChartOutlined, LineChartOutlined, HeatMapOutlined, FundOutlined, FallOutlined, DotChartOutlined, DeploymentUnitOutlined, BuildOutlined, BoxPlotOutlined, AreaChartOutlined } from '@ant-design/icons';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { useNavigate, useLocation, useInRouterContext, useParams, useSearchParams, Link, Navigate, Routes, Route, useHref, BrowserRouter, Outlet, UNSAFE_RouteContext } from 'react-router-dom';
 import { createPortal } from 'react-dom';
@@ -29398,6 +29398,8 @@ var _94 = (text) => {
 var DISCOVERED_OPERATIONS_MODEL = {
   name: "DiscoveredOperation",
   label: "Operations",
+  // Rows to choose from, not data to analyse.
+  showAnalyzeSection: false,
   capabilities: { create: false, update: false, delete: false },
   fields: [
     { key: "http_method", label: "Method", type: "string", readOnly: true },
@@ -29413,7 +29415,8 @@ var OperationImportCard = ({
   onImportOperation,
   extraFields = [],
   refreshResource,
-  storeName = "discovered_operations"
+  storeName = "discovered_operations",
+  offerVendorDescriptions = true
 }) => {
   const invalidate = useInvalidate();
   const [specUrl, setSpecUrl] = useState("");
@@ -29427,6 +29430,17 @@ var OperationImportCard = ({
   const [extraValues, setExtraValues] = useState({});
   const [operationsFound, setOperationsFound] = useState(0);
   const discovered = useInPageRowsStore(storeName, DISCOVERED_OPERATIONS_MODEL);
+  const [vendors, setVendors] = useState([]);
+  useEffect(() => {
+    if (!offerVendorDescriptions) return void 0;
+    let isShown = true;
+    authenticatedFetch(`${API_URL2}/registry/vendor-descriptions`).then((response) => response.ok ? response.json() : null).then((answer) => {
+      if (isShown && answer?.vendors) setVendors(answer.vendors);
+    }).catch(() => void 0);
+    return () => {
+      isShown = false;
+    };
+  }, [offerVendorDescriptions]);
   const handleDiscover = async () => {
     if (!specUrl.trim() && !specFile) {
       message.warning(_94("Provide a spec URL or upload a JSON/YAML file"));
@@ -29487,6 +29501,22 @@ var OperationImportCard = ({
   ] }), style: { marginBottom: 16 }, children: [
     /* @__PURE__ */ jsx(Typography.Paragraph, { type: "secondary", style: { marginBottom: 12, fontSize: 13 }, children: _94("Provide an OpenAPI 3.0/3.1 spec URL or upload a JSON/YAML spec file to import its operations. If the content isn't a recognized spec, it falls back to single-endpoint Auto-Discover.") }),
     /* @__PURE__ */ jsxs(Row, { gutter: [16, 16], align: "bottom", children: [
+      offerVendorDescriptions && vendors.length > 0 && /* @__PURE__ */ jsx(Col, { children: /* @__PURE__ */ jsx(Form.Item, { label: _94("Vendor description"), style: { marginBottom: 0 }, children: /* @__PURE__ */ jsx(
+        Select,
+        {
+          showSearch: true,
+          allowClear: true,
+          optionFilterProp: "label",
+          style: { minWidth: 220 },
+          placeholder: _94("Choose a vendor"),
+          options: vendors.map((vendor) => ({ value: vendor.address, label: vendor.name })),
+          value: vendors.some((vendor) => vendor.address === specUrl) ? specUrl : void 0,
+          onChange: (address) => {
+            setSpecUrl(address || "");
+            setSpecFile(null);
+          }
+        }
+      ) }) }),
       /* @__PURE__ */ jsx(Col, { flex: "auto", children: /* @__PURE__ */ jsx(Form.Item, { label: _94("Spec URL or Endpoint URL"), help: _94("e.g. https://api.example.com/openapi.json, or a single endpoint URL"), style: { marginBottom: 0 }, children: /* @__PURE__ */ jsx(Input, { value: specUrl, onChange: (event) => setSpecUrl(event.target.value), placeholder: "https://api.example.com/openapi.json" }) }) }),
       /* @__PURE__ */ jsx(Col, { children: /* @__PURE__ */ jsx(
         Upload,
@@ -29504,6 +29534,16 @@ var OperationImportCard = ({
       ) }),
       /* @__PURE__ */ jsx(Col, { children: /* @__PURE__ */ jsx(Button, { type: "primary", icon: /* @__PURE__ */ jsx(SearchOutlined, {}), loading: discovering, onClick: handleDiscover, children: _94("Discover / Import") }) })
     ] }),
+    discovering && /* @__PURE__ */ jsx(
+      Alert,
+      {
+        type: "info",
+        showIcon: true,
+        icon: /* @__PURE__ */ jsx(LoadingOutlined, {}),
+        style: { marginTop: 16 },
+        message: _94("Reading the description. A large one can take a minute.")
+      }
+    ),
     specWarnings.length > 0 && /* @__PURE__ */ jsx(
       Alert,
       {

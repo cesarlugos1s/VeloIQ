@@ -6,17 +6,18 @@
  *   - Operation page: the standard record page with "Test API" in the header, which can record the answer's structure as the output.
  *   - New operation page: the standard create form with the import card above it, to import operations from an OpenAPI description or
  *     discover one from a URL; one discovered operation fills the form for review, several are recorded under the chosen connection.
+ *     A second card adds operations from the API candidates shipped with the framework.
  *
  * Registered in the manifest as the show and create overrides of the registry's resources (see menu.py).
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { Select, Spin, Typography, message } from "antd";
+import { Button, Card, Select, Spin, Typography, message } from "antd";
 import {
-    API_URL, ConnectionTestButton, DynamicCreate, DynamicEdit, DynamicShow, OperationImportCard, OperationTestButton, authenticatedFetch,
-    createRegistryOperationInterfaceClient, registryOperationFromDiscovered, testRegistryConnection, useAllModels,
+    API_URL, ConnectionTestButton, DynamicCreate, DynamicEdit, DynamicList, DynamicShow, OperationImportCard, OperationTestButton, authenticatedFetch,
+    createRegistryOperationInterfaceClient, registryOperationFromDiscovered, testRegistryConnection, useAllModels, useInPageRowsStore,
 } from "@juicemantics/veloiq-ui";
-import type { DiscoveredOperation, ModelDef, OperationTestResult } from "@juicemantics/veloiq-ui";
+import type { BulkActionDef, DiscoveredOperation, ModelDef, OperationTestResult } from "@juicemantics/veloiq-ui";
 
 // Resolved when called (not when the file loads), so the host's translations are always the current ones.
 const _ = (text: string): string => {
@@ -174,7 +175,69 @@ function referencedId(value: any): number | undefined {
     return Number.isFinite(id) && id > 0 ? id : undefined;
 }
 
-/** The new operation page: the import card above the standard create form. */
+/** The shipped API candidates, as rows that exist only in this page. */
+const API_CANDIDATES_MODEL: Omit<ModelDef, "resource"> = {
+    name: "ApiCandidate",
+    label: "API candidates",
+    showAnalyzeSection: false,
+    capabilities: { create: false, update: false, delete: false },
+    fields: [
+        { key: "summary", label: "Summary", type: "string", readOnly: true },
+        { key: "category", label: "Category", type: "string", readOnly: true },
+        { key: "method", label: "Method", type: "string", readOnly: true },
+        { key: "path", label: "Path", type: "string", readOnly: true },
+        { key: "base_url", label: "Base URL", type: "string", readOnly: true },
+    ],
+};
+
+// spec: add-operations-from-api-candidates :: Candidates in the import wizard
+/**
+ * Add operations from the API candidates shipped with the framework: list them on request, select several and add them, under the
+ * connection chosen in the form or else under the connection each candidate names.
+ */
+const ApiCandidateImportCard: React.FC<{ readConnectionId: () => number | undefined }> = ({ readConnectionId }) => {
+    const [loading, setLoading] = useState(false);
+    const [isListed, setListed] = useState(false);
+    const candidates = useInPageRowsStore("registry_api_candidates", API_CANDIDATES_MODEL);
+
+    const listCandidates = async () => {
+        setLoading(true);
+        try {
+            const response = await authenticatedFetch(`${API_URL}/registry/api-candidates`);
+            if (!response.ok) throw new Error((await response.json().catch(() => ({})))?.detail || _("Import failed"));
+            const { candidates: listed } = await response.json();
+            candidates.setRows((listed || []).map((candidate: any, index: number) => ({ ...candidate, eid: String(index + 1) })));
+            setListed(true);
+        } catch (error: any) {
+            message.error(error?.message || _("Import failed"));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const addActions: BulkActionDef[] = [{
+        key: "add_api_candidates",
+        label: _("Add Selected"),
+        onExecuteOne: async (candidate: any) => {
+            const response = await authenticatedFetch(`${API_URL}/registry/api-candidates/records`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ keys: [candidate.key], connection_id: readConnectionId() }),
+            });
+            const answer = await response.json().catch(() => ({}));
+            if (!response.ok || answer.skipped?.length) throw new Error(answer.skipped?.[0]?.reason || answer.detail || _("Import failed"));
+        },
+    }];
+
+    return (
+        <Card size="small" title={_("API candidates")} style={{ marginBottom: 6 }}
+              extra={<Button size="small" loading={loading} onClick={listCandidates}>{_("Browse API candidates")}</Button>}
+              styles={{ body: { display: isListed ? undefined : "none", padding: "4px 8px" } }}>
+            {isListed && <DynamicList key={candidates.model.resource} model={candidates.model} isEmbedded={true} showCreate={false} showActions={false} bulkActions={addActions} />}
+        </Card>
+    );
+};
+
+/** The new operation page: the import cards above the standard create form. */
 export const OperationCreate: React.FC<{ model?: ModelDef; allModels?: ModelDef[] }> = () => {
     const { model, allModels } = useResourceModel(OPERATIONS_RESOURCE_NAME);
     const [form, setForm] = useState<any>(null);
@@ -207,6 +270,7 @@ export const OperationCreate: React.FC<{ model?: ModelDef; allModels?: ModelDef[
                 <OperationImportCard client={client} storeName="registry_discovered_operations" refreshResource={OPERATIONS_RESOURCE_NAME}
                                      onSingleOperation={fillFormFromDiscoveredOperation} onImportOperation={recordOperationUnderChosenConnection} />
             )}
+            {form && <ApiCandidateImportCard readConnectionId={() => referencedId(form.getFieldValue("connection_id"))} />}
             <DynamicCreate
                 model={model}
                 allModels={allModels}

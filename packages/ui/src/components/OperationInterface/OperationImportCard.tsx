@@ -3,13 +3,15 @@
  * description, the address of one endpoint. One operation is handed to `onSingleOperation` (to fill a form); several are listed,
  * and the selected ones are handed one by one to `onImportOperation`. Taken from IQVigilant's API tool page.
  */
-import React, { useMemo, useRef, useState } from "react";
-import { Alert, Button, Card, Col, Form, Input, Row, Space, Typography, Upload, message } from "antd";
-import { ImportOutlined, SearchOutlined, UploadOutlined } from "@ant-design/icons";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Alert, Button, Card, Col, Form, Input, Row, Select, Space, Typography, Upload, message } from "antd";
+import { ImportOutlined, LoadingOutlined, SearchOutlined, UploadOutlined } from "@ant-design/icons";
 import { useInvalidate } from "@refinedev/core";
 import { DynamicList } from "../DynamicResource";
 import type { BulkActionDef, ModelDef } from "../DynamicResource/types";
 import { useInPageRowsStore } from "../../hooks/useInPageRowsStore";
+import { API_URL } from "../../providers/constants";
+import { authenticatedFetch } from "../../utils/authenticatedFetch";
 import { operationKey, withDetails } from "./operationDetails";
 import type { ConnectionSuggestions, DescriptionSource, DiscoveredOperation, OperationInterfaceClient } from "./operationInterfaceTypes";
 
@@ -20,9 +22,12 @@ const _ = (text: string): string => {
 };
 
 /** The operations a description offers, as rows that exist only in this page. */
+// spec: import-from-a-listed-vendor-description :: Reading and listing a description
 const DISCOVERED_OPERATIONS_MODEL: Omit<ModelDef, "resource"> = {
     name: "DiscoveredOperation",
     label: "Operations",
+    // Rows to choose from, not data to analyse.
+    showAnalyzeSection: false,
     capabilities: { create: false, update: false, delete: false },
     fields: [
         { key: "http_method", label: "Method", type: "string", readOnly: true },
@@ -45,10 +50,13 @@ export interface OperationImportCardProps {
     refreshResource?: string;
     /** Resource to store the listed operations under; unique per page. */
     storeName?: string;
+    /** Offer the shipped vendor descriptions; off on the page of an existing record, where an empty choice reads as a missing value. */
+    offerVendorDescriptions?: boolean;
 }
 
 export const OperationImportCard: React.FC<OperationImportCardProps> = ({
     client, onSingleOperation, onImportOperation, extraFields = [], refreshResource, storeName = "discovered_operations",
+    offerVendorDescriptions = true,
 }) => {
     const invalidate = useInvalidate();
     const [specUrl, setSpecUrl] = useState("");
@@ -63,6 +71,18 @@ export const OperationImportCard: React.FC<OperationImportCardProps> = ({
     const [extraValues, setExtraValues] = useState<Record<string, string>>({});
     const [operationsFound, setOperationsFound] = useState(0);
     const discovered = useInPageRowsStore(storeName, DISCOVERED_OPERATIONS_MODEL);
+    // spec: import-from-a-listed-vendor-description :: Listed vendors
+    // The shipped list of vendor descriptions; without it (no permission, an older backend) the choice is not shown.
+    const [vendors, setVendors] = useState<{ name: string; address: string }[]>([]);
+    useEffect(() => {
+        if (!offerVendorDescriptions) return undefined;
+        let isShown = true;
+        authenticatedFetch(`${API_URL}/registry/vendor-descriptions`)
+            .then((response) => (response.ok ? response.json() : null))
+            .then((answer) => { if (isShown && answer?.vendors) setVendors(answer.vendors); })
+            .catch(() => undefined);
+        return () => { isShown = false; };
+    }, [offerVendorDescriptions]);
 
     const handleDiscover = async () => {
         if (!specUrl.trim() && !specFile) {
@@ -128,6 +148,16 @@ export const OperationImportCard: React.FC<OperationImportCardProps> = ({
                 {_("Provide an OpenAPI 3.0/3.1 spec URL or upload a JSON/YAML spec file to import its operations. If the content isn't a recognized spec, it falls back to single-endpoint Auto-Discover.")}
             </Typography.Paragraph>
             <Row gutter={[16, 16]} align="bottom">
+                {offerVendorDescriptions && vendors.length > 0 && (
+                    <Col>
+                        <Form.Item label={_("Vendor description")} style={{ marginBottom: 0 }}>
+                            <Select showSearch allowClear optionFilterProp="label" style={{ minWidth: 220 }} placeholder={_("Choose a vendor")}
+                                    options={vendors.map((vendor) => ({ value: vendor.address, label: vendor.name }))}
+                                    value={vendors.some((vendor) => vendor.address === specUrl) ? specUrl : undefined}
+                                    onChange={(address?: string) => { setSpecUrl(address || ""); setSpecFile(null); }} />
+                        </Form.Item>
+                    </Col>
+                )}
                 <Col flex="auto">
                     <Form.Item label={_("Spec URL or Endpoint URL")} help={_("e.g. https://api.example.com/openapi.json, or a single endpoint URL")} style={{ marginBottom: 0 }}>
                         <Input value={specUrl} onChange={(event) => setSpecUrl(event.target.value)} placeholder="https://api.example.com/openapi.json" />
@@ -145,6 +175,10 @@ export const OperationImportCard: React.FC<OperationImportCardProps> = ({
                     <Button type="primary" icon={<SearchOutlined />} loading={discovering} onClick={handleDiscover}>{_("Discover / Import")}</Button>
                 </Col>
             </Row>
+            {discovering && (
+                <Alert type="info" showIcon icon={<LoadingOutlined />} style={{ marginTop: 16 }}
+                       message={_("Reading the description. A large one can take a minute.")} />
+            )}
             {specWarnings.length > 0 && (
                 <Alert type="warning" showIcon style={{ marginTop: 16 }} message={_("Some things were left out or shortened")}
                        description={<ul style={{ margin: 0, paddingLeft: 20, maxHeight: 160, overflowY: "auto" }}>{specWarnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>} />

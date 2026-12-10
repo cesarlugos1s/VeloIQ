@@ -3023,3 +3023,39 @@ msgstr "La llamada no se envió: el tipo de contenido {content_type} no se admit
 
 msgid "The call was not sent: a form-encoded body must be an object with named values."
 msgstr "La llamada no se envió: un cuerpo codificado como formulario debe ser un objeto con valores con nombre."
+
+msgid "API candidates"
+msgstr "Candidatos de API"
+
+msgid "Browse API candidates"
+msgstr "Ver candidatos de API"
+
+msgid "Add Selected"
+msgstr "Agregar seleccionados"
+
+msgid "Fill in {placeholders} in the settings of the connection before using it."
+msgstr "Complete {placeholders} en la configuración de la conexión antes de usarla."
+
+msgid "There is no API candidate with that key."
+msgstr "No hay ningún candidato de API con esa clave."
+
+msgid "Category"
+msgstr "Categoría"
+
+msgid "Method"
+msgstr "Método"
+
+msgid "Path"
+msgstr "Ruta"
+
+msgid "Base URL"
+msgstr "URL base"
+
+msgid "Vendor description"
+msgstr "Descripción de proveedor"
+
+msgid "Choose a vendor"
+msgstr "Elija un proveedor"
+
+msgid "Reading the description. A large one can take a minute."
+msgstr "Leyendo la descripción. Una grande puede tardar un minuto."

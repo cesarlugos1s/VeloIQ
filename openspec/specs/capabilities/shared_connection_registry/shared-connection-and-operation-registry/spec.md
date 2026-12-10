@@ -13,8 +13,8 @@ origin:
   stories:
   - developer-reads-the-registry-specification-in-the-framework
 implementation-status: partial
-features-implemented: 6
-features-total: 7
+features-implemented: 8
+features-total: 9
 ---
 # capabilities/shared_connection_registry/shared-connection-and-operation-registry Specification
 

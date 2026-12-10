@@ -3024,3 +3024,39 @@ msgstr "The call was not sent: the content type {content_type} is not supported.
 
 msgid "The call was not sent: a form-encoded body must be an object with named values."
 msgstr "The call was not sent: a form-encoded body must be an object with named values."
+
+msgid "API candidates"
+msgstr "API candidates"
+
+msgid "Browse API candidates"
+msgstr "Browse API candidates"
+
+msgid "Add Selected"
+msgstr "Add Selected"
+
+msgid "Fill in {placeholders} in the settings of the connection before using it."
+msgstr "Fill in {placeholders} in the settings of the connection before using it."
+
+msgid "There is no API candidate with that key."
+msgstr "There is no API candidate with that key."
+
+msgid "Category"
+msgstr "Category"
+
+msgid "Method"
+msgstr "Method"
+
+msgid "Path"
+msgstr "Path"
+
+msgid "Base URL"
+msgstr "Base URL"
+
+msgid "Vendor description"
+msgstr "Vendor description"
+
+msgid "Choose a vendor"
+msgstr "Choose a vendor"
+
+msgid "Reading the description. A large one can take a minute."
+msgstr "Reading the description. A large one can take a minute."

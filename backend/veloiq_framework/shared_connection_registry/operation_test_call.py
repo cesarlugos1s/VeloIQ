@@ -137,6 +137,8 @@ def run_operation_test(connection: Connection, operation: Operation, sample_valu
     if not connection.connection_has_rest_connection_settings:
         raise RegistryRuleError(_("Only a REST connection can be tested."))
     settings = connection.connection_has_rest_connection_settings[0]
+    from .shipped_api_candidate_catalog import refuse_unfilled_settings
+    refuse_unfilled_settings(settings, absolute_url)
     path_values, query_values, body, content_type = _sample_values(operation, sample_values or {})
     request_content = request_content_for(body, content_type)
     path = operation.path

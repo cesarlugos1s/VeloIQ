@@ -1,0 +1,2103 @@
+{
+  "schema_version": "1.0",
+  "candidates": [
+    {
+      "key": "frankfurter_latest_rates",
+      "summary": "Frankfurter — Latest Exchange Rates",
+      "description": "Fetches current foreign exchange reference rates published by the European Central Bank. Use this tool when the user asks to convert between currencies, check exchange rates, or compare currency values across different currencies. Input parameters: 'from' (optional, base currency code, 3 letters like USD/EUR/GBP, defaults to EUR) and 'to' (optional, target currency codes comma-separated like USD,GBP,JPY; if omitted returns all available currencies). Output: an object with 'base' (the base currency), 'date' (rate date), and 'rates' (object mapping currency codes to exchange rate values).",
+      "category": "Finance & Commerce",
+      "connection_name": "api.frankfurter.dev",
+      "base_url": "https://api.frankfurter.dev/v1",
+      "authentication": "none",
+      "method": "GET",
+      "path": "/latest",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "from",
+            "type": "string",
+            "required": false,
+            "description": "Base currency code (3 letters, e.g. USD, EUR, GBP). Defaults to EUR.",
+            "default": "EUR"
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "required": false,
+            "description": "Target currency codes comma-separated (e.g. USD,GBP,JPY). If omitted, returns all available currencies.",
+            "default": ""
+          }
+        ],
+        "header": []
+      },
+      "response_type": "object",
+      "output_fields": [
+        "base",
+        "date",
+        "rates"
+      ],
+      "requires_configuration": false
+    },
+    {
+      "key": "nager_date_public_holidays",
+      "summary": "Nager.Date — Public Holidays by Country and Year",
+      "description": "Fetches the list of public holidays for a given country and year. Covers over 100 countries worldwide. Use this tool when the user asks about public holidays, needs to check if a specific date is a holiday, or wants to plan around holiday schedules for workforce management, payroll, logistics, or project deadlines. Input parameters: 'year' (required, the four-digit year like 2026), 'countryCode' (required, the two-letter ISO 3166 country code like US, DE, FR, GB). Output: an array of holiday objects, each with 'date', 'localName', 'name', 'countryCode', 'fixed', 'global', and 'types' fields.",
+      "category": "HR & Scheduling",
+      "connection_name": "date.nager.at",
+      "base_url": "https://date.nager.at",
+      "authentication": "none",
+      "method": "GET",
+      "path": "/api/v3/PublicHolidays/{year}/{countryCode}",
+      "parameters_schema": {
+        "path": [
+          {
+            "name": "year",
+            "type": "integer",
+            "required": true,
+            "description": "The four-digit year for which to retrieve public holidays (e.g. 2026).",
+            "default": 2026
+          },
+          {
+            "name": "countryCode",
+            "type": "string",
+            "required": true,
+            "description": "The two-letter ISO 3166 country code (e.g. US, DE, FR, GB, MX).",
+            "default": "US"
+          }
+        ],
+        "query": [],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "date",
+        "localName",
+        "name",
+        "countryCode",
+        "types"
+      ],
+      "requires_configuration": false
+    },
+    {
+      "key": "open_meteo_weather_forecast",
+      "summary": "Open-Meteo — Weather Forecast",
+      "description": "Fetches high-precision, open-source weather forecast data for any location worldwide. Use this tool when the user asks about current or upcoming weather conditions, temperature, precipitation, wind speed, or any meteorological data for a specific location. Useful for supply chain monitoring, event planning, field service dispatching, real estate, and outdoor activity planning. Input parameters: 'latitude' (required, decimal degrees like 41.8781 for Chicago), 'longitude' (required, decimal degrees like -87.6298 for Chicago), 'hourly' or 'daily' (optional, comma-separated weather variables to request, e.g. 'temperature_2m,precipitation,wind_speed_10m'), 'timezone' (optional, e.g. 'America/Chicago'). Output: a weather forecast object with current conditions and forecast data for the requested variables.",
+      "category": "Weather & Logistics",
+      "connection_name": "api.open-meteo.com",
+      "base_url": "https://api.open-meteo.com",
+      "authentication": "none",
+      "method": "GET",
+      "path": "/v1/forecast",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "latitude",
+            "type": "float",
+            "required": true,
+            "description": "Latitude of the location in decimal degrees (e.g. 41.8781 for Chicago).",
+            "default": ""
+          },
+          {
+            "name": "longitude",
+            "type": "float",
+            "required": true,
+            "description": "Longitude of the location in decimal degrees (e.g. -87.6298 for Chicago).",
+            "default": ""
+          },
+          {
+            "name": "hourly",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of hourly weather variables. Common values: temperature_2m, relative_humidity_2m, precipitation, weather_code, wind_speed_10m.",
+            "default": "temperature_2m,precipitation,weather_code,wind_speed_10m"
+          },
+          {
+            "name": "daily",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of daily weather variables. Common values: temperature_2m_max, temperature_2m_min, precipitation_sum, weather_code, wind_speed_10m_max.",
+            "default": ""
+          },
+          {
+            "name": "timezone",
+            "type": "string",
+            "required": false,
+            "description": "Timezone name for the location (e.g. America/Chicago, Europe/Berlin). Defaults to GMT.",
+            "default": "GMT"
+          }
+        ],
+        "header": []
+      },
+      "response_type": "object",
+      "output_fields": [
+        "latitude",
+        "longitude",
+        "timezone",
+        "hourly",
+        "daily",
+        "current_weather"
+      ],
+      "requires_configuration": false
+    },
+    {
+      "key": "goqr_generate_qr_code",
+      "summary": "goQR.me — Generate QR Code",
+      "description": "Generates a QR code image from any text, URL, or data string. Use this tool when the user wants to create a QR code for inventory tracking, asset badges, digital ticketing, sharing URLs, or encoding any text-based data into a scannable QR code. The tool returns the URL of the generated QR code image, which can be displayed or downloaded. Input parameters: 'data' (required, the text/URL/data to encode in the QR code), 'size' (optional, image size in pixels, e.g. '200x200', default '150x150'). Output: a PNG image URL with the QR code.",
+      "category": "General Utilities",
+      "connection_name": "api.qrserver.com",
+      "base_url": "https://api.qrserver.com",
+      "authentication": "none",
+      "method": "GET",
+      "path": "/v1/create-qr-code/",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "data",
+            "type": "string",
+            "required": true,
+            "description": "The text, URL, or data string to encode in the QR code (e.g. https://example.com/item/12345).",
+            "default": ""
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "required": false,
+            "description": "Image size in pixels, format WxH (e.g. 200x200). Defaults to 150x150.",
+            "default": "150x150"
+          }
+        ],
+        "header": []
+      },
+      "response_type": "file",
+      "output_fields": [],
+      "requires_configuration": false
+    },
+    {
+      "key": "nominatim_geocode_address",
+      "summary": "Nominatim — Forward Geocoding",
+      "description": "Converts a street address, city, or place name into geographic coordinates (latitude and longitude). Use this tool when the user asks for the location of an address, needs to find coordinates for mapping, or wants to geocode a place name. Input parameters: 'q' (required, the address or place name to search), 'format' (optional, output format, use 'json'), 'limit' (optional, max results, default 1), 'countrycodes' (optional, comma-separated ISO 3166 country codes to restrict search). Output: an array of location objects with 'lat', 'lon', 'display_name', and address components. Free and open data from OpenStreetMap. Fair use: max 1 request per second. Attribution required.",
+      "category": "Geolocation & Logistics",
+      "connection_name": "nominatim.openstreetmap.org",
+      "base_url": "https://nominatim.openstreetmap.org",
+      "authentication": "none",
+      "method": "GET",
+      "path": "/search",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": true,
+            "description": "The address, city, or place name to geocode (e.g. '1600 Pennsylvania Ave, Washington DC' or 'Eiffel Tower, Paris').",
+            "default": ""
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "required": false,
+            "description": "Output format. Always use 'json' for structured data.",
+            "default": "json"
+          },
+          {
+            "name": "limit",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of results to return (default 1, max 50).",
+            "default": 1
+          },
+          {
+            "name": "countrycodes",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated ISO 3166 country codes to restrict the search (e.g. 'us,ca,mx').",
+            "default": ""
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "lat",
+        "lon",
+        "display_name",
+        "type",
+        "importance"
+      ],
+      "requires_configuration": false
+    },
+    {
+      "key": "nominatim_reverse_geocode",
+      "summary": "Nominatim — Reverse Geocoding",
+      "description": "Converts geographic coordinates (latitude and longitude) into a human-readable address or place name. Use this tool when the user has coordinates and wants to know what address or location they represent. Input parameters: 'lat' (required, latitude in decimal degrees), 'lon' (required, longitude in decimal degrees), 'format' (optional, use 'json'). Output: a location object with 'display_name', 'address' components, and the original coordinates. Free and open data from OpenStreetMap.",
+      "category": "Geolocation & Logistics",
+      "connection_name": "nominatim.openstreetmap.org",
+      "base_url": "https://nominatim.openstreetmap.org",
+      "authentication": "none",
+      "method": "GET",
+      "path": "/reverse",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "lat",
+            "type": "float",
+            "required": true,
+            "description": "Latitude in decimal degrees (e.g. 41.8781).",
+            "default": ""
+          },
+          {
+            "name": "lon",
+            "type": "float",
+            "required": true,
+            "description": "Longitude in decimal degrees (e.g. -87.6298).",
+            "default": ""
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "required": false,
+            "description": "Output format. Always use 'json'.",
+            "default": "json"
+          }
+        ],
+        "header": []
+      },
+      "response_type": "object",
+      "output_fields": [
+        "display_name",
+        "address",
+        "lat",
+        "lon"
+      ],
+      "requires_configuration": false
+    },
+    {
+      "key": "rest_countries_by_name",
+      "summary": "REST Countries — Lookup by Name",
+      "description": "Fetches detailed information about a country by its name. Returns data including capital, population, currencies, languages, borders, timezones, flags, and more. Use this tool when the user asks about country information, needs to know a country's capital, currency, language, or wants to compare country statistics. Input parameter: 'name' (required, full or partial country name, e.g. 'Brazil', 'United Kingdom', 'Deutschland'). Output: an array of country objects with detailed demographic and geographic data. Free and keyless.",
+      "category": "International Business",
+      "connection_name": "restcountries.com",
+      "base_url": "https://restcountries.com",
+      "authentication": "none",
+      "method": "GET",
+      "path": "/v3.1/name/{name}",
+      "parameters_schema": {
+        "path": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "Full or partial country name in English (e.g. 'Brazil', 'Germany', 'South Africa').",
+            "default": ""
+          }
+        ],
+        "query": [],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "name",
+        "capital",
+        "region",
+        "population",
+        "currencies",
+        "languages",
+        "timezones",
+        "flags"
+      ],
+      "requires_configuration": false
+    },
+    {
+      "key": "rest_countries_by_currency",
+      "summary": "REST Countries — Find by Currency",
+      "description": "Finds all countries that use a specific currency. Use this tool when the user asks which countries use a particular currency, needs to identify markets for multi-currency operations, or wants to understand currency adoption. Input parameter: 'currency' (required, 3-letter ISO 4217 currency code, e.g. 'EUR', 'USD', 'GBP'). Output: an array of country objects that use the specified currency.",
+      "category": "International Business",
+      "connection_name": "restcountries.com",
+      "base_url": "https://restcountries.com",
+      "authentication": "none",
+      "method": "GET",
+      "path": "/v3.1/currency/{currency}",
+      "parameters_schema": {
+        "path": [
+          {
+            "name": "currency",
+            "type": "string",
+            "required": true,
+            "description": "Three-letter ISO 4217 currency code (e.g. EUR, USD, GBP, JPY).",
+            "default": "EUR"
+          }
+        ],
+        "query": [],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "name",
+        "capital",
+        "region",
+        "currencies"
+      ],
+      "requires_configuration": false
+    },
+    {
+      "key": "zippopotam_postal_lookup",
+      "summary": "Zippopotam — Postal Code Lookup",
+      "description": "Looks up geographic information for a postal/ZIP code in 60+ countries. Returns city, state/province, and approximate coordinates. Use this tool when the user needs to validate an address, find the city for a ZIP code, calculate shipping zones, or determine tax jurisdictions from postal codes. Input parameters: 'country' (required, 2-letter ISO country code, e.g. 'us', 'gb', 'de'), 'postal_code' (required, the postal code to look up, e.g. '90210', 'EC1A 1BB'). Output: a location object with 'post code', 'country', 'places' (array of matching places with name, state, and coordinates).",
+      "category": "Geolocation & Logistics",
+      "connection_name": "api.zippopotam.us",
+      "base_url": "https://api.zippopotam.us",
+      "authentication": "none",
+      "method": "GET",
+      "path": "/{country}/{postal_code}",
+      "parameters_schema": {
+        "path": [
+          {
+            "name": "country",
+            "type": "string",
+            "required": true,
+            "description": "Two-letter ISO 3166 country code (e.g. us, gb, de, fr, mx).",
+            "default": "us"
+          },
+          {
+            "name": "postal_code",
+            "type": "string",
+            "required": true,
+            "description": "The postal/ZIP code to look up (e.g. 90210, EC1A 1BB, 10115).",
+            "default": ""
+          }
+        ],
+        "query": [],
+        "header": []
+      },
+      "response_type": "object",
+      "output_fields": [
+        "post code",
+        "country",
+        "places"
+      ],
+      "requires_configuration": false
+    },
+    {
+      "key": "world_bank_indicator",
+      "summary": "World Bank — Economic Indicator",
+      "description": "Fetches World Bank economic indicators for a specific country. Covers 1,600+ indicators: GDP, inflation, population, trade, education, environment, and more — with 50+ years of history across 200+ countries. Use this tool when the user asks about economic data, wants to compare indicators between countries, or needs market research data. Input parameters: 'country' (required, ISO 3166-1 alpha-3 country code, e.g. 'BRA', 'USA', 'DEU'), 'indicator' (required, World Bank indicator code, e.g. 'NY.GDP.MKTP.CD' for GDP, 'FP.CPI.TOTL.ZG' for inflation, 'SP.POP.TOTL' for population), 'format' (optional, use 'json'), 'per_page' (optional, results per page, default 10). Output: an array of indicator data points with year and value. Free and keyless.",
+      "category": "International Business",
+      "connection_name": "api.worldbank.org",
+      "base_url": "https://api.worldbank.org",
+      "authentication": "none",
+      "method": "GET",
+      "path": "/v2/country/{country}/indicator/{indicator}",
+      "parameters_schema": {
+        "path": [
+          {
+            "name": "country",
+            "type": "string",
+            "required": true,
+            "description": "ISO 3166-1 alpha-3 country code (e.g. BRA, USA, DEU, CHN). Use 'all' for all countries.",
+            "default": "USA"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "required": true,
+            "description": "World Bank indicator code. Common codes: NY.GDP.MKTP.CD (GDP), FP.CPI.TOTL.ZG (inflation), SP.POP.TOTL (population), BX.KLT.DINV.WD.GD.ZS (FDI).",
+            "default": "NY.GDP.MKTP.CD"
+          }
+        ],
+        "query": [
+          {
+            "name": "format",
+            "type": "string",
+            "required": false,
+            "description": "Output format. Always use 'json'.",
+            "default": "json"
+          },
+          {
+            "name": "per_page",
+            "type": "integer",
+            "required": false,
+            "description": "Number of results per page (default 10, max 1000).",
+            "default": 10
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "country",
+        "indicator",
+        "year",
+        "value"
+      ],
+      "requires_configuration": false
+    },
+    {
+      "key": "worldtime_timezone",
+      "summary": "WorldTimeAPI — Timezone Information",
+      "description": "Fetches current time and timezone information for any IANA timezone. Returns UTC datetime, timezone name, UTC offset, DST status, and day-of-week information. Use this tool when the user asks about the current time in a location, needs to schedule across timezones, check daylight saving status, or calculate UTC offsets. Input parameter: 'area' (required, timezone area, e.g. 'America', 'Europe', 'Asia'), 'location' (required, timezone location, e.g. 'New_York', 'London', 'Tokyo'). For the full timezone string use 'America/New_York', 'Europe/London', etc. Output: a timezone object with 'datetime', 'timezone', 'utc_offset', 'dst', and 'day_of_week'. Free and keyless.",
+      "category": "General Utilities",
+      "connection_name": "worldtimeapi.org",
+      "base_url": "https://worldtimeapi.org",
+      "authentication": "none",
+      "method": "GET",
+      "path": "/api/timezone/{area}/{location}",
+      "parameters_schema": {
+        "path": [
+          {
+            "name": "area",
+            "type": "string",
+            "required": true,
+            "description": "IANA timezone area (e.g. America, Europe, Asia, Pacific, Australia).",
+            "default": "America"
+          },
+          {
+            "name": "location",
+            "type": "string",
+            "required": true,
+            "description": "IANA timezone location (e.g. New_York, Chicago, London, Tokyo, Sydney).",
+            "default": "New_York"
+          }
+        ],
+        "query": [],
+        "header": []
+      },
+      "response_type": "object",
+      "output_fields": [
+        "datetime",
+        "timezone",
+        "utc_offset",
+        "dst",
+        "day_of_week",
+        "day_of_year"
+      ],
+      "requires_configuration": false
+    },
+    {
+      "key": "sap_s4hana_business_partner",
+      "summary": "SAP S/4HANA — Business Partners (Customers & Suppliers)",
+      "description": "Fetches business partner master data (customers and suppliers) from SAP S/4HANA Cloud via the API_BUSINESS_PARTNER OData service. Use this tool when the user asks about a customer's or supplier's master data, address, or business partner category/role. Supports OData $filter/$select/$top for narrowing results (e.g. filter by BusinessPartnerCategory or Country). Output: an array of business partner records with fields like BusinessPartner, BusinessPartnerFullName, BusinessPartnerCategory, and address data.",
+      "category": "Enterprise — SAP S/4HANA",
+      "connection_name": "Enterprise — SAP S/4HANA",
+      "base_url": "https://{your-sap-tenant}.s4hana.ondemand.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_BUSINESS_PARTNER/A_BusinessPartner",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "BusinessPartner",
+        "BusinessPartnerFullName",
+        "BusinessPartnerCategory",
+        "BusinessPartnerGrouping"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "sap_s4hana_sales_order",
+      "summary": "SAP S/4HANA — Sales Orders",
+      "description": "Fetches sales order headers from SAP S/4HANA Cloud via the API_SALES_ORDER_SRV OData service. Use this tool when the user asks about open or historical sales orders, order status, order value, or which customer placed a given order. Supports OData $filter/$select/$top (e.g. filter by SoldToParty or SalesOrderDate). Output: an array of sales order records with fields like SalesOrder, SalesOrderType, SoldToParty, TotalNetAmount, and SalesOrderDate.",
+      "category": "Enterprise — SAP S/4HANA",
+      "connection_name": "Enterprise — SAP S/4HANA",
+      "base_url": "https://{your-sap-tenant}.s4hana.ondemand.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_SALES_ORDER_SRV/A_SalesOrder",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "SalesOrder",
+        "SalesOrderType",
+        "SoldToParty",
+        "TotalNetAmount",
+        "SalesOrderDate"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "sap_s4hana_purchase_order",
+      "summary": "SAP S/4HANA — Purchase Orders",
+      "description": "Fetches purchase order headers from SAP S/4HANA Cloud via the API_PURCHASEORDER_PROCESS_SRV OData service. Use this tool when the user asks about open purchase orders, procurement status, or which supplier a purchase order was placed with. Supports OData $filter/$select/$top (e.g. filter by Supplier or PurchaseOrderDate). Output: an array of purchase order records with fields like PurchaseOrder, Supplier, PurchaseOrderDate, and PurchaseOrderType.",
+      "category": "Enterprise — SAP S/4HANA",
+      "connection_name": "Enterprise — SAP S/4HANA",
+      "base_url": "https://{your-sap-tenant}.s4hana.ondemand.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_PURCHASEORDER_PROCESS_SRV/A_PurchaseOrder",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "PurchaseOrder",
+        "Supplier",
+        "PurchaseOrderDate",
+        "PurchaseOrderType"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "sap_s4hana_product",
+      "summary": "SAP S/4HANA — Product / Material Master",
+      "description": "Fetches product (material) master data from SAP S/4HANA Cloud via the API_PRODUCT_SRV OData service. Use this tool when the user asks about a product's or material's master data, product type, or base unit of measure. Supports OData $filter/$select/$top (e.g. filter by ProductType). Output: an array of product records with fields like Product, ProductType, ProductGroup, and BaseUnit.",
+      "category": "Enterprise — SAP S/4HANA",
+      "connection_name": "Enterprise — SAP S/4HANA",
+      "base_url": "https://{your-sap-tenant}.s4hana.ondemand.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_PRODUCT_SRV/A_Product",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "Product",
+        "ProductType",
+        "ProductGroup",
+        "BaseUnit"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "sap_s4hana_material_stock",
+      "summary": "SAP S/4HANA — Material Stock (Inventory)",
+      "description": "Fetches current material stock/inventory quantities from SAP S/4HANA Cloud via the API_MATERIAL_STOCK_SRV OData service. Use this tool when the user asks about on-hand inventory, stock levels, or available quantity for a material at a plant/storage location. Supports OData $filter/$select/$top (e.g. filter by Material or Plant). Output: an array of stock records with fields like Material, Plant, StorageLocation, and MatlWrhsStkQtyInMatlBaseUnit.",
+      "category": "Enterprise — SAP S/4HANA",
+      "connection_name": "Enterprise — SAP S/4HANA",
+      "base_url": "https://{your-sap-tenant}.s4hana.ondemand.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_MATERIAL_STOCK_SRV/A_MaterialStock",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "Material",
+        "Plant",
+        "StorageLocation",
+        "MatlWrhsStkQtyInMatlBaseUnit"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "sap_s4hana_supplier_invoice",
+      "summary": "SAP S/4HANA — Supplier Invoices (Accounts Payable)",
+      "description": "Fetches supplier (vendor) invoice headers from SAP S/4HANA Cloud via the API_SUPPLIERINVOICE_PROCESS_SRV OData service. Use this tool when the user asks about accounts payable, outstanding or paid supplier invoices, or invoice amounts owed to a supplier. Supports OData $filter/$select/$top (e.g. filter by InvoicingParty or DocumentDate). Output: an array of supplier invoice records with fields like SupplierInvoice, InvoicingParty, DocumentDate, and InvoiceGrossAmount.",
+      "category": "Enterprise — SAP S/4HANA",
+      "connection_name": "Enterprise — SAP S/4HANA",
+      "base_url": "https://{your-sap-tenant}.s4hana.ondemand.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_SUPPLIERINVOICE_PROCESS_SRV/A_SupplierInvoice",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "SupplierInvoice",
+        "InvoicingParty",
+        "DocumentDate",
+        "InvoiceGrossAmount"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "sap_s4hana_journal_entry",
+      "summary": "SAP S/4HANA — Journal Entry Items (General Ledger)",
+      "description": "Fetches general ledger journal entry line items from SAP S/4HANA Cloud via the API_JOURNALENTRYITEMBASIC_SRV OData service. Use this tool when the user asks about GL postings, journal entries, or account balances for a fiscal period. Supports OData $filter/$select/$top (e.g. filter by GLAccount or FiscalYear). Output: an array of journal entry item records with fields like AccountingDocument, GLAccount, FiscalYear, and AmountInTransactionCurrency.",
+      "category": "Enterprise — SAP S/4HANA",
+      "connection_name": "Enterprise — SAP S/4HANA",
+      "base_url": "https://{your-sap-tenant}.s4hana.ondemand.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/sap/opu/odata/sap/API_JOURNALENTRYITEMBASIC_SRV/A_JournalEntryItemBasic",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "AccountingDocument",
+        "GLAccount",
+        "FiscalYear",
+        "AmountInTransactionCurrency"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "oracle_fusion_suppliers",
+      "summary": "Oracle Fusion ERP — Suppliers",
+      "description": "Fetches supplier master records from Oracle Fusion Cloud ERP's Procurement REST API. Use this tool when the user asks about a supplier's master data, status, or registered addresses. Supports filtering via 'q' (e.g. \"SupplierName='Acme'\") and pagination via 'limit'/'offset'. Output: an array of supplier records with fields like SupplierId, SupplierName, SupplierNumber, and Status.",
+      "category": "Enterprise — Oracle Fusion ERP",
+      "connection_name": "Enterprise — Oracle Fusion ERP",
+      "base_url": "https://{your-instance}.fa.{data-center}.oraclecloud.com",
+      "authentication": "user_name_and_password",
+      "method": "GET",
+      "path": "/fscmRestApi/resources/11.13.18.05/suppliers",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "Oracle REST filter expression (e.g. \"Status='OPEN'\" or \"CreationDate>='2026-01-01'\").",
+            "default": ""
+          },
+          {
+            "name": "limit",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 25
+          },
+          {
+            "name": "offset",
+            "type": "integer",
+            "required": false,
+            "description": "Number of records to skip, for pagination.",
+            "default": 0
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return.",
+            "default": ""
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "SupplierId",
+        "SupplierName",
+        "SupplierNumber",
+        "Status"
+      ],
+      "requires_configuration": true,
+      "user_name": "{your-user-name}"
+    },
+    {
+      "key": "oracle_fusion_purchase_orders",
+      "summary": "Oracle Fusion ERP — Purchase Orders",
+      "description": "Fetches purchase order headers from Oracle Fusion Cloud ERP's Procurement REST API. Use this tool when the user asks about open purchase orders, procurement spend, or which supplier a purchase order was placed with. Supports filtering via 'q' (e.g. \"POStatus='Open'\") and pagination via 'limit'/'offset'. Output: an array of purchase order records with fields like POHeaderId, OrderNumber, Supplier, and Total.",
+      "category": "Enterprise — Oracle Fusion ERP",
+      "connection_name": "Enterprise — Oracle Fusion ERP",
+      "base_url": "https://{your-instance}.fa.{data-center}.oraclecloud.com",
+      "authentication": "user_name_and_password",
+      "method": "GET",
+      "path": "/fscmRestApi/resources/11.13.18.05/purchaseOrders",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "Oracle REST filter expression (e.g. \"Status='OPEN'\" or \"CreationDate>='2026-01-01'\").",
+            "default": ""
+          },
+          {
+            "name": "limit",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 25
+          },
+          {
+            "name": "offset",
+            "type": "integer",
+            "required": false,
+            "description": "Number of records to skip, for pagination.",
+            "default": 0
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return.",
+            "default": ""
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "POHeaderId",
+        "OrderNumber",
+        "Supplier",
+        "Total"
+      ],
+      "requires_configuration": true,
+      "user_name": "{your-user-name}"
+    },
+    {
+      "key": "oracle_fusion_payables_invoices",
+      "summary": "Oracle Fusion ERP — Payables Invoices (Accounts Payable)",
+      "description": "Fetches AP (payables) invoice records from Oracle Fusion Cloud ERP's Financials REST API. Use this tool when the user asks about accounts payable, outstanding supplier invoices, or invoice payment status. Supports filtering via 'q' and pagination via 'limit'/'offset'. Output: an array of invoice records with fields like InvoiceId, InvoiceNumber, Supplier, InvoiceAmount, and Status.",
+      "category": "Enterprise — Oracle Fusion ERP",
+      "connection_name": "Enterprise — Oracle Fusion ERP",
+      "base_url": "https://{your-instance}.fa.{data-center}.oraclecloud.com",
+      "authentication": "user_name_and_password",
+      "method": "GET",
+      "path": "/fscmRestApi/resources/11.13.18.05/invoices",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "Oracle REST filter expression (e.g. \"Status='OPEN'\" or \"CreationDate>='2026-01-01'\").",
+            "default": ""
+          },
+          {
+            "name": "limit",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 25
+          },
+          {
+            "name": "offset",
+            "type": "integer",
+            "required": false,
+            "description": "Number of records to skip, for pagination.",
+            "default": 0
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return.",
+            "default": ""
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "InvoiceId",
+        "InvoiceNumber",
+        "Supplier",
+        "InvoiceAmount",
+        "Status"
+      ],
+      "requires_configuration": true,
+      "user_name": "{your-user-name}"
+    },
+    {
+      "key": "oracle_fusion_receivables_invoices",
+      "summary": "Oracle Fusion ERP — Receivables Invoices (Accounts Receivable)",
+      "description": "Fetches AR (receivables) invoice records from Oracle Fusion Cloud ERP's Financials REST API. Use this tool when the user asks about accounts receivable, amounts owed by customers, or receivable invoice status. Supports filtering via 'q' and pagination via 'limit'/'offset'. Output: an array of receivables invoice records with fields like InvoiceId, CustomerName, InvoiceAmount, and Status.",
+      "category": "Enterprise — Oracle Fusion ERP",
+      "connection_name": "Enterprise — Oracle Fusion ERP",
+      "base_url": "https://{your-instance}.fa.{data-center}.oraclecloud.com",
+      "authentication": "user_name_and_password",
+      "method": "GET",
+      "path": "/fscmRestApi/resources/11.13.18.05/receivablesInvoices",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "Oracle REST filter expression (e.g. \"Status='OPEN'\" or \"CreationDate>='2026-01-01'\").",
+            "default": ""
+          },
+          {
+            "name": "limit",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 25
+          },
+          {
+            "name": "offset",
+            "type": "integer",
+            "required": false,
+            "description": "Number of records to skip, for pagination.",
+            "default": 0
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return.",
+            "default": ""
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "InvoiceId",
+        "CustomerName",
+        "InvoiceAmount",
+        "Status"
+      ],
+      "requires_configuration": true,
+      "user_name": "{your-user-name}"
+    },
+    {
+      "key": "oracle_fusion_sales_orders",
+      "summary": "Oracle Fusion ERP — Sales Orders",
+      "description": "Fetches sales order records from Oracle Fusion Cloud ERP's Order Management REST API (Order Hub). Use this tool when the user asks about open sales orders, order fulfillment status, or order value for a customer. Supports filtering via 'q' and pagination via 'limit'/'offset'. Output: an array of sales order records with fields like SourceOrderId, OrderNumber, CustomerName, and Status.",
+      "category": "Enterprise — Oracle Fusion ERP",
+      "connection_name": "Enterprise — Oracle Fusion ERP",
+      "base_url": "https://{your-instance}.fa.{data-center}.oraclecloud.com",
+      "authentication": "user_name_and_password",
+      "method": "GET",
+      "path": "/fscmRestApi/resources/11.13.18.05/salesOrdersForOrderHub",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "Oracle REST filter expression (e.g. \"Status='OPEN'\" or \"CreationDate>='2026-01-01'\").",
+            "default": ""
+          },
+          {
+            "name": "limit",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 25
+          },
+          {
+            "name": "offset",
+            "type": "integer",
+            "required": false,
+            "description": "Number of records to skip, for pagination.",
+            "default": 0
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return.",
+            "default": ""
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "SourceOrderId",
+        "OrderNumber",
+        "CustomerName",
+        "Status"
+      ],
+      "requires_configuration": true,
+      "user_name": "{your-user-name}"
+    },
+    {
+      "key": "oracle_fusion_items",
+      "summary": "Oracle Fusion ERP — Items (Product Master)",
+      "description": "Fetches item (product) master records from Oracle Fusion Cloud ERP's Product Management REST API. Use this tool when the user asks about a product's or item's master data, item class, or unit of measure. Supports filtering via 'q' and pagination via 'limit'/'offset'. Output: an array of item records with fields like ItemId, ItemNumber, ItemDescription, and UOMCode.",
+      "category": "Enterprise — Oracle Fusion ERP",
+      "connection_name": "Enterprise — Oracle Fusion ERP",
+      "base_url": "https://{your-instance}.fa.{data-center}.oraclecloud.com",
+      "authentication": "user_name_and_password",
+      "method": "GET",
+      "path": "/fscmRestApi/resources/11.13.18.05/items",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "Oracle REST filter expression (e.g. \"Status='OPEN'\" or \"CreationDate>='2026-01-01'\").",
+            "default": ""
+          },
+          {
+            "name": "limit",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 25
+          },
+          {
+            "name": "offset",
+            "type": "integer",
+            "required": false,
+            "description": "Number of records to skip, for pagination.",
+            "default": 0
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return.",
+            "default": ""
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "ItemId",
+        "ItemNumber",
+        "ItemDescription",
+        "UOMCode"
+      ],
+      "requires_configuration": true,
+      "user_name": "{your-user-name}"
+    },
+    {
+      "key": "oracle_fusion_journals",
+      "summary": "Oracle Fusion ERP — Journals (General Ledger)",
+      "description": "Fetches general ledger journal records from Oracle Fusion Cloud ERP's Financials REST API. Use this tool when the user asks about GL journal entries, journal batches, or account postings for a period. Supports filtering via 'q' and pagination via 'limit'/'offset'. Output: an array of journal records with fields like JournalId, JournalName, Status, and LedgerName.",
+      "category": "Enterprise — Oracle Fusion ERP",
+      "connection_name": "Enterprise — Oracle Fusion ERP",
+      "base_url": "https://{your-instance}.fa.{data-center}.oraclecloud.com",
+      "authentication": "user_name_and_password",
+      "method": "GET",
+      "path": "/fscmRestApi/resources/11.13.18.05/journals",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "Oracle REST filter expression (e.g. \"Status='OPEN'\" or \"CreationDate>='2026-01-01'\").",
+            "default": ""
+          },
+          {
+            "name": "limit",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 25
+          },
+          {
+            "name": "offset",
+            "type": "integer",
+            "required": false,
+            "description": "Number of records to skip, for pagination.",
+            "default": 0
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return.",
+            "default": ""
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "JournalId",
+        "JournalName",
+        "Status",
+        "LedgerName"
+      ],
+      "requires_configuration": true,
+      "user_name": "{your-user-name}"
+    },
+    {
+      "key": "oracle_fusion_workers",
+      "summary": "Oracle Fusion HCM — Workers (Employees)",
+      "description": "Fetches worker (employee) records from Oracle Fusion Cloud HCM's REST API. Use this tool when the user asks about employee headcount, a worker's assignment, or organizational/HR data. Supports filtering via 'q' and pagination via 'limit'/'offset'. Output: an array of worker records with fields like PersonId, PersonNumber, DisplayName, and WorkEmail.",
+      "category": "Enterprise — Oracle Fusion ERP",
+      "connection_name": "Enterprise — Oracle Fusion ERP",
+      "base_url": "https://{your-instance}.fa.{data-center}.oraclecloud.com",
+      "authentication": "user_name_and_password",
+      "method": "GET",
+      "path": "/hcmRestApi/resources/11.13.18.05/workers",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "Oracle REST filter expression (e.g. \"Status='OPEN'\" or \"CreationDate>='2026-01-01'\").",
+            "default": ""
+          },
+          {
+            "name": "limit",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 25
+          },
+          {
+            "name": "offset",
+            "type": "integer",
+            "required": false,
+            "description": "Number of records to skip, for pagination.",
+            "default": 0
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return.",
+            "default": ""
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "PersonId",
+        "PersonNumber",
+        "DisplayName",
+        "WorkEmail"
+      ],
+      "requires_configuration": true,
+      "user_name": "{your-user-name}"
+    },
+    {
+      "key": "dynamics365_accounts",
+      "summary": "Dynamics 365 — Accounts",
+      "description": "Fetches account (company) records from Microsoft Dynamics 365's Dataverse Web API. Use this tool when the user asks about a customer account's details, industry, or relationship data. Supports OData $filter/$select/$top (e.g. filter by name or industrycode). Output: an array of account records with fields like accountid, name, industrycode, and telephone1.",
+      "category": "Enterprise — Microsoft Dynamics 365",
+      "connection_name": "Enterprise — Microsoft Dynamics 365",
+      "base_url": "https://{your-org}.crm.dynamics.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/api/data/v9.2/accounts",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "accountid",
+        "name",
+        "industrycode",
+        "telephone1"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "dynamics365_contacts",
+      "summary": "Dynamics 365 — Contacts",
+      "description": "Fetches contact (person) records from Microsoft Dynamics 365's Dataverse Web API. Use this tool when the user asks about a contact's details, email, or which account they belong to. Supports OData $filter/$select/$top. Output: an array of contact records with fields like contactid, fullname, emailaddress1, and parentcustomerid.",
+      "category": "Enterprise — Microsoft Dynamics 365",
+      "connection_name": "Enterprise — Microsoft Dynamics 365",
+      "base_url": "https://{your-org}.crm.dynamics.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/api/data/v9.2/contacts",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "contactid",
+        "fullname",
+        "emailaddress1",
+        "parentcustomerid"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "dynamics365_opportunities",
+      "summary": "Dynamics 365 — Opportunities",
+      "description": "Fetches sales opportunity records from Microsoft Dynamics 365's Dataverse Web API. Use this tool when the user asks about open deals, pipeline value, or opportunity close dates. Supports OData $filter/$select/$top (e.g. filter by estimatedclosedate). Output: an array of opportunity records with fields like opportunityid, name, estimatedvalue, and estimatedclosedate.",
+      "category": "Enterprise — Microsoft Dynamics 365",
+      "connection_name": "Enterprise — Microsoft Dynamics 365",
+      "base_url": "https://{your-org}.crm.dynamics.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/api/data/v9.2/opportunities",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "opportunityid",
+        "name",
+        "estimatedvalue",
+        "estimatedclosedate"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "dynamics365_leads",
+      "summary": "Dynamics 365 — Leads",
+      "description": "Fetches sales lead records from Microsoft Dynamics 365's Dataverse Web API. Use this tool when the user asks about new leads, lead source, or lead qualification status. Supports OData $filter/$select/$top. Output: an array of lead records with fields like leadid, fullname, companyname, and leadqualitycode.",
+      "category": "Enterprise — Microsoft Dynamics 365",
+      "connection_name": "Enterprise — Microsoft Dynamics 365",
+      "base_url": "https://{your-org}.crm.dynamics.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/api/data/v9.2/leads",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "leadid",
+        "fullname",
+        "companyname",
+        "leadqualitycode"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "dynamics365_invoices",
+      "summary": "Dynamics 365 — Invoices",
+      "description": "Fetches invoice records from Microsoft Dynamics 365's Dataverse Web API. Use this tool when the user asks about billed amounts, invoice status, or which account an invoice belongs to. Supports OData $filter/$select/$top. Output: an array of invoice records with fields like invoiceid, name, totalamount, and statuscode.",
+      "category": "Enterprise — Microsoft Dynamics 365",
+      "connection_name": "Enterprise — Microsoft Dynamics 365",
+      "base_url": "https://{your-org}.crm.dynamics.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/api/data/v9.2/invoices",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "invoiceid",
+        "name",
+        "totalamount",
+        "statuscode"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "dynamics365_products",
+      "summary": "Dynamics 365 — Products",
+      "description": "Fetches product catalog records from Microsoft Dynamics 365's Dataverse Web API. Use this tool when the user asks about a product's price list, SKU, or description. Supports OData $filter/$select/$top. Output: an array of product records with fields like productid, name, productnumber, and price.",
+      "category": "Enterprise — Microsoft Dynamics 365",
+      "connection_name": "Enterprise — Microsoft Dynamics 365",
+      "base_url": "https://{your-org}.crm.dynamics.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/api/data/v9.2/products",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "productid",
+        "name",
+        "productnumber",
+        "price"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "dynamics365_cases",
+      "summary": "Dynamics 365 — Cases (Customer Service)",
+      "description": "Fetches customer service case (incident) records from Microsoft Dynamics 365's Dataverse Web API. Use this tool when the user asks about open support cases, case priority, or case resolution status. Supports OData $filter/$select/$top (e.g. filter by prioritycode). Output: an array of case records with fields like incidentid, title, prioritycode, and statuscode.",
+      "category": "Enterprise — Microsoft Dynamics 365",
+      "connection_name": "Enterprise — Microsoft Dynamics 365",
+      "base_url": "https://{your-org}.crm.dynamics.com",
+      "authentication": "oauth2_client_credentials",
+      "method": "GET",
+      "path": "/api/data/v9.2/incidents",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "$filter",
+            "type": "string",
+            "required": false,
+            "description": "OData filter expression (e.g. \"Country eq 'US'\" or \"CreationDate ge 2026-01-01\").",
+            "default": ""
+          },
+          {
+            "name": "$select",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated list of fields to return (e.g. 'BusinessPartner,BusinessPartnerFullName').",
+            "default": ""
+          },
+          {
+            "name": "$top",
+            "type": "integer",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "default": 50
+          }
+        ],
+        "header": []
+      },
+      "response_type": "array",
+      "output_fields": [
+        "incidentid",
+        "title",
+        "prioritycode",
+        "statuscode"
+      ],
+      "requires_configuration": true,
+      "oauth_token_url": "https://{your-authorization-server}/oauth/token",
+      "oauth_client_id": "{your-client-id}"
+    },
+    {
+      "key": "salesforce_soql_query",
+      "summary": "Salesforce — Generic SOQL Query",
+      "description": "Executes an arbitrary SOQL (Salesforce Object Query Language) query against the connected Salesforce org. Use this tool when the user's request doesn't match one of the pre-built Salesforce wrappers (Accounts, Opportunities, Contacts, Cases) and needs a custom object, custom fields, or a join across objects. Input parameter: 'q' (required, the full SOQL query string, e.g. \"SELECT Id, Name FROM Account WHERE Industry = 'Technology'\"). Output: a Salesforce query result object with 'totalSize', 'done', and 'records' (array of matching records).",
+      "category": "Enterprise — Salesforce",
+      "connection_name": "Enterprise — Salesforce",
+      "base_url": "https://{your-instance}.my.salesforce.com",
+      "authentication": "bearer_token",
+      "method": "GET",
+      "path": "/services/data/v60.0/query",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": true,
+            "description": "The SOQL query to execute (e.g. \"SELECT Id, Name FROM Account LIMIT 50\").",
+            "default": ""
+          }
+        ],
+        "header": []
+      },
+      "response_type": "object",
+      "output_fields": [
+        "totalSize",
+        "done",
+        "records"
+      ],
+      "requires_configuration": true
+    },
+    {
+      "key": "salesforce_accounts",
+      "summary": "Salesforce — Accounts",
+      "description": "Fetches Account records from Salesforce via a pre-built SOQL query. Use this tool when the user asks about a customer account's industry, phone number, or basic company data, without needing a custom SOQL query. Optional 'q' parameter overrides the default query. Output: a Salesforce query result object with 'records' containing Id, Name, Industry, and Phone.",
+      "category": "Enterprise — Salesforce",
+      "connection_name": "Enterprise — Salesforce",
+      "base_url": "https://{your-instance}.my.salesforce.com",
+      "authentication": "bearer_token",
+      "method": "GET",
+      "path": "/services/data/v60.0/query",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "The SOQL query to execute. Override the default to customize filters, fields, or limits.",
+            "default": "SELECT Id, Name, Industry, Phone FROM Account ORDER BY Name LIMIT 50"
+          }
+        ],
+        "header": []
+      },
+      "response_type": "object",
+      "output_fields": [
+        "totalSize",
+        "done",
+        "records"
+      ],
+      "requires_configuration": true
+    },
+    {
+      "key": "salesforce_opportunities",
+      "summary": "Salesforce — Opportunities",
+      "description": "Fetches Opportunity (sales deal) records from Salesforce via a pre-built SOQL query. Use this tool when the user asks about open deals, pipeline value, or opportunity close dates, without needing a custom SOQL query. Optional 'q' parameter overrides the default query. Output: a Salesforce query result object with 'records' containing Id, Name, StageName, Amount, and CloseDate.",
+      "category": "Enterprise — Salesforce",
+      "connection_name": "Enterprise — Salesforce",
+      "base_url": "https://{your-instance}.my.salesforce.com",
+      "authentication": "bearer_token",
+      "method": "GET",
+      "path": "/services/data/v60.0/query",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "The SOQL query to execute. Override the default to customize filters, fields, or limits.",
+            "default": "SELECT Id, Name, StageName, Amount, CloseDate FROM Opportunity ORDER BY CloseDate LIMIT 50"
+          }
+        ],
+        "header": []
+      },
+      "response_type": "object",
+      "output_fields": [
+        "totalSize",
+        "done",
+        "records"
+      ],
+      "requires_configuration": true
+    },
+    {
+      "key": "salesforce_contacts",
+      "summary": "Salesforce — Contacts",
+      "description": "Fetches Contact records from Salesforce via a pre-built SOQL query. Use this tool when the user asks about a contact's email, title, or which account they belong to, without needing a custom SOQL query. Optional 'q' parameter overrides the default query. Output: a Salesforce query result object with 'records' containing Id, Name, Email, and AccountId.",
+      "category": "Enterprise — Salesforce",
+      "connection_name": "Enterprise — Salesforce",
+      "base_url": "https://{your-instance}.my.salesforce.com",
+      "authentication": "bearer_token",
+      "method": "GET",
+      "path": "/services/data/v60.0/query",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "The SOQL query to execute. Override the default to customize filters, fields, or limits.",
+            "default": "SELECT Id, Name, Email, AccountId FROM Contact ORDER BY Name LIMIT 50"
+          }
+        ],
+        "header": []
+      },
+      "response_type": "object",
+      "output_fields": [
+        "totalSize",
+        "done",
+        "records"
+      ],
+      "requires_configuration": true
+    },
+    {
+      "key": "salesforce_cases",
+      "summary": "Salesforce — Cases (Support)",
+      "description": "Fetches Case (customer support) records from Salesforce via a pre-built SOQL query. Use this tool when the user asks about open support cases, case priority, or case status, without needing a custom SOQL query. Optional 'q' parameter overrides the default query. Output: a Salesforce query result object with 'records' containing Id, CaseNumber, Subject, Status, and Priority.",
+      "category": "Enterprise — Salesforce",
+      "connection_name": "Enterprise — Salesforce",
+      "base_url": "https://{your-instance}.my.salesforce.com",
+      "authentication": "bearer_token",
+      "method": "GET",
+      "path": "/services/data/v60.0/query",
+      "parameters_schema": {
+        "path": [],
+        "query": [
+          {
+            "name": "q",
+            "type": "string",
+            "required": false,
+            "description": "The SOQL query to execute. Override the default to customize filters, fields, or limits.",
+            "default": "SELECT Id, CaseNumber, Subject, Status, Priority FROM Case ORDER BY CreatedDate DESC LIMIT 50"
+          }
+        ],
+        "header": []
+      },
+      "response_type": "object",
+      "output_fields": [
+        "totalSize",
+        "done",
+        "records"
+      ],
+      "requires_configuration": true
+    },
+    {
+      "key": "odoo_search_read",
+      "summary": "Odoo — Generic Query (search_read)",
+      "description": "Executes an arbitrary Odoo 'search_read' JSON-RPC call against any model in the connected Odoo database. Use this tool when the user's request doesn't match one of the pre-built Odoo wrappers (Partners, Sales Orders, Purchase Orders, Products, Invoices, Inventory) and needs a different or custom model. Input: a JSON-RPC request body with 'model' (required, the Odoo model name, e.g. 'res.partner'), 'domain' (optional filter), 'fields' (optional field list), and 'limit' (optional row cap). Output: a JSON-RPC response object whose 'result' is an array of matching records.",
+      "category": "Enterprise — Odoo",
+      "connection_name": "Enterprise — Odoo",
+      "base_url": "https://{your-company}.odoo.com",
+      "authentication": "api_key_header",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "parameters_schema": {
+        "path": [],
+        "query": [],
+        "header": [],
+        "body": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "description": "Odoo model name to query.",
+              "default": "res.partner"
+            },
+            "domain": {
+              "type": "array",
+              "description": "Odoo domain filter, e.g. [[\"active\", \"=\", true]]. Empty list returns all records.",
+              "default": []
+            },
+            "fields": {
+              "type": "array",
+              "description": "List of field names to return.",
+              "default": []
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of records to return.",
+              "default": 50
+            }
+          },
+          "description": "JSON-RPC 2.0 payload calling Odoo's 'search_read' method. The 'params' object wraps the standard Odoo external-API call shape (service='object', method='execute_kw')."
+        },
+        "body_content_type": "application/json"
+      },
+      "response_type": "object",
+      "output_fields": [],
+      "requires_configuration": true,
+      "api_key_header_name": "X-Odoo-Api-Key"
+    },
+    {
+      "key": "odoo_partners",
+      "summary": "Odoo — Partners (Customers & Suppliers)",
+      "description": "Fetches res.partner (customer/supplier contact) records from Odoo via a pre-built search_read call. Use this tool when the user asks about a customer's or supplier's contact data, without needing a custom model query. Output: a JSON-RPC response object whose 'result' contains partner records with id, name, email, and phone.",
+      "category": "Enterprise — Odoo",
+      "connection_name": "Enterprise — Odoo",
+      "base_url": "https://{your-company}.odoo.com",
+      "authentication": "api_key_header",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "parameters_schema": {
+        "path": [],
+        "query": [],
+        "header": [],
+        "body": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "description": "Odoo model name to query.",
+              "default": "res.partner"
+            },
+            "domain": {
+              "type": "array",
+              "description": "Odoo domain filter, e.g. [[\"active\", \"=\", true]]. Empty list returns all records.",
+              "default": []
+            },
+            "fields": {
+              "type": "array",
+              "description": "List of field names to return.",
+              "default": []
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of records to return.",
+              "default": 50
+            }
+          },
+          "description": "JSON-RPC 2.0 payload calling Odoo's 'search_read' method on the 'res.partner' model (customers and suppliers). The 'params' object wraps the standard Odoo external-API call shape (service='object', method='execute_kw')."
+        },
+        "body_content_type": "application/json"
+      },
+      "response_type": "object",
+      "output_fields": [
+        "id",
+        "name",
+        "email",
+        "phone"
+      ],
+      "requires_configuration": true,
+      "api_key_header_name": "X-Odoo-Api-Key"
+    },
+    {
+      "key": "odoo_sales_orders",
+      "summary": "Odoo — Sales Orders",
+      "description": "Fetches sale.order (sales order) records from Odoo via a pre-built search_read call. Use this tool when the user asks about open or historical sales orders, order status, or order total, without needing a custom model query. Output: a JSON-RPC response object whose 'result' contains sales order records with id, name, partner_id, amount_total, and state.",
+      "category": "Enterprise — Odoo",
+      "connection_name": "Enterprise — Odoo",
+      "base_url": "https://{your-company}.odoo.com",
+      "authentication": "api_key_header",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "parameters_schema": {
+        "path": [],
+        "query": [],
+        "header": [],
+        "body": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "description": "Odoo model name to query.",
+              "default": "sale.order"
+            },
+            "domain": {
+              "type": "array",
+              "description": "Odoo domain filter, e.g. [[\"active\", \"=\", true]]. Empty list returns all records.",
+              "default": []
+            },
+            "fields": {
+              "type": "array",
+              "description": "List of field names to return.",
+              "default": []
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of records to return.",
+              "default": 50
+            }
+          },
+          "description": "JSON-RPC 2.0 payload calling Odoo's 'search_read' method on the 'sale.order' model (sales orders). The 'params' object wraps the standard Odoo external-API call shape (service='object', method='execute_kw')."
+        },
+        "body_content_type": "application/json"
+      },
+      "response_type": "object",
+      "output_fields": [
+        "id",
+        "name",
+        "partner_id",
+        "amount_total",
+        "state"
+      ],
+      "requires_configuration": true,
+      "api_key_header_name": "X-Odoo-Api-Key"
+    },
+    {
+      "key": "odoo_purchase_orders",
+      "summary": "Odoo — Purchase Orders",
+      "description": "Fetches purchase.order (purchase order) records from Odoo via a pre-built search_read call. Use this tool when the user asks about open purchase orders, procurement status, or which supplier an order was placed with, without needing a custom model query. Output: a JSON-RPC response object whose 'result' contains purchase order records with id, name, partner_id, amount_total, and state.",
+      "category": "Enterprise — Odoo",
+      "connection_name": "Enterprise — Odoo",
+      "base_url": "https://{your-company}.odoo.com",
+      "authentication": "api_key_header",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "parameters_schema": {
+        "path": [],
+        "query": [],
+        "header": [],
+        "body": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "description": "Odoo model name to query.",
+              "default": "purchase.order"
+            },
+            "domain": {
+              "type": "array",
+              "description": "Odoo domain filter, e.g. [[\"active\", \"=\", true]]. Empty list returns all records.",
+              "default": []
+            },
+            "fields": {
+              "type": "array",
+              "description": "List of field names to return.",
+              "default": []
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of records to return.",
+              "default": 50
+            }
+          },
+          "description": "JSON-RPC 2.0 payload calling Odoo's 'search_read' method on the 'purchase.order' model (purchase orders). The 'params' object wraps the standard Odoo external-API call shape (service='object', method='execute_kw')."
+        },
+        "body_content_type": "application/json"
+      },
+      "response_type": "object",
+      "output_fields": [
+        "id",
+        "name",
+        "partner_id",
+        "amount_total",
+        "state"
+      ],
+      "requires_configuration": true,
+      "api_key_header_name": "X-Odoo-Api-Key"
+    },
+    {
+      "key": "odoo_products",
+      "summary": "Odoo — Products",
+      "description": "Fetches product.product (product catalog) records from Odoo via a pre-built search_read call. Use this tool when the user asks about a product's price, stock, or SKU, without needing a custom model query. Output: a JSON-RPC response object whose 'result' contains product records with id, name, default_code, and list_price.",
+      "category": "Enterprise — Odoo",
+      "connection_name": "Enterprise — Odoo",
+      "base_url": "https://{your-company}.odoo.com",
+      "authentication": "api_key_header",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "parameters_schema": {
+        "path": [],
+        "query": [],
+        "header": [],
+        "body": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "description": "Odoo model name to query.",
+              "default": "product.product"
+            },
+            "domain": {
+              "type": "array",
+              "description": "Odoo domain filter, e.g. [[\"active\", \"=\", true]]. Empty list returns all records.",
+              "default": []
+            },
+            "fields": {
+              "type": "array",
+              "description": "List of field names to return.",
+              "default": []
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of records to return.",
+              "default": 50
+            }
+          },
+          "description": "JSON-RPC 2.0 payload calling Odoo's 'search_read' method on the 'product.product' model (products). The 'params' object wraps the standard Odoo external-API call shape (service='object', method='execute_kw')."
+        },
+        "body_content_type": "application/json"
+      },
+      "response_type": "object",
+      "output_fields": [
+        "id",
+        "name",
+        "default_code",
+        "list_price"
+      ],
+      "requires_configuration": true,
+      "api_key_header_name": "X-Odoo-Api-Key"
+    },
+    {
+      "key": "odoo_invoices",
+      "summary": "Odoo — Invoices",
+      "description": "Fetches account.move (invoice/bill) records from Odoo via a pre-built search_read call. Use this tool when the user asks about billed amounts, invoice status, or accounts payable/receivable, without needing a custom model query. Output: a JSON-RPC response object whose 'result' contains invoice records with id, name, partner_id, amount_total, and state.",
+      "category": "Enterprise — Odoo",
+      "connection_name": "Enterprise — Odoo",
+      "base_url": "https://{your-company}.odoo.com",
+      "authentication": "api_key_header",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "parameters_schema": {
+        "path": [],
+        "query": [],
+        "header": [],
+        "body": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "description": "Odoo model name to query.",
+              "default": "account.move"
+            },
+            "domain": {
+              "type": "array",
+              "description": "Odoo domain filter, e.g. [[\"active\", \"=\", true]]. Empty list returns all records.",
+              "default": []
+            },
+            "fields": {
+              "type": "array",
+              "description": "List of field names to return.",
+              "default": []
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of records to return.",
+              "default": 50
+            }
+          },
+          "description": "JSON-RPC 2.0 payload calling Odoo's 'search_read' method on the 'account.move' model (invoices and bills). The 'params' object wraps the standard Odoo external-API call shape (service='object', method='execute_kw')."
+        },
+        "body_content_type": "application/json"
+      },
+      "response_type": "object",
+      "output_fields": [
+        "id",
+        "name",
+        "partner_id",
+        "amount_total",
+        "state"
+      ],
+      "requires_configuration": true,
+      "api_key_header_name": "X-Odoo-Api-Key"
+    },
+    {
+      "key": "odoo_inventory",
+      "summary": "Odoo — Inventory (Stock Quants)",
+      "description": "Fetches stock.quant (on-hand inventory) records from Odoo via a pre-built search_read call. Use this tool when the user asks about on-hand stock levels or quantity available for a product at a warehouse location, without needing a custom model query. Output: a JSON-RPC response object whose 'result' contains stock quant records with id, product_id, location_id, and quantity.",
+      "category": "Enterprise — Odoo",
+      "connection_name": "Enterprise — Odoo",
+      "base_url": "https://{your-company}.odoo.com",
+      "authentication": "api_key_header",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "parameters_schema": {
+        "path": [],
+        "query": [],
+        "header": [],
+        "body": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "description": "Odoo model name to query.",
+              "default": "stock.quant"
+            },
+            "domain": {
+              "type": "array",
+              "description": "Odoo domain filter, e.g. [[\"active\", \"=\", true]]. Empty list returns all records.",
+              "default": []
+            },
+            "fields": {
+              "type": "array",
+              "description": "List of field names to return.",
+              "default": []
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of records to return.",
+              "default": 50
+            }
+          },
+          "description": "JSON-RPC 2.0 payload calling Odoo's 'search_read' method on the 'stock.quant' model (on-hand inventory). The 'params' object wraps the standard Odoo external-API call shape (service='object', method='execute_kw')."
+        },
+        "body_content_type": "application/json"
+      },
+      "response_type": "object",
+      "output_fields": [
+        "id",
+        "product_id",
+        "location_id",
+        "quantity"
+      ],
+      "requires_configuration": true,
+      "api_key_header_name": "X-Odoo-Api-Key"
+    }
+  ]
+}

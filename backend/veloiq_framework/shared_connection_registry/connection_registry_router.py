@@ -44,6 +44,7 @@ def make_connection_registry_router(cfg) -> APIRouter:
     from .json_schema_from_sample import infer_json_schema
     from .operation_discovery_from_url import discover_operation_from_url
     from .operation_test_call import run_operation_test
+    from .shipped_api_candidate_catalog import list_api_candidates, list_vendor_descriptions, record_api_candidates
     from .openapi_operation_import import (
         OpenApiDescriptionError, describe_operations_of_description, fetch_openapi_description, preview_openapi_content,
     )
@@ -310,6 +311,29 @@ def make_connection_registry_router(cfg) -> APIRouter:
             return describe_operations_of_description(content, [chosen for chosen in body.get("operations") or [] if isinstance(chosen, dict)])
         except OpenApiDescriptionError as unreadable:
             _refuse(unreadable)
+
+    # spec: add-operations-from-api-candidates :: Shipped catalog
+    @router.get("/registry/api-candidates")
+    def read_api_candidates(request: Request, category: Optional[str] = None, search: Optional[str] = None):
+        """The API candidates shipped with the framework, kept by category and search text."""
+        _require_admin(request)
+        return {"candidates": list_api_candidates(category, search)}
+
+    # spec: add-operations-from-api-candidates :: Add a candidate as an operation
+    @router.post("/registry/api-candidates/records", status_code=201)
+    def record_chosen_api_candidates(request: Request, body: dict[str, Any] = Body(...)):
+        """Record the chosen candidates (``keys``), under ``connection_id`` when given, else under the connection named for each."""
+        _require_admin(request)
+        with Session(get_engine()) as session:
+            connection = _connection_or_404(session, int(body["connection_id"])) if body.get("connection_id") else None
+            return record_api_candidates(session, [str(key) for key in body.get("keys") or []], connection)
+
+    # spec: import-from-a-listed-vendor-description :: Listed vendors
+    @router.get("/registry/vendor-descriptions")
+    def read_vendor_descriptions(request: Request):
+        """The vendors whose published API descriptions can be imported; no vendor is contacted."""
+        _require_admin(request)
+        return {"vendors": list_vendor_descriptions()}
 
     # spec: discover-an-operation-from-a-url :: Discovery from a URL
     # spec: discover-an-operation-from-a-url :: Unreachable URL

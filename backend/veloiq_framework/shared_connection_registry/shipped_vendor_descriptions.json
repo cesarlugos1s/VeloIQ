@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "vendors": [
+    {
+      "name": "Adyen Checkout",
+      "address": "https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/CheckoutService-v71.json"
+    },
+    {
+      "name": "Asana",
+      "address": "https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml"
+    },
+    {
+      "name": "Box",
+      "address": "https://raw.githubusercontent.com/box/box-openapi/main/openapi.json"
+    },
+    {
+      "name": "Confluence",
+      "address": "https://developer.atlassian.com/cloud/confluence/openapi-v2.v3.json"
+    },
+    {
+      "name": "DocuSign",
+      "address": "https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json"
+    },
+    {
+      "name": "GitHub",
+      "address": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json"
+    },
+    {
+      "name": "Intercom",
+      "address": "https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.11/api.intercom.io.yaml"
+    },
+    {
+      "name": "Jira",
+      "address": "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json"
+    },
+    {
+      "name": "Klaviyo",
+      "address": "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json"
+    },
+    {
+      "name": "Mailchimp",
+      "address": "https://api.mailchimp.com/schema/3.0/Swagger.json"
+    },
+    {
+      "name": "Microsoft Graph",
+      "address": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/master/openapi/v1.0/openapi.yaml"
+    },
+    {
+      "name": "Notion",
+      "address": "https://developers.notion.com/openapi.json"
+    },
+    {
+      "name": "PayPal Orders",
+      "address": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/checkout_orders_v2.json"
+    },
+    {
+      "name": "Pipedrive",
+      "address": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml"
+    },
+    {
+      "name": "Plaid",
+      "address": "https://raw.githubusercontent.com/plaid/plaid-openapi/master/2020-09-14.yml"
+    },
+    {
+      "name": "SendGrid Mail",
+      "address": "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/json/tsg_mail_v3.json"
+    },
+    {
+      "name": "Slack",
+      "address": "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json"
+    },
+    {
+      "name": "Stripe",
+      "address": "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json"
+    },
+    {
+      "name": "Trello",
+      "address": "https://developer.atlassian.com/cloud/trello/swagger.v3.json"
+    },
+    {
+      "name": "Twilio",
+      "address": "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json"
+    },
+    {
+      "name": "Xero Accounting",
+      "address": "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml"
+    },
+    {
+      "name": "Zendesk",
+      "address": "https://developer.zendesk.com/zendesk/oas.yaml"
+    }
+  ]
+}

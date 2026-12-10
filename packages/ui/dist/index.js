@@ -29426,6 +29426,8 @@ var _94 = (text) => {
 var DISCOVERED_OPERATIONS_MODEL = {
   name: "DiscoveredOperation",
   label: "Operations",
+  // Rows to choose from, not data to analyse.
+  showAnalyzeSection: false,
   capabilities: { create: false, update: false, delete: false },
   fields: [
     { key: "http_method", label: "Method", type: "string", readOnly: true },
@@ -29441,7 +29443,8 @@ var OperationImportCard = ({
   onImportOperation,
   extraFields = [],
   refreshResource,
-  storeName = "discovered_operations"
+  storeName = "discovered_operations",
+  offerVendorDescriptions = true
 }) => {
   const invalidate = core.useInvalidate();
   const [specUrl, setSpecUrl] = React6.useState("");
@@ -29455,6 +29458,17 @@ var OperationImportCard = ({
   const [extraValues, setExtraValues] = React6.useState({});
   const [operationsFound, setOperationsFound] = React6.useState(0);
   const discovered = useInPageRowsStore(storeName, DISCOVERED_OPERATIONS_MODEL);
+  const [vendors, setVendors] = React6.useState([]);
+  React6.useEffect(() => {
+    if (!offerVendorDescriptions) return void 0;
+    let isShown = true;
+    authenticatedFetch(`${API_URL2}/registry/vendor-descriptions`).then((response) => response.ok ? response.json() : null).then((answer) => {
+      if (isShown && answer?.vendors) setVendors(answer.vendors);
+    }).catch(() => void 0);
+    return () => {
+      isShown = false;
+    };
+  }, [offerVendorDescriptions]);
   const handleDiscover = async () => {
     if (!specUrl.trim() && !specFile) {
       antd.message.warning(_94("Provide a spec URL or upload a JSON/YAML file"));
@@ -29515,6 +29529,22 @@ var OperationImportCard = ({
   ] }), style: { marginBottom: 16 }, children: [
     /* @__PURE__ */ jsxRuntime.jsx(antd.Typography.Paragraph, { type: "secondary", style: { marginBottom: 12, fontSize: 13 }, children: _94("Provide an OpenAPI 3.0/3.1 spec URL or upload a JSON/YAML spec file to import its operations. If the content isn't a recognized spec, it falls back to single-endpoint Auto-Discover.") }),
     /* @__PURE__ */ jsxRuntime.jsxs(antd.Row, { gutter: [16, 16], align: "bottom", children: [
+      offerVendorDescriptions && vendors.length > 0 && /* @__PURE__ */ jsxRuntime.jsx(antd.Col, { children: /* @__PURE__ */ jsxRuntime.jsx(antd.Form.Item, { label: _94("Vendor description"), style: { marginBottom: 0 }, children: /* @__PURE__ */ jsxRuntime.jsx(
+        antd.Select,
+        {
+          showSearch: true,
+          allowClear: true,
+          optionFilterProp: "label",
+          style: { minWidth: 220 },
+          placeholder: _94("Choose a vendor"),
+          options: vendors.map((vendor) => ({ value: vendor.address, label: vendor.name })),
+          value: vendors.some((vendor) => vendor.address === specUrl) ? specUrl : void 0,
+          onChange: (address) => {
+            setSpecUrl(address || "");
+            setSpecFile(null);
+          }
+        }
+      ) }) }),
       /* @__PURE__ */ jsxRuntime.jsx(antd.Col, { flex: "auto", children: /* @__PURE__ */ jsxRuntime.jsx(antd.Form.Item, { label: _94("Spec URL or Endpoint URL"), help: _94("e.g. https://api.example.com/openapi.json, or a single endpoint URL"), style: { marginBottom: 0 }, children: /* @__PURE__ */ jsxRuntime.jsx(antd.Input, { value: specUrl, onChange: (event) => setSpecUrl(event.target.value), placeholder: "https://api.example.com/openapi.json" }) }) }),
       /* @__PURE__ */ jsxRuntime.jsx(antd.Col, { children: /* @__PURE__ */ jsxRuntime.jsx(
         antd.Upload,
@@ -29532,6 +29562,16 @@ var OperationImportCard = ({
       ) }),
       /* @__PURE__ */ jsxRuntime.jsx(antd.Col, { children: /* @__PURE__ */ jsxRuntime.jsx(antd.Button, { type: "primary", icon: /* @__PURE__ */ jsxRuntime.jsx(AntDIcons2.SearchOutlined, {}), loading: discovering, onClick: handleDiscover, children: _94("Discover / Import") }) })
     ] }),
+    discovering && /* @__PURE__ */ jsxRuntime.jsx(
+      antd.Alert,
+      {
+        type: "info",
+        showIcon: true,
+        icon: /* @__PURE__ */ jsxRuntime.jsx(AntDIcons2.LoadingOutlined, {}),
+        style: { marginTop: 16 },
+        message: _94("Reading the description. A large one can take a minute.")
+      }
+    ),
     specWarnings.length > 0 && /* @__PURE__ */ jsxRuntime.jsx(
       antd.Alert,
       {

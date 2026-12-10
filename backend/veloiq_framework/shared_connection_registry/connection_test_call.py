@@ -29,6 +29,8 @@ def test_rest_connection(connection: Connection) -> dict[str, Any]:
     if not connection.connection_has_rest_connection_settings:
         raise RegistryRuleError(_("Only a REST connection can be tested."))
     settings = connection.connection_has_rest_connection_settings[0]
+    from .shipped_api_candidate_catalog import refuse_unfilled_settings
+    refuse_unfilled_settings(settings)
     authentication_headers, authentication_query = build_authentication(connection)
     url = settings.base_url + (("&" if "?" in settings.base_url else "?") + urlencode(authentication_query) if authentication_query else "")
     answer = send_http_request("GET", url, headers=authentication_headers,

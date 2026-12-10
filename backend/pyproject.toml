@@ -119,6 +119,8 @@ include = ["veloiq_framework*"]
 [tool.setuptools.package-data]
 "veloiq_framework" = [
     "upsells.json",
+    "shared_connection_registry/shipped_api_candidates.json",
+    "shared_connection_registry/shipped_vendor_descriptions.json",
     "view_types.json",
     "page_configs.json",
     "locales/*/LC_MESSAGES/*.po",
