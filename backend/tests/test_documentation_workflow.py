@@ -1398,3 +1398,38 @@ def test_requirement_changes_are_read_from_archived_delta_specifications_and_lin
     shown = _show_changes_of_requirements("### Requirement: Show wind\nText\n", found, links, "features/report-the-weather.md")
     assert "*Introduced by change [first-weather-change](../changes/first-weather-change/index.md); modified by [second-weather-change](../changes/second-weather-change/index.md)*" in shown
     assert _show_changes_of_requirements("### Requirement: Show wind\nText\n", {}, links, "features/report-the-weather.md") == "### Requirement: Show wind\nText\n"
+
+
+TWO_REQUIREMENTS_SPECIFICATION = (
+    "# features/send-notices Specification\n\n## Purpose\n\nSend notices to the people who follow an object of the application.\n\n## Requirements\n\n"
+    "### Requirement: By mail\nThe system SHALL send a mail.\n\n#### Scenario: Mail\n- **WHEN** due\n- **THEN** sent\n\n"
+    "### Requirement: By message\nThe system SHALL send a message.\n\n#### Scenario: Message\n- **WHEN** due\n- **THEN** sent\n")
+
+
+def apply_removal(root: Path, change_name: str, requirement_names: list[str]):
+    """Write a change that only removes requirements of `send-notices`, and apply it."""
+    from veloiq_framework.documentation_workflow.apply_documentation_change import apply_documentation_change
+    change = root / "openspec" / "changes" / change_name
+    write_file(change / ".openspec.yaml", "schema: veloiq-docs\n")
+    write_file(change / "proposal.md", "## Why\n\nSome ways of sending notices are no longer offered to anyone.\n\n## What Changes\n\n- Remove them.\n")
+    write_file(change / "specs" / "features" / "send-notices" / "spec.md", "## REMOVED Requirements\n\n" + "".join(
+        f"### Requirement: {name}\n**Reason**: no longer offered.\n**Migration**: none.\n\n" for name in requirement_names))
+    return apply_documentation_change(root, change_name, "0.2.0", TODAY)
+
+
+@pytest.mark.skipif(shutil.which("npx") is None, reason="Node's npx is needed to run OpenSpec")
+def test_removing_some_requirements_keeps_the_history_and_removing_the_rest_retires_the_element(tmp_path):
+    from veloiq_framework.documentation_workflow.install_documentation_workflow import install_documentation_workflow
+    install_documentation_workflow(tmp_path)
+    element = tmp_path / "openspec" / "specs" / "features" / "send-notices" / "spec.md"
+    write_file(element, join_front_matter({"name": "send-notices", "type": "feature", "created": "2026-01-01",
+                                           "origin": {"changes": ["add-notices"], "epics": [], "stories": []}}, TWO_REQUIREMENTS_SPECIFICATION))
+
+    trimmed = apply_removal(tmp_path, "stop-messages", ["By message"])
+    front_matter, body_text = split_front_matter(element.read_text(encoding="utf-8"))
+    assert (trimmed.added, trimmed.modified, trimmed.removed) == ([], ["features/send-notices"], [])
+    assert front_matter["created"] == "2026-01-01" and front_matter["origin"]["changes"] == ["add-notices", "stop-messages"]
+    assert "By mail" in body_text and "By message" not in body_text
+
+    retired = apply_removal(tmp_path, "stop-mails", ["By mail"])
+    assert retired.removed == ["features/send-notices"] and not element.exists()

@@ -6,6 +6,7 @@ element with its front matter, copies extra files into the element folder and wr
 """
 from __future__ import annotations
 
+import re
 import shutil
 from dataclasses import dataclass, field
 from datetime import date
@@ -27,6 +28,8 @@ from veloiq_framework.documentation_workflow.workflow_constants import (
     SPECIFICATIONS_FOLDER_NAME, UNRELEASED_VERSION_LABEL,
 )
 
+#: A requirement heading, or the list item form OpenSpec also accepts in a `## REMOVED Requirements` section.
+REQUIREMENT_NAME_PATTERN = re.compile(r"^(?:-\s*`)?###\s*Requirement:\s*(.+?)`?\s*$")
 #: Front matter keys of a delta that the stamping step handles itself instead of passing them through.
 HANDLED_DELTA_KEYS = {"name", "type", "stories", "epics", "requires", "prerequisites"}
 
@@ -75,16 +78,40 @@ def list_delta_elements(change_folder: Path) -> list[DeltaElement]:
     return elements
 
 
+def _requirement_names(specification_text: str, section_heading: str | None = None) -> set[str]:
+    """Return the requirement names of a specification text, or only those under one `##` section of a delta."""
+    names: set[str] = set()
+    is_wanted_section = section_heading is None
+    for line in specification_text.splitlines():
+        if section_heading is not None and line.startswith("## "):
+            is_wanted_section = line.strip() == section_heading
+        requirement = REQUIREMENT_NAME_PATTERN.match(line)
+        if is_wanted_section and requirement:
+            names.add(requirement.group(1))
+    return names
+
+
+# spec: keep-history-when-requirements-are-removed :: Retire an element only when nothing remains
+def _removes_whole_element(delta: DeltaElement, main_spec_file: Path) -> bool:
+    """Whether the delta leaves the applied element without any requirement: only then is the element retired."""
+    if not delta.removes or delta.adds_or_modifies or not main_spec_file.exists():
+        return False
+    removed_names = _requirement_names((delta.folder / SPECIFICATION_FILE_NAME).read_text(encoding="utf-8"), DELTA_HEADING_REMOVED)
+    return _requirement_names(main_spec_file.read_text(encoding="utf-8")) <= removed_names
+
+
+# spec: keep-history-when-requirements-are-removed :: Removing some requirements keeps the element
+# spec: keep-history-when-requirements-are-removed :: Report a trimmed element as modified
 def prepare_change_for_archive(change_folder: Path, specifications_root: Path) -> list[str]:
     """Strip the front matter of elements the change removes, which OpenSpec otherwise refuses to retire."""
     messages: list[str] = []
-    removed_elements = [element for element in list_delta_elements(change_folder) if element.removes and not element.adds_or_modifies]
+    removed_elements = [element for element in list_delta_elements(change_folder)
+                        if _removes_whole_element(element, element.folder_under(specifications_root) / SPECIFICATION_FILE_NAME)]
     for element in removed_elements:
         main_spec_file = element.folder_under(specifications_root) / SPECIFICATION_FILE_NAME
-        if main_spec_file.exists():
-            _, body_text = split_front_matter(main_spec_file.read_text(encoding="utf-8"))
-            main_spec_file.write_text(body_text, encoding="utf-8")
-            messages.append(f"front matter removed from {element.element_type}/{element.element_name}")
+        _, body_text = split_front_matter(main_spec_file.read_text(encoding="utf-8"))
+        main_spec_file.write_text(body_text, encoding="utf-8")
+        messages.append(f"front matter removed from {element.element_type}/{element.element_name}")
     if removed_elements:
         metadata_file = change_folder / ".openspec.yaml"
         metadata = yaml.safe_load(metadata_file.read_text(encoding="utf-8")) if metadata_file.exists() else {}
