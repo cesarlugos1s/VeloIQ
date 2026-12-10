@@ -208,15 +208,20 @@ def read_entity_definition(entity_name: str, definition_text: str,
     return entity, problems
 
 
-def reverse_relation_problems(entities: dict[str, EntityDefinition], only_entities: set[str] | None = None) -> list[tuple[str, str]]:
+# spec: point-to-framework-entity-definitions :: Relations with framework entities
+def reverse_relation_problems(entities: dict[str, EntityDefinition], only_entities: set[str] | None = None,
+                              shared_entity_names: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
     """Return (entity, message) for each relation whose object entity does not list the `_reverse` side with swapped cardinalities.
 
-    Only relations that touch one of `only_entities` (when given) are checked.
+    Only relations that touch one of `only_entities` (when given) are checked. A relation with an entity of
+    `shared_entity_names` (defined by the VeloIQ framework) may be listed on one side only.
     """
     problems: list[tuple[str, str]] = []
     for entity_name, entity in entities.items():
         for subject, relation, object_entity, subject_side, object_side in entity.relations:
             if relation.endswith(REVERSE_SUFFIX) or object_entity not in entities:
+                continue
+            if entity_name in shared_entity_names or object_entity in shared_entity_names:
                 continue
             if only_entities is not None and entity_name not in only_entities and object_entity not in only_entities:
                 continue
@@ -253,7 +258,26 @@ def find_data_references(spec_text: str) -> DataReferences:
     return references
 
 
-def check_data_references(references: DataReferences, entities: dict[str, EntityDefinition], generated_entity_names: set[str]) -> list[str]:
+# spec: point-to-framework-entity-definitions :: Relations with framework entities
+def find_relation(entities: dict[str, EntityDefinition], subject: str, relation: str, object_entity: str,
+                  shared_entity_names: frozenset[str] = frozenset()) -> tuple[str, str, str, str, str] | None:
+    """Return the relation as its subject sees it, or None when no definition lists it.
+
+    It is read from the subject's definition. When the subject or the object is a framework entity, the other side listed by
+    the object is enough, and its cardinalities are swapped back.
+    """
+    listed = entities[subject].relations if subject in entities else []
+    known = next((row for row in listed if row[1] == relation and row[2] == object_entity), None)
+    if known or object_entity not in entities or not {subject, object_entity} & shared_entity_names:
+        return known
+    other_side = relation[:-len(REVERSE_SUFFIX)] if relation.endswith(REVERSE_SUFFIX) else relation + REVERSE_SUFFIX
+    mirrored = next((row for row in entities[object_entity].relations if row[1] == other_side and row[2] == subject), None)
+    return (subject, relation, object_entity, mirrored[4], mirrored[3]) if mirrored else None
+
+
+# spec: point-to-framework-entity-definitions :: Point to framework data
+def check_data_references(references: DataReferences, entities: dict[str, EntityDefinition], generated_entity_names: set[str],
+                          shared_entity_names: frozenset[str] = frozenset()) -> list[str]:
     """Return the problems of the data references of a spec against the known entity definitions."""
     problems = list(references.malformed)
     for requirement_name, entity_name, field_name in references.fields:
@@ -264,7 +288,7 @@ def check_data_references(references: DataReferences, entities: dict[str, Entity
             problems.append(f"requirement `{requirement_name}`: entity `{entity_name}` has no entity definition")
     for requirement_name, subject, relation, object_entity in references.relations:
         if subject in entities:
-            if not any(known[1] == relation and known[2] == object_entity for known in entities[subject].relations):
+            if not find_relation(entities, subject, relation, object_entity, shared_entity_names):
                 problems.append(f"requirement `{requirement_name}`: relation `{subject} > {relation} > {object_entity}` is not defined by entity `{subject}`")
         elif subject not in generated_entity_names:
             problems.append(f"requirement `{requirement_name}`: entity `{subject}` has no entity definition")

@@ -71,6 +71,22 @@ Each entity is defined once, and requirements point to it, so that a person can 
 - The site shows the entity's definition on its page, the data table next to each requirement that points to it, and "Not applicable"
   with the reason for a feature that has none.
 
+### Pointing to the VeloIQ framework's data
+
+The specification of an extension package or of a host application points to the framework's entities with the same `Data:` and
+`Relation:` lines as to its own, and does not define them again:
+
+- The definitions come from the installed framework, so they match its version and need no network connection or path setting.
+- A relation between your entity and a framework entity is listed in your definition only. A `Relation:` line may be written from either side.
+- A change that adds or modifies an entity with the name of a framework entity fails validation. A change that removes your old copy passes;
+  until then your copy is the one used.
+- Only the framework's definitions are shared, never those of another extension package, and only entity definitions: capabilities,
+  features and prerequisites stay within one specification.
+- The site shows each framework entity you point to, labelled "VeloIQ framework".
+
+In the framework's repository, after an entity definition changes, run `python dev_tools/copy_entity_definitions_into_framework_package.py`:
+the package carries that copy.
+
 ### Naming conventions
 
 Entity definitions follow the conventions of the VeloIQ applications (the `models.py` of the vertical apps and of JuiceMantics),

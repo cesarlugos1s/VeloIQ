@@ -12,10 +12,13 @@ from veloiq_framework.documentation_workflow.documentation_settings import PROJE
 from veloiq_framework.documentation_workflow.data_specification_tables import (
     EntityDefinition, check_data_references, existing_name_problems, find_data_references, read_entity_definition, reverse_relation_problems,
 )
+from veloiq_framework.documentation_workflow.read_framework_entity_definitions import (
+    FRAMEWORK_DEFINITIONS_LABEL, list_definition_files_shared_with,
+)
 from veloiq_framework.documentation_workflow.specification_front_matter import read_front_matter_of_file
 from veloiq_framework.documentation_workflow.workflow_constants import (
     AUTHORED_ELEMENT_TYPES, CODE_NAMED_ELEMENT_TYPES, DELTA_HEADING_ADDED, DELTA_HEADING_MODIFIED,
-    DATA_NOT_APPLICABLE_KEY, DATA_REFERENCE_KEYWORD, RELATION_REFERENCE_KEYWORD, ELEMENT_TYPE_CAPABILITIES, ELEMENT_TYPE_DATA_MODEL, ELEMENT_TYPE_ENTITY_DEFINITIONS,
+    DATA_NOT_APPLICABLE_KEY, DATA_REFERENCE_KEYWORD, DELTA_HEADING_REMOVED, RELATION_REFERENCE_KEYWORD, ELEMENT_TYPE_CAPABILITIES, ELEMENT_TYPE_DATA_MODEL, ELEMENT_TYPE_ENTITY_DEFINITIONS,
     ELEMENT_TYPE_FEATURES, ENTITY_DEFINITION_FILE_NAME, SPECIFICATION_FILE_NAME,
     SPECIFICATIONS_FOLDER_NAME,
 )
@@ -80,27 +83,49 @@ def _find_requirement_cycle(requirements_by_element: dict[str, list[str]]) -> li
     return None
 
 
+# spec: point-to-framework-entity-definitions :: No copies of framework entities
 def _entity_definitions(specifications_root: Path, change_specifications_folder: Path,
-                        existing_names: frozenset[str]) -> tuple[dict[str, EntityDefinition], list[DocumentationProblem]]:
-    """Read the entity definitions of the product and of the change (the change's version wins), with the problems of the change's ones."""
-    entities: dict[str, EntityDefinition] = {}
+                        existing_names: frozenset[str]) -> tuple[dict[str, EntityDefinition], list[DocumentationProblem], frozenset[str]]:
+    """Read the entity definitions of the framework, of the product and of the change (the later one wins).
+
+    Returns them with the problems of the change's ones and the names that are the framework's, not defined by the product.
+    """
     problems: list[DocumentationProblem] = []
+    shared_files = list_definition_files_shared_with(specifications_root)
+    shared = {name: read_entity_definition(name, definition_file.read_text(encoding="utf-8"), existing_names)[0]
+              for name, definition_file in shared_files.items()}
+    entities: dict[str, EntityDefinition] = dict(shared)
+    own_names: set[str] = set()
     for root, is_change in ((specifications_root, False), (change_specifications_folder, True)):
         for element in list_element_folders(root, ELEMENT_TYPE_ENTITY_DEFINITIONS):
             entity_folder = element.folder
             definition_file = entity_folder / ENTITY_DEFINITION_FILE_NAME
             location = f"specs/{ELEMENT_TYPE_ENTITY_DEFINITIONS}/{entity_folder.name}"
+            specification_file = entity_folder / SPECIFICATION_FILE_NAME
+            delta_text = specification_file.read_text(encoding="utf-8") if is_change and specification_file.exists() else ""
+            adds_or_modifies = DELTA_HEADING_ADDED in delta_text or DELTA_HEADING_MODIFIED in delta_text
+            if is_change and entity_folder.name in shared:
+                if adds_or_modifies or (definition_file.exists() and DELTA_HEADING_REMOVED not in delta_text):
+                    problems.append(DocumentationProblem(
+                        location, f"`{entity_folder.name}` is defined by the {FRAMEWORK_DEFINITIONS_LABEL}; point to it instead of defining it"))
+                elif DELTA_HEADING_REMOVED in delta_text:
+                    # The product gives up its copy: from here on its requirements point to the framework's definition.
+                    entities[entity_folder.name] = shared[entity_folder.name]
+                    own_names.discard(entity_folder.name)
+                continue
             if not definition_file.exists():
-                if is_change and (entity_folder / SPECIFICATION_FILE_NAME).exists() and DELTA_HEADING_ADDED in (entity_folder / SPECIFICATION_FILE_NAME).read_text(encoding="utf-8"):
+                if is_change and DELTA_HEADING_ADDED in delta_text:
                     problems.append(DocumentationProblem(location, f"an entity definition needs {ENTITY_DEFINITION_FILE_NAME} with its fields and relations"))
                 continue
             entity, entity_problems = read_entity_definition(entity_folder.name, definition_file.read_text(encoding="utf-8"), existing_names)
             entities[entity_folder.name] = entity
+            own_names.add(entity_folder.name)
             if is_change:
                 problems += [DocumentationProblem(location, message) for message in entity_problems]
-    for entity_name, message in reverse_relation_problems(entities, set(problems_entity_names(change_specifications_folder))):
+    shared_names = frozenset(shared) - own_names
+    for entity_name, message in reverse_relation_problems(entities, set(problems_entity_names(change_specifications_folder)), shared_names):
         problems.append(DocumentationProblem(f"specs/{ELEMENT_TYPE_ENTITY_DEFINITIONS}/{entity_name}", message))
-    return entities, problems
+    return entities, problems, shared_names
 
 
 def problems_entity_names(change_specifications_folder: Path) -> list[str]:
@@ -149,7 +174,8 @@ def validate_documentation_change(change_folder: Path, specifications_root: Path
     existing_names = _element_names_by_type(specifications_root)
     change_specifications_folder = change_folder / SPECIFICATIONS_FOLDER_NAME
     change_names = _element_names_by_type(change_specifications_folder)
-    entities, entity_problems = _entity_definitions(specifications_root, change_specifications_folder, frozenset(declared_existing_names))
+    entities, entity_problems, shared_entity_names = _entity_definitions(specifications_root, change_specifications_folder,
+                                                                       frozenset(declared_existing_names))
     problems += entity_problems
     problems += _module_problems(change_folder, specifications_root)
     problems += [DocumentationProblem(PROJECT_SETTINGS_FILE_NAME, message)
@@ -218,7 +244,7 @@ def validate_documentation_change(change_folder: Path, specifications_root: Path
                 existing_spec_file = (applied.folder if applied else specifications_root / element_type / name) / SPECIFICATION_FILE_NAME
                 existing_text = existing_spec_file.read_text(encoding="utf-8") if existing_spec_file.exists() else ""
                 references = find_data_references(spec_text)
-                problems += [DocumentationProblem(location, message) for message in check_data_references(references, entities, generated_entity_names)]
+                problems += [DocumentationProblem(location, message) for message in check_data_references(references, entities, generated_entity_names, shared_entity_names)]
                 if element_type == ELEMENT_TYPE_CAPABILITIES and not references.is_empty():
                     problems.append(DocumentationProblem(
                         location, f"a capability does not point to data: remove its `{DATA_REFERENCE_KEYWORD}` and `{RELATION_REFERENCE_KEYWORD}` "

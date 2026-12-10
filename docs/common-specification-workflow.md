@@ -63,6 +63,9 @@ technical designs.
 ## Data model
 
 - All names of models, fields and relations in the specification are in English.
+- An entity of the VeloIQ framework is never defined again in an extension package: point to it (see "Pointing to the VeloIQ
+  framework's data" in `documentation-workflow.md`). In the framework, after an entity definition changes, run
+  `dev_tools/copy_entity_definitions_into_framework_package.py`.
 - Every model of the repository has an entity definition, with its fields and relations, following the naming conventions of the
   documentation workflow. Existing models are described with the names they have in the code.
 - Every feature has `Data:` and `Relation:` lines pointing to entity definitions, or a `--data-not-applicable` reason.

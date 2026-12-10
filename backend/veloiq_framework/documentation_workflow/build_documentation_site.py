@@ -13,7 +13,12 @@ from collections import Counter
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from veloiq_framework.documentation_workflow.data_specification_tables import EntityDefinition, read_entity_definition
+from veloiq_framework.documentation_workflow.data_specification_tables import (
+    EntityDefinition, find_data_references, find_relation, read_entity_definition,
+)
+from veloiq_framework.documentation_workflow.read_framework_entity_definitions import (
+    FRAMEWORK_DEFINITIONS_LABEL, list_definition_files_shared_with,
+)
 from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import find_element_folder, list_element_folders, modules_of_change
 from veloiq_framework.documentation_workflow.index_code_markers_for_specifications import implementation_status_label
 from veloiq_framework.documentation_workflow.list_changes_of_each_requirement import ChangesOfRequirement, list_changes_of_each_requirement
@@ -29,6 +34,8 @@ from veloiq_framework.documentation_workflow.workflow_constants import (
 )
 
 SITE_BUILD_FOLDER_NAME = "documentation-site"
+# Where the pages of the framework entities a specification points to are staged.
+FRAMEWORK_ENTITY_PAGES_FOLDER_NAME = "framework-entity-definitions"
 MERMAID_FENCE_CONFIGURATION = """markdown_extensions:
   - tables
   - admonition
@@ -235,6 +242,7 @@ class LoadedEntityDefinitions(dict):
     def __init__(self):
         super().__init__()
         self.pages: dict[str, str] = {}
+        self.shared_names: set[str] = set()  # entities defined by the VeloIQ framework
 
 
 def _load_entity_definitions(specifications_root: Path) -> LoadedEntityDefinitions:
@@ -244,6 +252,43 @@ def _load_entity_definitions(specifications_root: Path) -> LoadedEntityDefinitio
         if definition_file.exists():
             entities[element.name] = read_entity_definition(element.name, definition_file.read_text(encoding="utf-8"))[0]
     return entities
+
+
+def _names_of_entities_pointed_to(openspec_folder: Path, entities: dict[str, EntityDefinition]) -> set[str]:
+    """Return the entities named by a requirement of an applied or pending element, or by a relation of a loaded definition."""
+    names = {name for definition in entities.values() for relation in definition.relations for name in (relation[0], relation[2])}
+    specification_roots = [openspec_folder / SPECIFICATIONS_FOLDER_NAME]
+    specification_roots += [change_folder / SPECIFICATIONS_FOLDER_NAME for _name, change_folder in _pending_changes(openspec_folder)]
+    for specifications_root in specification_roots:
+        for element_type in ALL_ELEMENT_TYPES:
+            for element in list_element_folders(specifications_root, element_type):
+                specification_file = element.folder / SPECIFICATION_FILE_NAME
+                if specification_file.exists():
+                    references = find_data_references(specification_file.read_text(encoding="utf-8"))
+                    names |= {reference[1] for reference in references.fields}
+                    names |= {name for reference in references.relations for name in (reference[1], reference[3])}
+    return names
+
+
+# spec: point-to-framework-entity-definitions :: Framework entities on the documentation site
+def _stage_framework_entity_pages(openspec_folder: Path, docs_folder: Path, entities: LoadedEntityDefinitions) -> list[tuple[str, str]]:
+    """Add the framework entities the specification points to and write their pages; return (entity name, page path) of each.
+
+    An entity the project defines itself keeps its own page.
+    """
+    shared_files = list_definition_files_shared_with(openspec_folder / SPECIFICATIONS_FOLDER_NAME)
+    wanted = sorted(set(shared_files) - set(entities) & _names_of_entities_pointed_to(openspec_folder, entities))
+    for name in wanted:
+        entities[name] = read_entity_definition(name, shared_files[name].read_text(encoding="utf-8"))[0]
+        entities.pages[name] = f"{FRAMEWORK_ENTITY_PAGES_FOLDER_NAME}/{name}.md"
+        entities.shared_names.add(name)
+    for name in wanted:  # after all are loaded, so their relations link to each other
+        page = docs_folder / entities.pages[name]
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(_page_name_bar(ELEMENT_TYPE_ENTITY_DEFINITIONS, FRAMEWORK_DEFINITIONS_LABEL, name)
+                        + f"# {name}\n\nDefined by the {FRAMEWORK_DEFINITIONS_LABEL}.\n"
+                        + _data_section(shared_files[name].parent, {}, entities, entities.pages[name]), encoding="utf-8")
+    return [(name, entities.pages[name]) for name in wanted]
 
 
 def _entity_link(entity_name: str, entities: dict[str, EntityDefinition], page_path: str) -> str:
@@ -271,8 +316,7 @@ def _render_data_references(body_text: str, entities: dict[str, EntityDefinition
             rendered += rows + [""]
         elif stripped.startswith(RELATION_REFERENCE_KEYWORD):
             parts = [part.strip() for part in stripped[len(RELATION_REFERENCE_KEYWORD):].split(">")]
-            known = next((relation for relation in entities[parts[0]].relations if len(parts) == 3 and relation[1] == parts[1] and relation[2] == parts[2]), None) \
-                if parts and parts[0] in entities else None
+            known = find_relation(entities, *parts, frozenset(getattr(entities, "shared_names", ()))) if len(parts) == 3 else None
             rendered += ["", "Relation this requirement uses:", "", "| Subject entity | Relation | Object entity | Subject cardinality | Object cardinality |", "| --- | --- | --- | --- | --- |"]
             rendered.append(f"| {_entity_link(known[0], entities, page_path)} | {known[1]} | {_entity_link(known[2], entities, page_path)} | {known[3]} | {known[4]} |"
                             if known else f"| {stripped} | not defined | | | |")
@@ -761,6 +805,7 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
         for element_type in ALL_ELEMENT_TYPES for element in list_element_folders(specifications_root, element_type)}
     pending_elements = [replace(element, modules=tuple(element_modules.get((element.element_type, element.element_name), ())))
                         for element in _collect_pending_elements(openspec_folder, links, entities)]
+    framework_entity_pages = _stage_framework_entity_pages(openspec_folder, docs_folder, entities)
     element_entries: list[tuple[str, str, str, list[str]]] = []  # (element type, menu title, page path, modules)
     module_counts: dict[tuple[str, str], list[int]] = {}  # (module, element type) -> [applied, pending]
     for element_type in ALL_ELEMENT_TYPES:
@@ -797,6 +842,8 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
         if new_pending:
             pending_counts[element_type] = len({element.element_name for element in new_pending})
         home_rows.append((element_type, len(element_folders), status_counts))
+    element_entries += [(ELEMENT_TYPE_ENTITY_DEFINITIONS, f"{name} ({FRAMEWORK_DEFINITIONS_LABEL})", page_path, [])
+                        for name, page_path in framework_entity_pages]
     _stage_pending_element_pages(pending_elements, docs_folder, links, entities, openspec_folder)
     menu_of_changes = _stage_change_pages(openspec_folder, docs_folder, links, pending_elements)
     navigation += _module_menu_lines(element_entries, menu_of_changes)
