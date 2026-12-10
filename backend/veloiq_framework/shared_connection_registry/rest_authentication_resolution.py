@@ -34,7 +34,7 @@ class ResolvedRestAuthentication:
     oauth_scope: Optional[str] = None
 
 
-# spec: connect-to-rest-and-openapi-apis :: Basic and API-key authentication
+# spec: authenticate-a-rest-connection :: Basic and API-key authentication
 def resolve_rest_authentication(connection: Connection) -> ResolvedRestAuthentication:
     """The authentication of a REST connection, with the secrets it needs decrypted.
 

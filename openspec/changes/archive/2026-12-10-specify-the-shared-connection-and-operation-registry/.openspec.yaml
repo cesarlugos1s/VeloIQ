@@ -1,0 +1,4 @@
+schema: veloiq-docs
+created: 2026-12-10
+affected_areas:
+- shared_connection_registry

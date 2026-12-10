@@ -35,7 +35,7 @@ def names_of_what_uses_the_item(item_kind: str, item_id: int) -> list[str]:
     return names
 
 
-# spec: manage-connections-with-secrets-and-a-connection-test :: An item in use is not deleted
+# spec: manage-connections-with-secrets-and-a-connection-test :: Refuse to delete a used item
 def ensure_item_is_not_in_use(item_kind: str, item_id: int, item_name: str):
     """Raise ``RegistryRuleError`` naming the flows that use the item, when any does."""
     names = names_of_what_uses_the_item(item_kind, item_id)

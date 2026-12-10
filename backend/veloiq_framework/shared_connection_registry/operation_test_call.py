@@ -43,7 +43,7 @@ def _oauth_access_token(authentication, settings) -> str:
     return token
 
 
-# spec: connect-to-rest-and-openapi-apis :: Basic and API-key authentication
+# spec: authenticate-a-rest-connection :: Basic and API-key authentication
 def build_authentication(connection: Connection) -> tuple[dict[str, str], dict[str, str]]:
     """The headers and the query values that authenticate a call with the connection's authentication.
 

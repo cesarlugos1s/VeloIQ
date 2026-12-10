@@ -28,7 +28,7 @@ def forget_login_token(connection_id: int) -> None:
         _login_tokens.pop(connection_id, None)
 
 
-# spec: connect-to-rest-and-openapi-apis :: Login-token authentication
+# spec: authenticate-a-rest-connection :: Login-token authentication
 def obtain_login_token(connection: Connection, force_new_login: bool = False) -> str:
     """The token of a connection with the login-token authentication: the one held, or one from a new login.
 

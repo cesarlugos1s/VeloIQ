@@ -1,0 +1,83 @@
+# Requirements implemented without a `# spec:` marker (see docs/documentation-workflow.md).
+entity-definitions/Connection:
+  Entity definition:
+    since: unreleased
+    status: implemented
+entity-definitions/ConnectionSecret:
+  Entity definition:
+    since: unreleased
+    status: implemented
+entity-definitions/DatabaseConnectionSettings:
+  Entity definition:
+    since: unreleased
+    status: implemented
+entity-definitions/FileConnectionSettings:
+  Entity definition:
+    since: unreleased
+    status: implemented
+entity-definitions/InboundApiEndpointSettings:
+  Entity definition:
+    since: unreleased
+    status: implemented
+entity-definitions/Operation:
+  Entity definition:
+    since: unreleased
+    status: implemented
+entity-definitions/RestConnectionSettings:
+  Entity definition:
+    since: unreleased
+    status: implemented
+entity-definitions/UsageSelection:
+  Entity definition:
+    since: unreleased
+    status: implemented
+entity-definitions/WebhookEndpointSettings:
+  Entity definition:
+    since: unreleased
+    status: implemented
+features/authenticate-a-rest-connection:
+  Authentication choices:
+    since: unreleased
+    status: implemented
+features/discover-an-operation-from-a-url:
+  Fields filled automatically:
+    since: unreleased
+    status: implemented
+  Review before saving:
+    since: unreleased
+    status: implemented
+features/import-and-record-api-operations:
+  Fallback to URL discovery:
+    since: unreleased
+    status: implemented
+features/import-api-operations-through-a-guided-wizard:
+  One shared operation interface:
+    since: unreleased
+    status: implemented
+  Operations are managed on the connection's page:
+    since: unreleased
+    status: implemented
+features/manage-connections-with-secrets-and-a-connection-test:
+  Connection test:
+    since: unreleased
+    status: implemented
+  One registry page in the configuration menu:
+    since: unreleased
+    status: implemented
+  Secrets are written, never read:
+    since: unreleased
+    status: implemented
+features/select-shared-items-per-usage:
+  One change, all usages:
+    since: unreleased
+    status: implemented
+  Usage is set on the connection's page:
+    since: unreleased
+    status: implemented
+  Usages and item kinds:
+    since: unreleased
+    status: implemented
+features/test-an-operation-from-the-registry:
+  The same test in both products:
+    since: unreleased
+    status: implemented

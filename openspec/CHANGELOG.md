@@ -2,6 +2,7 @@
 
 ## v0.9.10
 
+- specify-the-shared-connection-and-operation-registry (2026-12-10): added capabilities/shared-connection-and-operation-registry, entity-definitions/Connection, entity-definitions/ConnectionSecret, entity-definitions/DatabaseConnectionSettings, entity-definitions/FileConnectionSettings, entity-definitions/InboundApiEndpointSettings, entity-definitions/Operation, entity-definitions/RestConnectionSettings, entity-definitions/UsageSelection, entity-definitions/WebhookEndpointSettings, features/authenticate-a-rest-connection, features/discover-an-operation-from-a-url, features/import-and-record-api-operations, features/import-api-operations-through-a-guided-wizard, features/manage-connections-with-secrets-and-a-connection-test, features/select-shared-items-per-usage, features/test-an-operation-from-the-registry
 - share-framework-entity-definitions-with-other-specifications (2026-12-10): added capabilities/build-specifications-on-framework-data, features/point-to-framework-entity-definitions
 - show-which-change-introduced-each-requirement (2026-12-05): added features/show-the-change-of-each-requirement-on-element-pages
 - group-specifications-into-modules (2026-12-05): added capabilities/organize-specifications-into-modules, features/browse-documentation-site-by-module, features/record-modules-as-openspec-areas
