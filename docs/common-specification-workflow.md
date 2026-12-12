@@ -42,6 +42,8 @@ the list of models shared with other applications.
 Write the full name of each thing every time, never a shortened one: a shortened name makes the specification ambiguous.
 
 - For example, write "Exception Definition", not "definition"; "Exception Alert", not "alert"; "NL Sentence", not "sentence".
+- Be specific for clarity: name the kind of thing in full, not a generic word such as "type", "item" or "record". For example,
+  write "One delimit action for each Entity Type", not "One delimit for each type". This applies to diagram labels as well.
 - This applies to everything a reader sees: proposals, epics, stories, requirements, scenarios, diagrams, technical designs and
   tasks. Where kinds of the same thing differ, keep the full name with the kind: "query-based Exception Definition".
 - Names that come from the code or are fixed text stay as they are: identifiers, relation names, element names and quoted examples.
