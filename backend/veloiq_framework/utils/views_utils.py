@@ -6332,7 +6332,8 @@ def plot_cause_effect_chart(
         , Graph, edge_labels=[]
         , node_marker_symbol='circle'
         , plot_title='Benefit Realisation Map'
-        , colorbar_label='Progress', render_plot = True):
+        , colorbar_label='Progress', render_plot = True
+        , navigate_on_click=False, show_colorbar=True):
     """
     Creates HTML view content for a plot cause-effect chart with nodes and lines connecting the nodes,
     which are provided in the Graph and edge_labels.
@@ -6346,6 +6347,10 @@ def plot_cause_effect_chart(
     :param colorbar_label: The color of the bar label of the chart.
     :param render_plot: True if we want the plot to be rendered.
                         False if we just need the HTML view content of the plot cause-effect chart.
+    :param navigate_on_click: True to open the address of a node (its ``url``, set by
+                        add_nodes_to_cause_effect_elements) when it is clicked. False (default) leaves the chart as it was,
+                        so the charts that already give addresses do not start navigating.
+    :param show_colorbar: False hides the colour bar, for a chart whose node colours name kinds instead of a progress.
 
     :return: plot_view_content, with the HTML view content of the plot cause-effect chart.
     """
@@ -6385,6 +6390,7 @@ def plot_cause_effect_chart(
     node_marker_sizes = []
     marker_line_widths = []
     marker_line_colors = []
+    node_urls = []
 
     for node in Graph.nodes():
         # Only plot an edge if the node has position_xy.
@@ -6392,6 +6398,7 @@ def plot_cause_effect_chart(
             x, y = Graph.nodes[node]['position_xy']
             node_x.append(x)
             node_y.append(y)
+            node_urls.append(str(Graph.nodes[node].get('url') or ''))
             node_progress.append(Graph.nodes[node]['progress'])
             node_color.append(Graph.nodes[node]['color'])
             if 'marker_dict' in Graph.nodes[node].keys():
@@ -6463,6 +6470,10 @@ def plot_cause_effect_chart(
 
     node_trace.marker.color = node_color
     node_trace.text = node_text
+    if navigate_on_click:
+        node_trace.customdata = node_urls
+    if not show_colorbar:
+        node_trace.marker.showscale = False
 
     fig = go.Figure(data=[edge_trace, node_trace],
                     layout=go.Layout(
@@ -6529,6 +6540,16 @@ def plot_cause_effect_chart(
     fig.update_traces(textposition='top center')
 
     htmlembeddableplot = pyo.plot(fig, include_plotlyjs=False, output_type='div')
+    if navigate_on_click:
+        # Open the address of the clicked node in a new tab. The script waits until Plotly has drawn the chart.
+        div_id_match = re.search(r'<div id="([^"]+)" class="plotly-graph-div"', htmlembeddableplot)
+        if div_id_match:
+            htmlembeddableplot += (
+                '<script>(function(){var open_node=function(){'
+                f'var d=document.getElementById("{div_id_match.group(1)}");'
+                'if(d&&d.on){d.on("plotly_click",function(e){var p=e.points[0];'
+                'if(p&&p.customdata)window.open(p.customdata,"_blank","noopener");});}'
+                'else{setTimeout(open_node,150);}};open_node();})();</script>')
 
     plot_view_content = jm_get_plotly_chart_embeddable_html(htmlembeddableplot)
 
