@@ -6,6 +6,8 @@ This project was generated with the VeloIQâ„¢ framework. Use the `veloiq` CLI â€
 
 **Before writing application code, read and follow `docs/application-development-standards.md`.** It is mandatory.
 
+**Before creating or changing a specification, or changing code, read and follow `docs/specification-workflow.md`.** It is mandatory.
+
 ## Project layout
 
 ```

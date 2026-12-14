@@ -124,11 +124,11 @@ DOCUMENTATION_ACTIONS: tuple[DocumentationAction, ...] = (
         "apply", "a", "Apply a change to the Product Specification",
         "Merges the approved change into openspec/specs/ (OpenSpec archive), then stamps each new or changed element with "
         "its dates, version, origin and prerequisites, and adds the changelog entry.",
-        "After the change is approved and implemented. Give the product version so the history can be traced by release.",
+        "After the change is approved and implemented. Leave the product version empty: the change is recorded as unreleased.",
         "veloiq docs change apply {change_name}",
         (DocumentationActionInput("change_name", "Change to apply", SOURCE_IN_PROGRESS_CHANGES),
          DocumentationActionInput("product_version", "Product version", required=False, placeholder="1.4.0",
-                                  help_text="Leave empty to use the latest git tag, or 'unreleased'.")),
+                                  help_text="Leave empty to record the change as 'unreleased'; name a version only when the change ships in it.")),
         (("product_version", "--product-version {product_version}"),)),
     DocumentationAction(
         "data-model", "d", "Generate the data model",

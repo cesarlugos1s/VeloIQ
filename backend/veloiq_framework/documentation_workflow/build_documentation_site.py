@@ -653,6 +653,20 @@ def _epic_names_of_stories(change_folder: Path, story_names: list[str]) -> list[
     return epic_names
 
 
+# spec: show-pending-changes-in-status-summary :: Show the epics of every pending element
+def _story_names_listing_element(change_folder: Path, element_type: str, element_name: str) -> list[str]:
+    """Return the user stories of a change whose "Specification elements this story changes" list names the element.
+
+    A pending capability or entity definition has no ``stories`` front matter, but its stories list it in their body.
+    """
+    listed_line = f"- {element_type}/{element_name}"
+    story_names: list[str] = []
+    for story_file in sorted((change_folder / "stories").glob("*.md")) if (change_folder / "stories").is_dir() else []:
+        if any(line.strip() == listed_line for line in story_file.read_text(encoding="utf-8").splitlines()):
+            story_names.append(story_file.stem)
+    return story_names
+
+
 # spec: show-elements-of-pending-changes :: Show pending elements on the status page
 def _pending_status_rows(pending_elements: list[PendingElement], links: LinkTargets, page_path: str) -> list[list[str]]:
     """Return one row for each epic and pending element: epic, element type, element, change and tasks done."""
@@ -660,7 +674,9 @@ def _pending_status_rows(pending_elements: list[PendingElement], links: LinkTarg
     for element in pending_elements:
         change_folder = element.change_folder
         front_matter = split_front_matter((element.folder / SPECIFICATION_FILE_NAME).read_text(encoding="utf-8"))[0]
-        epic_names = _epic_names_of_stories(change_folder, [str(name) for name in front_matter.get("stories") or []])
+        story_names = [str(name) for name in front_matter.get("stories") or []] \
+            or _story_names_listing_element(change_folder, element.element_type, element.element_name)
+        epic_names = _epic_names_of_stories(change_folder, story_names)
         done, total = _count_tasks(change_folder)
         target = os.path.relpath(element.page_path, os.path.dirname(page_path) or ".")
         for epic_name in epic_names or [""]:
@@ -674,7 +690,8 @@ def _pending_property_rows(element: PendingElement, front_matter: dict, links: L
     """Return the state of a pending element and the links to its change, user stories and epics."""
     change_folder = element.change_folder
     rows = [("implementation", _pending_state(change_folder)), ("change", links.link("changes", element.change_name, element.page_path))]
-    story_names = [str(name) for name in front_matter.get("stories") or []]
+    story_names = [str(name) for name in front_matter.get("stories") or []] \
+        or _story_names_listing_element(change_folder, element.element_type, element.element_name)
     epic_names = _epic_names_of_stories(change_folder, story_names)
     if story_names:
         rows.append(("user stories", "<br>".join(links.link("stories", name, element.page_path) for name in story_names)))

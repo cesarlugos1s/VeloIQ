@@ -1,5 +1,9 @@
 # Changelog
 
+## unreleased
+
+- trace-specification-changes-from-proposal-to-release (2026-12-13): added capabilities/trace-specification-changes-by-release, features/document-where-each-change-is-tracked, features/ship-specification-workflow-with-new-applications, features/show-pending-changes-in-status-summary, features/stamp-applied-changes-as-unreleased
+
 ## v0.9.10
 
 - keep-the-import-list-readable-while-and-after-reading (2026-12-10): modified features/import-from-a-listed-vendor-description

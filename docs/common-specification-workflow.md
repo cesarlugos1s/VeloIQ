@@ -91,7 +91,8 @@ technical designs.
 4. **Implement**, following the specification and the "Development rules" of `CLAUDE.md`. Above each function or component that implements a requirement, add
    `# spec: <element-name> :: <Requirement name>` (`// spec:` in TypeScript).
 5. **Apply and verify:**
-   - `veloiq docs change apply <change-name>`
+   - `veloiq docs change apply <change-name>`, **without** `--product-version`: the change is recorded as `unreleased`. See
+     "Product Version of a change" and "Where a change is tracked".
    - Run the index script. The implementation status must match what was built.
    - A requirement implemented in another repository is listed in
      `openspec/implementation-status-overrides.yaml`. A person's statement of status goes there, never into an element's front matter.
@@ -101,6 +102,28 @@ technical designs.
 
 `veloiq docs spec generate-data-model` and `veloiq docs spec check` are **not** run here. Both need `backend/app/modules` and fail on
 the framework and the extension packages.
+
+## Product Version of a change
+
+- A new change is always recorded under `unreleased`: the front matter of its elements and its entry in `openspec/CHANGELOG.md`.
+  Never pass `--product-version` with the latest git tag: that Product Version is already released, so the change would be
+  traced to a release that cannot contain it.
+- Name a Product Version only when the author asks for one, for a change that ships in that version.
+- There is one `unreleased` version at a time, and one `openspec/` folder for the repository. Never create a second folder, a
+  folder named after a version, or a change under a version.
+- The Product Version in which a requirement was built is not typed: `index-code` computes it from the git tags.
+
+## Where a change is tracked
+
+| Stage | Where | What shows it |
+| --- | --- | --- |
+| Proposed, not applied (Pending Change) | `openspec/changes/<change-name>/` | Listed as pending on the documentation site: under its change, under its element type, and in the *Pending, not applied* table and count of *implementation-status-by-epic*. It has **no implementation status**: the status is written only into applied elements. |
+| Applied | `openspec/specs/`, and the archive in `openspec/changes/archive/` | Status `planned`, `partial` or `implemented`, in the element's front matter, the reverse views in `openspec/reverse-views/`, and the changelog under `unreleased`. |
+| Built | `# spec:` markers in the code | The index script writes `implemented-by` and the status. A requirement implemented in another repository is listed in `openspec/implementation-status-overrides.yaml`. |
+| Released | A git tag | `implemented-in-version` becomes the oldest tag that contains the marker. |
+
+After each stage, run the index script and `veloiq docs site build -C .`, so that the status views and the site match. The
+`reverse-views/` files and the site are generated: never edit them.
 
 ## Rules for later changes
 

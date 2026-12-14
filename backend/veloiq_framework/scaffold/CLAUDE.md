@@ -8,6 +8,11 @@ This project was generated with the [VeloIQ™ framework](https://github.com/ces
 
 @docs/application-development-standards.md
 
+## Specifications
+
+**Before creating or changing a specification, or changing code, read and follow `docs/specification-workflow.md`.** It is mandatory.
+Propose each change first and wait for approval; apply it without `--product-version` so it is recorded as `unreleased`.
+
 ## Project layout
 
 ```

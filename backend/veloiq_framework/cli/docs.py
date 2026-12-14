@@ -1,7 +1,6 @@
 """veloiq docs — documentation workflow: OpenSpec for changes and merges, VeloIQ for metadata, data model and help."""
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 
 import click
@@ -24,14 +23,17 @@ def _resolve_project_root(project_root_option: str | None) -> Path:
     return Path(project_root)
 
 
+# spec: stamp-applied-changes-as-unreleased :: Stamp unreleased by default
 def _resolve_product_version(project_root: Path, product_version: str | None) -> str:
-    if product_version:
-        return product_version
-    described = subprocess.run(["git", "describe", "--tags", "--abbrev=0"], cwd=project_root, capture_output=True, text=True)
-    return described.stdout.strip() if described.returncode == 0 and described.stdout.strip() else UNRELEASED_VERSION_LABEL
+    """Return the Product Version the author named, or ``unreleased``.
+
+    The git tags are deliberately not read: the latest tag is a Product Version that is already released, so stamping it on a
+    change that was applied afterwards would record that change under the wrong release.
+    """
+    return product_version or UNRELEASED_VERSION_LABEL
 
 
-PRODUCT_VERSION_OPTION = click.option("--product-version", default=None, help="Product version label (default: latest git tag, or 'unreleased').")
+PRODUCT_VERSION_OPTION = click.option("--product-version", default=None, help="Product Version to stamp (default: 'unreleased'; name a version only when the change ships in it).")
 
 
 @click.group(name="docs")

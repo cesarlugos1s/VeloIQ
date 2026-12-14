@@ -171,6 +171,7 @@ def split_status_label(label: str) -> tuple[str, str]:
 
 # spec: show-elements-of-pending-changes :: Show pending elements on the status page
 # spec: browse-documentation-site-by-module :: Module on pages and tables
+# spec: show-pending-changes-in-status-summary :: Count pending elements in the status summary
 def render_status_view(text: str, links: TableLinks, page_path: str, pending_rows: list[list[str]] | None = None,
                        pending_total: int = 0, element_modules: dict[str, list[str]] | None = None) -> str:
     """The implementation status by epic: a summary of the statuses, then one row for each epic and element."""
@@ -206,7 +207,10 @@ def render_status_view(text: str, links: TableLinks, page_path: str, pending_row
         rows = [[", ".join(element_modules.get(key, [])), *row] for key, row in zip(row_keys, rows)]
         # A pending row names its element as a link: [name](page), after its element type.
         pending_rows = [[", ".join(element_modules.get(f"{row[1]}/{row[2][1:row[2].index(']')]}", [])), *row] for row in pending_rows or []]
-    table = _table(headers, rows) if rows else "No element has a status yet."
+    if rows:
+        table = _table(headers, rows)
+    else:
+        table = "No applied element has a status yet; the elements of the pending changes are listed below." if pending_rows else "No element has a status yet."
     if pending_rows:
         table += "\n\n## Pending, not applied\n\n" + _table(pending_headers, pending_rows)
     return f"{intro}\n\n{summary}\n\n{table}\n" + ("\n" + "\n".join(unparsed) + "\n" if unparsed else "")

@@ -1433,3 +1433,48 @@ def test_removing_some_requirements_keeps_the_history_and_removing_the_rest_reti
 
     retired = apply_removal(tmp_path, "stop-mails", ["By mail"])
     assert retired.removed == ["features/send-notices"] and not element.exists()
+
+
+# ---- trace specification changes from proposal to release -------------------------------------------------------
+
+def test_product_version_defaults_to_unreleased_even_when_the_repository_has_a_released_tag(tmp_path):
+    import subprocess
+    from veloiq_framework.cli.docs import _resolve_product_version
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "first"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "tag", "v0.9.10"], cwd=tmp_path, check=True)
+    assert _resolve_product_version(tmp_path, None) == "unreleased"
+    assert _resolve_product_version(tmp_path, "1.4.0") == "1.4.0"
+
+
+def test_new_applications_receive_the_common_specification_workflow_from_its_single_source():
+    repository = Path(__file__).resolve().parents[2]
+    scaffold_docs = repository / "backend" / "veloiq_framework" / "scaffold" / "docs"
+    source = (repository / "docs" / "common-specification-workflow.md").read_text(encoding="utf-8")
+    assert (scaffold_docs / "common-specification-workflow.md").read_text(encoding="utf-8") == source, \
+        "run python dev_tools/copy_specification_workflow_into_scaffold.py"
+    assert "common-specification-workflow.md" in (scaffold_docs / "specification-workflow.md").read_text(encoding="utf-8")
+    assert "docs/specification-workflow.md" in (scaffold_docs.parent / "CLAUDE.md").read_text(encoding="utf-8")
+    assert "unreleased" in source and "Where a change is tracked" in source
+
+
+def test_status_page_with_only_pending_elements_does_not_say_no_element_has_a_status():
+    shown = render_status_view("# S\n", TableLinks(), "status.md", [["e", "features", "[a](a.md)", "c", "0 of 1"]], 1)
+    assert "| Pending, not applied | 1 |" in shown
+    assert "No applied element has a status yet" in shown and "No element has a status yet." not in shown
+
+
+def test_site_shows_the_epic_of_a_pending_capability_from_the_stories_that_list_it(tmp_path):
+    openspec = tmp_path / "openspec"
+    write_file(openspec / "CHANGELOG.md", "# Changelog\n")
+    write_file(openspec / "reverse-views" / "implementation-status-by-epic.md", "# Implementation status by epic\n")
+    change = openspec / "changes" / "future-request"
+    write_file(change / "proposal.md", "## Why\n\nA request for a future version of the product.\n")
+    write_file(change / "epics" / "wanted-goal.md", "## Goal\n\nText.\n")
+    write_file(change / "stories" / "wanted-story.md",
+               "---\nepic: wanted-goal\n---\n## User story\n\nText.\n\n## Specification elements this story changes\n\n- capabilities/wanted-capability\n")
+    write_element(change, "capabilities", "wanted-capability", {"name": "wanted-capability"}, SPEC_BODY)
+    stage_documentation_site(openspec, tmp_path / "build", "Demo 0.1.0")
+    page = (tmp_path / "build" / "docs" / "implementation-status-by-epic.md").read_text()
+    row = next(line for line in page.splitlines() if "wanted-capability" in line and "future-request" in line)
+    assert "wanted-goal" in row
