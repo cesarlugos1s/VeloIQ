@@ -16,6 +16,7 @@ from pathlib import Path
 from veloiq_framework.documentation_workflow.data_specification_tables import (
     EntityDefinition, find_data_references, find_relation, read_entity_definition,
 )
+from veloiq_framework.documentation_workflow.workflow_constants import ER_DIAGRAM_LEFT_SYMBOLS, ER_DIAGRAM_RIGHT_SYMBOLS
 from veloiq_framework.documentation_workflow.read_framework_entity_definitions import (
     FRAMEWORK_DEFINITIONS_LABEL, list_definition_files_shared_with,
 )
@@ -226,11 +227,29 @@ def _link_entities_in_relations_table(definition_text: str, entities: dict[str, 
     return "\n".join(lines) + "\n"
 
 
+def _entity_relationship_diagram(entity_name: str, entities: dict[str, EntityDefinition]) -> str:
+    """Return the "Entity relationship diagram" section of an entity page, or "" when the entity has no relations.
+
+    It is a Mermaid erDiagram laid out left to right, with the entity and each relation of its Relations table (the relation name is
+    the label). It is generated from the definition, so authors do not write it and it never goes stale.
+    """
+    definition = entities.get(entity_name)
+    relations = [row for row in (definition.relations if definition else []) if entity_name in (row[0], row[2])]
+    if not relations:
+        return ""
+    diagram_lines = ["erDiagram", "    direction LR"] + [
+        f"    {subject} {ER_DIAGRAM_LEFT_SYMBOLS[subject_side]}--{ER_DIAGRAM_RIGHT_SYMBOLS[object_side]} {object_entity} : {relation}"
+        for subject, relation, object_entity, subject_side, object_side in relations]
+    return ("\n## Entity relationship diagram\n\nThe entity and its relations to other entities, as listed in the Relations table.\n\n"
+            "```mermaid\n" + "\n".join(diagram_lines) + "\n```\n")
+
+
 def _data_section(element_folder: Path, front_matter: dict, entities: dict[str, EntityDefinition], page_path: str) -> str:
     """Return the definition of an entity for its page, or the reason a feature uses no data."""
     definition_file = element_folder / ENTITY_DEFINITION_FILE_NAME
     if definition_file.exists():
-        return "\n\n# Definition\n\n" + _link_entities_in_relations_table(definition_file.read_text(encoding="utf-8"), entities, page_path)
+        return ("\n\n# Definition\n\n" + _link_entities_in_relations_table(definition_file.read_text(encoding="utf-8"), entities, page_path)
+                + _entity_relationship_diagram(element_folder.name, entities))
     if str(front_matter.get(DATA_NOT_APPLICABLE_KEY) or "").strip():
         return f"\n\n# Data\n\nNot applicable: {front_matter[DATA_NOT_APPLICABLE_KEY]}\n"
     return ""

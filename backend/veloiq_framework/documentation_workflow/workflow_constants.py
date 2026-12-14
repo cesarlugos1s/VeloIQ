@@ -83,3 +83,6 @@ EXISTING_NAMES_SETTING = "existing_names"
 COLOR_MODE_SWITCH_NAME_SETTING = "color_mode_switch_name"
 #: The cardinality of one side of a relation.
 RELATION_CARDINALITIES = ("one", "zero or one", "one or more", "zero or more")
+# Mermaid erDiagram symbols of a cardinality: on the left of the line (subject side) and on the right (object side).
+ER_DIAGRAM_LEFT_SYMBOLS = {"one": "||", "zero or one": "|o", "one or more": "}|", "zero or more": "}o"}
+ER_DIAGRAM_RIGHT_SYMBOLS = {"one": "||", "zero or one": "o|", "one or more": "|{", "zero or more": "o{"}

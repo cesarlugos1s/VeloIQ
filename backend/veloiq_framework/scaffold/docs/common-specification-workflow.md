@@ -64,6 +64,10 @@ technical designs.
 
 ## Data model
 
+- The documentation site draws, on the page of each entity, an "Entity relationship diagram": a Mermaid `erDiagram` laid out left to
+  right (`direction LR`, so it does not grow wide) with the entity and each relation of its Relations table, labeled with the
+  relation name. It is generated from the definition: do not write it in `definition.md`. Entities in the Relations table link to
+  their pages from the table.
 - All names of models, fields and relations in the specification are in English.
 - An entity of the VeloIQ framework is never defined again in an extension package: point to it (see "Pointing to the VeloIQ
   framework's data" in `documentation-workflow.md`). In the framework, after an entity definition changes, run

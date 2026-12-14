@@ -411,6 +411,17 @@ def test_scaffold_creates_the_entity_definition_and_the_site_shows_the_values_ne
     assert "| [Flow](Flow.md) | flow_has_step | Step | one | one or more |" in (tmp_path / "build" / "docs" / "entity-definitions" / "Flow.md").read_text()
 
 
+def test_entity_page_shows_a_left_to_right_diagram_generated_from_its_relations(tmp_path):
+    openspec_folder = tmp_path / "openspec"
+    write_element(openspec_folder, "entity-definitions", "Flow", {"type": "entity-definition"})
+    write_file(openspec_folder / "specs" / "entity-definitions" / "Flow" / "definition.md", ENTITY_DEFINITION_TEXT)
+    write_file(openspec_folder / "CHANGELOG.md", "# Changelog\n")
+    stage_documentation_site(openspec_folder, tmp_path / "build", "Demo")
+    page = (tmp_path / "build" / "docs" / "entity-definitions" / "Flow.md").read_text()
+    assert "## Entity relationship diagram" in page
+    assert "erDiagram\n    direction LR\n    Flow ||--|{ Step : flow_has_step" in page
+
+
 def test_help_draft_is_built_from_purpose_requirements_and_scenarios():
     draft = draft_help_document("bulk-reassign-tasks", join_front_matter({"name": "x"}, SPEC_BODY), "features/bulk-reassign-tasks")
     front_matter, body = split_front_matter(draft)
