@@ -56,6 +56,24 @@ class Project(TimestampedModel, table=True):
 
 ---
 
+## What's New in v0.10.0
+
+`veloiq-framework` (PyPI) and `@juicemantics/veloiq-ui` (npm) are released together under the same version number.
+
+- **New** — **Documentation workflow** (`veloiq docs`): specification changes, epics, user stories and designs under `openspec/`,
+  implementation status read from code markers, and a generated documentation site with entity relationship diagrams. `veloiq docs board`
+  opens a **kanban board** of the changes (Pending, Applied, Implemented). See
+  [docs/documentation-workflow.md](docs/documentation-workflow.md).
+- **New** — **Shared connection registry**: connections to REST, database, file, SFTP and webhook endpoints with encrypted secrets, their
+  operations, and which usages may use them.
+- **New** — **External portals** (`veloiq new-portal`) and **non-model data resources** that use the standard list, show and Analyze pages.
+- **New** — **Map view type**, kanban columns shown as Analyze, one view state shared across the view types of a block, and
+  **collapsible banners** from `banners.json`.
+- **Changed** — **Every chart is drawn with Plotly** with the same numbers in the backend and the UI.
+- **Upgrading** — new registry and role-feature tables: run `veloiq db migrate`, `veloiq db upgrade`, `veloiq generate` and `veloiq build`.
+
+See [CHANGELOG.md](CHANGELOG.md#0100--2026-12-15) for the full release notes.
+
 ## What's New in v0.9.11
 
 - **New** — The Dashboard now becomes the app's landing page automatically

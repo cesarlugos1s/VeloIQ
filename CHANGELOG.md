@@ -4,6 +4,33 @@ All notable changes to **veloiq-framework** and **@juicemantics/veloiq-ui** are 
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-15
+
+The first release since 0.9.11 on npm and 0.9.10 on PyPI. From this version the Python package `veloiq-framework` and the npm package
+`@juicemantics/veloiq-ui` are published together under the same number. The scaffold pins the UI package to `^0.10.0`: for a version
+below 1.0 a caret range stays within one minor version, so a new application gets the UI package that matches its framework.
+**Upgrading:** the shared connection registry adds tables and columns (see below) and the role feature policy adds two tables; on an
+Alembic-managed database run `veloiq db migrate` and `veloiq db upgrade`, then `veloiq generate` and `veloiq build`.
+
+### Highlights
+
+- **Documentation workflow (`veloiq docs`)** — change proposals, epics, user stories, technical designs and the Product Specification
+  under `openspec/`, with entity definitions and data references, implementation status read from `# spec:` markers, changes stamped
+  `unreleased` until a version is named, and a generated documentation site (entity relationship diagrams, pending elements, change
+  history of each requirement, offline diagrams and search). See [docs/documentation-workflow.md](docs/documentation-workflow.md).
+- **Kanban board of the specification changes (`veloiq docs board`)** — Pending, Applied and Implemented columns derived from
+  `openspec/`, filterable by module, progress and date; also in the project explorer and VeloIQ Studio.
+- **Shared connection registry** — connections, encrypted secrets, operations and usage selection (see the entries below).
+- **External portals and non-model data resources** — `veloiq new-portal`, the `[portals.<site>]` configuration, public portals, and data
+  that is not a model shown with the standard list, show and Analyze pages. See [docs/external-portals.md](docs/external-portals.md) and
+  [docs/non-model-data-resources.md](docs/non-model-data-resources.md).
+- **View types** — a map view type, kanban columns that show their records as Analyze, Analyze as a standard view type, one view
+  state shared across the view types of a page block, a view type switch on relation blocks, and one view type catalog shared by the
+  backend and the UI.
+- **Every chart drawn with Plotly** from one catalogue, theme and set of summary rules, and server-side aggregation for large lists.
+- **Collapsible banners**, **feature access per role** and **contextual help** (see the entries below and
+  [docs/banners.md](docs/banners.md), [docs/contextual-help.md](docs/contextual-help.md)).
+
 ### Fixed
 
 - **`veloiq docs` and entity names with acronyms** — relation names keep the capitals of an acronym together: an entity
