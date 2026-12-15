@@ -448,6 +448,25 @@ After running, the relation is wired in both directions. Run `veloiq generate` t
 
 ---
 
+## `veloiq docs`
+
+Keeps the specification (epics, user stories, designs, capabilities, features, data model) in sync with the code, as files under
+`openspec/`. Main commands:
+
+```bash
+veloiq docs init                              # install OpenSpec, templates and the /docs-* assistant commands
+veloiq docs change new <change-name>          # start a change
+veloiq docs change validate <change-name>     # check names, links and data references
+veloiq docs change apply <change-name>        # merge the change; stamped `unreleased` until a version is named
+veloiq docs board                             # kanban board of the changes (Pending, Applied, Implemented)
+veloiq docs site build                        # build the documentation site
+```
+
+The board is also offered in the project explorer (TUI) and VeloIQ Studio. See [documentation-workflow.md](documentation-workflow.md)
+for every command and the layout of `openspec/`.
+
+---
+
 ## `veloiq import-schema`
 
 Reflect an existing database and scaffold idiomatic VeloIQ models without writing any Python by hand. The command connects to a live database, reads its tables and relationships, then calls the same `add-model` / `add-field` / `add-relation` helpers a developer would use manually — producing the same output those commands would have produced.

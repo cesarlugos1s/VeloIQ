@@ -341,6 +341,7 @@ See [docs/quickstart.md](docs/quickstart.md) for what to explore once it is runn
 | [docs/banners.md](docs/banners.md) | Collapsible banners from `banners.json` — model, named query or ORM sources, Advanced-filter rules, page and website targeting, positions, sizes, and the reusable components |
 | [docs/contextual-help.md](docs/contextual-help.md) | The in-app Help drawer — page_key convention, the runnable action-button catalog, editing content, and the extension authoring hook |
 | [docs/api-candidates-and-vendor-descriptions.md](docs/api-candidates-and-vendor-descriptions.md) | Adding operations of common services to the shared registry from the shipped API candidates and vendor descriptions |
+| [docs/documentation-workflow.md](docs/documentation-workflow.md) | `veloiq docs` — specification changes, the Product Specification under `openspec/`, the kanban board, help drafts and the documentation site |
 | [docs/configuration-reference.md](docs/configuration-reference.md) | Every `VeloIQConfig` field and environment variable |
 | [docs/open-core.md](docs/open-core.md) | Free MIT tier vs Pro/Enterprise — extension packages (IQVigilant, VantageIQ), licensing architecture, and the full feature set |
 | [CHANGELOG.md](CHANGELOG.md) | Release notes and version history |

@@ -36,6 +36,28 @@ A user story names the technical design it is built from in the front matter key
 low-level files as they are written. `veloiq docs change validate` refuses a name that is not a design file of the change, and the site shows a
 "technical design" row on the story page and a "Stories built from this design" list on the design page. A feature reaches its design through its stories.
 
+## Kanban board of the changes
+
+`veloiq docs board` builds a read-only board of the specification changes and opens it in the browser. Nothing is stored: each run
+reads `openspec/` (and the built documentation site, when there is one) and writes one self-contained HTML file that works offline,
+by default `documentation-site/specification-kanban-board.html`. Use `-o FILE` to write elsewhere and `--no-open` to only write it.
+
+The column of a card is derived, never typed:
+
+| Column | A change is here when |
+| --- | --- |
+| Pending | it is still in `openspec/changes/` |
+| Applied, not fully implemented | it is archived and some element it touches is `planned` or `partial` |
+| Implemented | it is archived and every tracked element it touches is `implemented` |
+| Applied, not tracked | it is archived and touches no element with an implementation status (shown only when not empty) |
+
+Each card links to the change page of the documentation site when it is built, and otherwise to the change's proposal. The board
+can be filtered by text, by module (the modules of a change come from its `affected_areas`, the module folders of its elements and
+the capability of its features; the filter lists every module of the application), by task progress and by date range. The column
+and module selections are remembered in the browser.
+
+The board is also offered as a documentation action in the project explorer (TUI, key `[w]` in the main menu) and in VeloIQ Studio.
+
 ## Layout
 
 ```
@@ -71,6 +93,9 @@ Each entity is defined once, and requirements point to it, so that a person can 
   requirement off; references that exist are still checked.
 - The site shows the entity's definition on its page, the data table next to each requirement that points to it, and "Not applicable"
   with the reason for a feature that has none.
+
+- The site also draws an "Entity relationship diagram" on each entity's page, a Mermaid `erDiagram` laid out left to right
+  and generated from the `## Relations` table of the entity definition. Authors do not write it.
 
 ### Pointing to the VeloIQ framework's data
 
