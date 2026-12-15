@@ -55,6 +55,7 @@ def cli(ctx):
       veloiq worker start            Run the background job queue worker (needs Advanced Development)
       veloiq i18n migrate            Keep only this app's own translations and overrides
       veloiq docs init               Set up the documentation workflow (OpenSpec changes, Product Specification)
+      veloiq docs board              Open the kanban board of the specification changes in the browser
 
     Extension packages:
       veloiq new-extension myext     Scaffold a new extension package

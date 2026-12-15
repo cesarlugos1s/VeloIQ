@@ -613,6 +613,7 @@ class Explorer:
             ("b", "Run: veloiq build  (build frontend for production)"),
             ("m", "Run: veloiq migrate  (upgrade app to current framework)"),
             ("u", "Run: veloiq db upgrade  (apply Alembic migrations)"),
+            ("w", "Open the specifications kanban board  (veloiq docs board)"),
             ("q", "Quit"),
         ]
         for i, (key, label) in enumerate(menu):
@@ -623,7 +624,7 @@ class Explorer:
             r += 1
 
         self._w(stdscr, max_y - 2, 0,
-                "  ↑↓ / jk  navigate    Enter  select    d  documentation    i  import-schema    g  generate    b  build    m  migrate    u  db-upgrade    q  quit",
+                "  ↑↓ / jk  navigate    Enter  select    d  documentation    i  import-schema    g  generate    b  build    m  migrate    u  db-upgrade    w  specs board    q  quit",
                 curses.color_pair(_C_WARN))
 
     # ── Documentation workflow ────────────────────────────────────────────────
@@ -1220,7 +1221,7 @@ class Explorer:
 
     def _handle_home(self, key, stdscr, max_y, max_x) -> Optional[str]:
         f = self._f
-        self._move_cursor(f, 10, key)
+        self._move_cursor(f, 12, key)
 
         if key in (curses.KEY_ENTER, ord('\n'), ord('\r')):
             if f.cursor == 0:
@@ -1250,6 +1251,9 @@ class Explorer:
                 if self._confirm(stdscr, max_y, max_x, "veloiq db upgrade"):
                     return "veloiq db upgrade"
             elif f.cursor == 10:
+                if self._confirm(stdscr, max_y, max_x, "veloiq docs board"):
+                    return "veloiq docs board"
+            elif f.cursor == 11:
                 return ""
         elif key == ord('1'):
             self.nav.append(_Frame("modules"))
@@ -1277,6 +1281,9 @@ class Explorer:
         elif key == ord('u'):
             if self._confirm(stdscr, max_y, max_x, "veloiq db upgrade"):
                 return "veloiq db upgrade"
+        elif key == ord('w'):
+            if self._confirm(stdscr, max_y, max_x, "veloiq docs board"):
+                return "veloiq docs board"
         return None
 
     def _handle_extensions(self, key, stdscr, max_y, max_x) -> Optional[str]:

@@ -58,6 +58,14 @@ DOCUMENTATION_ACTIONS: tuple[DocumentationAction, ...] = (
         "Once per project. Needs Node.js, which VeloIQ projects already use for the frontend.",
         "veloiq docs init"),
     DocumentationAction(
+        "board", "w", "Open the specifications kanban board",
+        "Builds a read-only kanban board of this application's changes from its openspec/ folder (Pending, Applied but not fully "
+        "implemented, Implemented) and opens it in the browser. Each card links to its change page in the documentation site, "
+        "when the site is built.",
+        "To see where every change stands. Nothing is stored: run it again to refresh. Build the documentation site first for "
+        "links to the change pages.",
+        "veloiq docs board"),
+    DocumentationAction(
         "new-change", "n", "Start a change",
         "Creates a change folder under openspec/changes/ with the proposal, the high-level design and the task list already "
         "started from the templates. A change holds the proposal, epics, user stories, designs and the specification deltas "

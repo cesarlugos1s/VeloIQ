@@ -105,6 +105,7 @@ _ALLOWED_PREFIXES = (
     "veloiq docs spec generate-data-model",
     "veloiq docs spec index-code",
     "veloiq docs spec check",
+    "veloiq docs board",
     "veloiq docs help sync ",
     "veloiq docs help screenshots",
     "veloiq docs help import",

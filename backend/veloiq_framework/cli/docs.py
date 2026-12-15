@@ -54,6 +54,27 @@ def initialize_documentation(project_root_option):
         raise click.ClickException(str(error))
 
 
+@docs.command(name="board")
+@PROJECT_ROOT_OPTION
+@click.option("--output", "-o", "output_option", default=None, type=click.Path(dir_okay=False),
+              help="HTML file to write (default: documentation-site/specification-kanban-board.html in the project).")
+@click.option("--no-open", "do_not_open", is_flag=True, help="Write the board without opening it in the browser.")
+def open_specification_kanban_board(project_root_option, output_option, do_not_open):
+    """Build the kanban board of this application's specification changes and open it in the browser."""
+    from veloiq_framework.documentation_workflow.build_specification_kanban_board import (
+        open_board_in_browser, write_specification_kanban_board,
+    )
+    project_root = _resolve_project_root(project_root_option)
+    output_path = Path(output_option) if output_option else project_root / "documentation-site" / "specification-kanban-board.html"
+    try:
+        written_path = write_specification_kanban_board([project_root], output_path)
+    except ValueError:
+        raise click.ClickException("No openspec/changes folder in this project: set up the documentation workflow with `veloiq docs init`.")
+    click.echo(f"  ✅ Wrote {written_path}")
+    if not do_not_open:
+        open_board_in_browser(written_path)
+
+
 @docs.group(name="change")
 def change():
     """Work with documentation changes."""

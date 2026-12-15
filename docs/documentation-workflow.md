@@ -27,6 +27,7 @@ the code, help document drafts and the documentation site.
 | `veloiq docs help screenshots [--base-url URL] [--username U]` | Log in to the running app and capture the screenshots listed in the drafts into `frontend/public/help-screenshots/` (password from `VELOIQ_DOCS_PASSWORD`, or a prompt; needs `pip install playwright` and `playwright install chromium`) |
 | `veloiq docs help import [--dry-run] [--include-unreviewed]` | Write the reviewed drafts into the application's help documents and action buttons |
 | `veloiq docs site build [--git-tag TAG]` | Stage and build the MkDocs Material site for a version (needs `pip install mkdocs-material`) |
+| `veloiq docs board [-o FILE] [--no-open]` | Build the kanban board of the specification changes (Pending, Applied, Implemented) from `openspec/` and open it in the browser; also offered in the project explorer (TUI) and VeloIQ Studio |
 
 ## Technical design of a story
 

@@ -730,7 +730,7 @@ def test_studio_documentation_endpoint_returns_actions_and_status(tmp_path, monk
     response = client.get("/veloiq-studio/api/documentation", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
     body = response.json()
-    assert [action["identifier"] for action in body["actions"]][:5] == ["install", "new-change", "new-epic", "new-story", "new-element"]
+    assert [action["identifier"] for action in body["actions"]][:5] == ["install", "board", "new-change", "new-epic", "new-story"]
     apply_action = next(action for action in body["actions"] if action["identifier"] == "apply")
     assert apply_action["inputs"][0]["source"] == "in_progress_changes" and apply_action["when_to_use"]
     assert body["status"]["installed"] is True and body["status"]["element_types"][0] == "journeys"
