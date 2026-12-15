@@ -38,7 +38,7 @@ implemented-by:
   - backend/veloiq_framework/documentation_workflow/build_documentation_site.py::_stage_panel_assets
   - backend/veloiq_framework/documentation_workflow/build_documentation_site.py::_theme_configuration
 implementation-status: partial
-features-implemented: 12
+features-implemented: 11
 features-total: 13
 ---
 # capabilities/read-specifications-on-documentation-site Specification

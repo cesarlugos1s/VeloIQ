@@ -23,6 +23,9 @@ from veloiq_framework.documentation_workflow.read_framework_entity_definitions i
 from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import find_element_folder, list_element_folders, modules_of_change
 from veloiq_framework.documentation_workflow.index_code_markers_for_specifications import implementation_status_label
 from veloiq_framework.documentation_workflow.list_changes_of_each_requirement import ChangesOfRequirement, list_changes_of_each_requirement
+from veloiq_framework.documentation_workflow.choose_specification_editor_link import (
+    build_editor_link, choose_specification_editor, describe_editor_choice, windows_network_path,
+)
 from veloiq_framework.documentation_workflow.documentation_settings import read_documentation_settings
 from veloiq_framework.documentation_workflow.documentation_site_tables import (
     IMPLEMENTED_LABEL, PARTIAL_LABEL, PLANNED_LABEL, TABLE_RENDERERS, TableLinks, render_changelog_page, render_home_page, render_status_view,
@@ -70,6 +73,10 @@ TABLE_ASSETS_FOLDER_NAME = "site-tables"
 # The same for the script and the style that collapse and expand the side panels of every page.
 PANEL_ASSETS_SOURCE_FOLDER = Path(__file__).resolve().parent / "site_panel_assets"
 PANEL_ASSETS_FOLDER_NAME = "site-panels"
+REQUIREMENT_HEADING_PREFIX = "### Requirement:"
+PENDING_FILE_PATH_NOTE = "Path of the file (copied):"
+APPLIED_ELEMENT_EDIT_NOTE = ("Applied specifications change only through a change. The commands below were copied: run them, replacing "
+                             "<change-name> with a descriptive kebab-case name, then edit the element in that change.")
 
 # The page of each module that lists the changes it shares with other modules.
 MULTI_MODULE_CHANGES_PAGE_NAME = "multi-module-changes"
@@ -115,6 +122,42 @@ class LinkTargets:
 
 # spec: keep-element-name-visible-while-reading :: Name bar on element pages
 # spec: keep-element-name-visible-while-reading :: Name bar on change pages
+# spec: open-specification-in-editor-from-site-page :: Edit button on the page of a pending element
+# spec: open-specification-in-editor-from-site-page :: Show the file path when the button is pressed
+# spec: edit-specifications-from-the-documentation-site :: Source file of each page
+def _pending_edit_button(spec_file: Path, editor_link_template: str | None, at_first_requirement: bool = True) -> str:
+    """Return the Edit link that opens a file of a pending change; empty when the site has no editor link.
+
+    A specification file opens at its first requirement, any other file (proposal, epic, story, design, tasks) at its first line.
+    """
+    if not editor_link_template:
+        return ""
+    first_line = 1
+    if at_first_requirement:
+        lines = spec_file.read_text(encoding="utf-8").splitlines()
+        first_line = next((number for number, line in enumerate(lines, start=1) if line.startswith(REQUIREMENT_HEADING_PREFIX)), 1)
+    link = build_editor_link(editor_link_template, spec_file, first_line)
+    shown_paths = [str(spec_file.resolve())]
+    windows_path = windows_network_path(spec_file)
+    if windows_path:
+        shown_paths.append(windows_path)
+    # The browser cannot tell whether an editor opened, so pressing the button also copies the path and shows it (see the script).
+    return (f'<div class="site-edit-bar"><a class="site-edit-button" href="{html.escape(link)}" '
+            f'data-paths="{html.escape(chr(10).join(shown_paths)).replace(chr(10), "&#10;")}">Edit</a>'
+            f'<div class="site-edit-note" hidden>{html.escape(PENDING_FILE_PATH_NOTE)}<code></code></div></div>\n\n')
+
+
+# spec: open-specification-in-editor-from-site-page :: Edit button on the page of an applied element
+# spec: edit-specifications-from-the-documentation-site :: Specifications change only through a change
+def _applied_edit_button(element_type: str, element_name: str, editor_link_template: str | None) -> str:
+    """Return the Edit button that copies the commands starting a change that modifies an applied element; empty without an editor link."""
+    if not editor_link_template:
+        return ""
+    commands = f"veloiq docs change new <change-name>\nveloiq docs element new {element_type} {element_name} --change <change-name>"
+    return (f'<div class="site-edit-bar"><button type="button" class="site-edit-button" data-commands="{html.escape(commands).replace(chr(10), "&#10;")}">Edit</button>'
+            f'<div class="site-edit-note" hidden>{html.escape(APPLIED_ELEMENT_EDIT_NOTE)}<code></code></div></div>\n\n')
+
+
 def _page_name_bar(*name_parts: str) -> str:
     """Return the bar that keeps the name of an element page or change page in view, such as `features › name`."""
     return f'<div class="site-page-name-bar">{html.escape(" › ".join(name_parts))}</div>\n\n'
@@ -435,8 +478,11 @@ def _collect_link_targets(openspec_folder: Path) -> LinkTargets:
     return links
 
 
+# spec: open-specification-in-editor-from-site-page :: Edit button on the pages of a pending change
+# spec: open-specification-in-editor-from-site-page :: No button on the pages of an applied change
 def _stage_change_pages(openspec_folder: Path, docs_folder: Path, links: LinkTargets,
-                        pending_elements: list[PendingElement]) -> list[tuple[str, str, list[tuple[str, str]], list[str]]]:
+                        pending_elements: list[PendingElement],
+                        editor_link_template: str | None = None) -> list[tuple[str, str, list[tuple[str, str]], list[str]]]:
     """Write one page per change file (proposal, epics, stories, designs, tasks).
 
     Returns, for each change, its name, its menu title, its (title, address) menu entries and its modules.
@@ -479,7 +525,8 @@ def _stage_change_pages(openspec_folder: Path, docs_folder: Path, links: LinkTar
             pending_note = "!!! warning \"Pending change\"\n    This change is written but not applied: the specification does not include it yet.\n\n" if change_name in pending_names else ""
             shown_change_name = f"{change_name} (pending)" if change_name in pending_names else change_name
             module_rows = _module_property_rows(modules_of_change(archived_folder)) if relative_page == "index.md" else ()
-            page.write_text(_page_name_bar(shown_change_name, title) + f"# {title}\n\n" + pending_note
+            edit_button = _pending_edit_button(source_file, editor_link_template, at_first_requirement=False) if change_name in pending_names else ""
+            page.write_text(_page_name_bar(shown_change_name, title) + f"# {title}\n\n" + edit_button + pending_note
                             + _metadata_table(front_matter, links, page_path, module_rows) + body_text + elements_text, encoding="utf-8")
             change_pages.append((title, page_path))
         # A page has one menu title. A new element is listed as a page under its type, so here it is a link (the built .html address)
@@ -741,7 +788,7 @@ def _pending_capability_features(capability_name: str, page_path: str, openspec_
 # spec: show-elements-of-pending-changes :: Page for each pending element
 # spec: show-elements-of-pending-changes :: Keep applied pages unchanged
 def _stage_pending_element_pages(pending_elements: list[PendingElement], docs_folder: Path, links: LinkTargets,
-                                 entities: LoadedEntityDefinitions, openspec_folder: Path) -> None:
+                                 entities: LoadedEntityDefinitions, openspec_folder: Path, editor_link_template: str | None = None) -> None:
     """Write a page for each element of a pending change, under that change, so applied pages stay as they are."""
     for element in pending_elements:
         front_matter, body_text = split_front_matter((element.folder / SPECIFICATION_FILE_NAME).read_text(encoding="utf-8"))
@@ -751,6 +798,7 @@ def _stage_pending_element_pages(pending_elements: list[PendingElement], docs_fo
         modules = list(element.modules)
         page.write_text(_page_name_bar(f"{element.change_name} (pending)", element.element_type, *_module_name_parts(modules), element.element_name)
                         + title_heading
+                        + _pending_edit_button(element.folder / SPECIFICATION_FILE_NAME, editor_link_template)
                         + _metadata_table(front_matter, links, element.page_path,
                                           _module_property_rows(modules) + tuple(_pending_property_rows(element, front_matter, links)))
                         + _render_data_references(body_text, entities, element.page_path)
@@ -779,6 +827,8 @@ def _stage_table_assets(docs_folder: Path, sortable_pages: list[str]) -> None:
 # spec: keep-element-name-visible-while-reading :: Name bar stays visible
 # spec: read-specifications-on-documentation-site :: Reader controls the reading width
 # spec: collapse-documentation-site-side-panels :: No network access for the side panel controls
+# The script it copies implements this requirement; the indexer does not read markers there.
+# spec: open-specification-in-editor-from-site-page :: Works offline
 def _stage_panel_assets(docs_folder: Path) -> None:
     """Copy the script and the style of the collapsible side panels into the site, so they work without network access."""
     shutil.copytree(PANEL_ASSETS_SOURCE_FOLDER, docs_folder / PANEL_ASSETS_FOLDER_NAME)
@@ -819,8 +869,12 @@ def _diagram_script_line(docs_folder: Path) -> str:
 
 # spec: format-pending-change-notice :: Pending notice as a warning
 # spec: count-pending-elements-on-home-page :: Pending count by element type
-def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_name: str, color_mode_switch_name: str = "") -> Path:
-    """Write the MkDocs project (docs folder and mkdocs.yml) into staging_folder; return the mkdocs.yml path."""
+def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_name: str, color_mode_switch_name: str = "",
+                             editor_link_template: str | None = None) -> Path:
+    """Write the MkDocs project (docs folder and mkdocs.yml) into staging_folder; return the mkdocs.yml path.
+
+    With an `editor_link_template`, each element page gets an Edit button; without one (a site built at a git tag) it gets none.
+    """
     docs_folder = staging_folder / "docs"
     if staging_folder.exists():
         shutil.rmtree(staging_folder)
@@ -865,6 +919,7 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
             for module in modules:
                 module_counts.setdefault((module, element_type), [0, 0])[0] += 1
             page.write_text(_page_name_bar(element_type, *_module_name_parts(modules), element_folder.name) + title_heading
+                            + _applied_edit_button(element_type, element_folder.name, editor_link_template)
                             + _metadata_table(front_matter, links, page_path, _module_property_rows(modules)) + _show_changes_of_requirements(_render_data_references(body_text, entities, page_path), changes_of_requirements_by_element.get((element_type, element_folder.name), {}), links, page_path) + features_text
                             + _data_section(element_folder, front_matter, entities, page_path), encoding="utf-8")
             element_entries.append((element_type, element_folder.name, page_path, modules))
@@ -880,8 +935,8 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
         home_rows.append((element_type, len(element_folders), status_counts))
     element_entries += [(ELEMENT_TYPE_ENTITY_DEFINITIONS, f"{name} ({FRAMEWORK_DEFINITIONS_LABEL})", page_path, [])
                         for name, page_path in framework_entity_pages]
-    _stage_pending_element_pages(pending_elements, docs_folder, links, entities, openspec_folder)
-    menu_of_changes = _stage_change_pages(openspec_folder, docs_folder, links, pending_elements)
+    _stage_pending_element_pages(pending_elements, docs_folder, links, entities, openspec_folder, editor_link_template)
+    menu_of_changes = _stage_change_pages(openspec_folder, docs_folder, links, pending_elements, editor_link_template)
     navigation += _module_menu_lines(element_entries, menu_of_changes)
     multi_module_change_pages = _stage_multi_module_change_pages(menu_of_changes, docs_folder, links,
                                                                  {name for name, _folder in _pending_changes(openspec_folder)})
@@ -918,25 +973,40 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
     configuration_file = staging_folder / "mkdocs.yml"
     configuration_file.write_text(
         f"site_name: {site_name}\nuse_directory_urls: false\n{_theme_configuration(color_mode_switch_name)}{_search_configuration(docs_folder)}{MERMAID_FENCE_CONFIGURATION}"
-        f"extra_css:\n  - {TABLE_ASSETS_FOLDER_NAME}/site_tables.css\n  - {PANEL_ASSETS_FOLDER_NAME}/collapse_side_panels.css\n  - {PANEL_ASSETS_FOLDER_NAME}/page_name_bar.css\n  - {PANEL_ASSETS_FOLDER_NAME}/folded_properties.css\nextra_javascript:\n  - {TABLE_ASSETS_FOLDER_NAME}/site_tables_config.js\n"
-        f"  - {TABLE_ASSETS_FOLDER_NAME}/site_tables.js\n  - {PANEL_ASSETS_FOLDER_NAME}/collapse_side_panels.js\n{_diagram_script_line(docs_folder)}nav:\n" + "\n".join(navigation) + "\n",
+        f"extra_css:\n  - {TABLE_ASSETS_FOLDER_NAME}/site_tables.css\n  - {PANEL_ASSETS_FOLDER_NAME}/collapse_side_panels.css\n  - {PANEL_ASSETS_FOLDER_NAME}/page_name_bar.css\n  - {PANEL_ASSETS_FOLDER_NAME}/folded_properties.css\n  - {PANEL_ASSETS_FOLDER_NAME}/edit_specification_button.css\nextra_javascript:\n  - {TABLE_ASSETS_FOLDER_NAME}/site_tables_config.js\n"
+        f"  - {TABLE_ASSETS_FOLDER_NAME}/site_tables.js\n  - {PANEL_ASSETS_FOLDER_NAME}/collapse_side_panels.js\n  - {PANEL_ASSETS_FOLDER_NAME}/edit_specification_button.js\n{_diagram_script_line(docs_folder)}nav:\n" + "\n".join(navigation) + "\n",
         encoding="utf-8")
     return configuration_file
 
 
-def build_documentation_site(project_root: Path, product_version: str, git_tag: str | None = None) -> str:
-    """Stage the site and build it with MkDocs when installed; return a message saying where the result is."""
+# spec: open-specification-in-editor-from-site-page :: No button without a source file
+@dataclass(frozen=True)
+class SiteBuildResult:
+    """What a site build says, and the home page of the built site (None when MkDocs did not build it)."""
+    message: str
+    home_page: Path | None = None
+
+
+def build_documentation_site(project_root: Path, product_version: str, git_tag: str | None = None) -> SiteBuildResult:
+    """Stage the site and build it with MkDocs when installed; return a message saying where the result is, and its home page."""
     build_root = project_root / SITE_BUILD_FOLDER_NAME
     staging_folder = build_root / "source" / product_version
+    settings = read_documentation_settings(project_root)
+    # A site built at a git tag has no source files in the working folder to edit.
+    editor_link_template = None
+    if not git_tag:
+        editor_choice = choose_specification_editor(settings.editor_link_template, settings.extra_editors)
+        editor_link_template = editor_choice.link_template
+        print(describe_editor_choice(editor_choice, bool(settings.editor_link_template)))
     with tempfile.TemporaryDirectory() as export_folder:
         openspec_folder = export_openspec_folder_at_tag(project_root, git_tag, Path(export_folder)) if git_tag \
-            else project_root / OPENSPEC_FOLDER_NAME
+            else (project_root / OPENSPEC_FOLDER_NAME).resolve()
         configuration_file = stage_documentation_site(openspec_folder, staging_folder, f"{project_root.name} specification {product_version}",
-                                                      read_documentation_settings(project_root).color_mode_switch_name)
+                                                      settings.color_mode_switch_name, editor_link_template)
     output_folder = build_root / "site" / product_version
     result = subprocess.run([sys.executable, "-m", "mkdocs", "build", "-q", "-f", str(configuration_file), "-d", str(output_folder)],
                             capture_output=True, text=True)
     if result.returncode != 0:
-        return (f"Site source staged at {staging_folder}. MkDocs Material is not available or failed "
-                f"({(result.stderr or result.stdout).strip().splitlines()[-1:]}); install it with `pip install mkdocs-material` and run `mkdocs build -f {configuration_file}`.")
-    return f"Site built at {output_folder}"
+        return SiteBuildResult(f"Site source staged at {staging_folder}. MkDocs Material is not available or failed "
+                               f"({(result.stderr or result.stdout).strip().splitlines()[-1:]}); install it with `pip install mkdocs-material` and run `mkdocs build -f {configuration_file}`.")
+    return SiteBuildResult(f"Site built at {output_folder}", output_folder / "index.html")

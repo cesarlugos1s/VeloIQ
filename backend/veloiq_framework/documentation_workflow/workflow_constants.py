@@ -81,8 +81,22 @@ REQUIRE_FEATURE_DATA_SETTING = "require_feature_data"
 #: already exist in the code and keep their names, whatever the naming conventions say.
 EXISTING_NAMES_SETTING = "existing_names"
 COLOR_MODE_SWITCH_NAME_SETTING = "color_mode_switch_name"
+#: Link that opens a specification file in a code editor, and extra known editors, in the `[documentation]` table of veloiq.toml.
+EDITOR_LINK_TEMPLATE_SETTING = "editor_link_template"
+EXTRA_EDITORS_SETTING = "editors"
 #: The cardinality of one side of a relation.
 RELATION_CARDINALITIES = ("one", "zero or one", "one or more", "zero or more")
 # Mermaid erDiagram symbols of a cardinality: on the left of the line (subject side) and on the right (object side).
 ER_DIAGRAM_LEFT_SYMBOLS = {"one": "||", "zero or one": "|o", "one or more": "}|", "zero or more": "}o"}
 ER_DIAGRAM_RIGHT_SYMBOLS = {"one": "||", "zero or one": "o|", "one or more": "|{", "zero or more": "o{"}
+
+#: Priorities of a change, from most to least urgent: (value recorded in `.openspec.yaml`, label shown to readers).
+CHANGE_PRIORITIES = [
+    ("critical", "Critical"),
+    ("high", "High"),
+    ("medium", "Medium"),
+    ("low", "Low"),
+    ("very-low", "Very low"),
+]
+#: Priority of a change that records none.
+DEFAULT_CHANGE_PRIORITY = "high"

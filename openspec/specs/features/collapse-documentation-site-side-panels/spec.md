@@ -18,8 +18,9 @@ origin:
 implemented-by:
   functions:
   - backend/veloiq_framework/documentation_workflow/build_documentation_site.py::_stage_panel_assets
-implementation-status: implemented
-implemented-in-version: unreleased
+implementation-status: partial
+requirements-implemented: 3
+requirements-total: 5
 ---
 # features/collapse-documentation-site-side-panels Specification
 

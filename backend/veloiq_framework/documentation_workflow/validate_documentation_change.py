@@ -8,6 +8,9 @@ from pathlib import Path
 from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import (
     ELEMENT_TYPES_IN_MODULE_FOLDERS, MODULE_NAME_PATTERN, find_element_folder, list_element_folders, modules_of_change,
 )
+from veloiq_framework.documentation_workflow.record_priority_of_a_change import (
+    VALID_CHANGE_PRIORITY_VALUES, recorded_priority_of_change,
+)
 from veloiq_framework.documentation_workflow.documentation_settings import PROJECT_SETTINGS_FILE_NAME
 from veloiq_framework.documentation_workflow.data_specification_tables import (
     EntityDefinition, check_data_references, existing_name_problems, find_data_references, read_entity_definition, reverse_relation_problems,
@@ -133,6 +136,15 @@ def problems_entity_names(change_specifications_folder: Path) -> list[str]:
     return [element.name for element in list_element_folders(change_specifications_folder, ELEMENT_TYPE_ENTITY_DEFINITIONS)]
 
 
+# spec: record-priority-of-a-change :: Refuse an unknown Priority
+def _priority_problems(change_folder: Path) -> list[DocumentationProblem]:
+    """Return the problem of a change whose recorded Priority is not one of the valid values."""
+    recorded = recorded_priority_of_change(change_folder)
+    if recorded is None or recorded in VALID_CHANGE_PRIORITY_VALUES:
+        return []
+    return [DocumentationProblem(".openspec.yaml", f"priority `{recorded}` must be one of: {', '.join(VALID_CHANGE_PRIORITY_VALUES)}")]
+
+
 # spec: record-modules-as-openspec-areas :: Module names
 # spec: record-modules-as-openspec-areas :: Same path as the applied element
 # spec: record-modules-as-openspec-areas :: Module of an element
@@ -178,6 +190,7 @@ def validate_documentation_change(change_folder: Path, specifications_root: Path
                                                                        frozenset(declared_existing_names))
     problems += entity_problems
     problems += _module_problems(change_folder, specifications_root)
+    problems += _priority_problems(change_folder)
     problems += [DocumentationProblem(PROJECT_SETTINGS_FILE_NAME, message)
                  for message in existing_name_problems(declared_existing_names, entities)]
     generated_entity_names = existing_names.get("data-model", set())

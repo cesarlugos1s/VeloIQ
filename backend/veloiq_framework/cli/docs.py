@@ -6,7 +6,12 @@ from pathlib import Path
 import click
 
 from veloiq_framework.documentation_workflow.workflow_constants import (
-    CHANGES_FOLDER_NAME, CUSTOM_SCHEMA_NAME, OPENSPEC_FOLDER_NAME, SPECIFICATIONS_FOLDER_NAME, UNRELEASED_VERSION_LABEL,
+    CHANGES_FOLDER_NAME, CUSTOM_SCHEMA_NAME, DEFAULT_CHANGE_PRIORITY, OPENSPEC_FOLDER_NAME, SPECIFICATIONS_FOLDER_NAME,
+    UNRELEASED_VERSION_LABEL,
+)
+from veloiq_framework.documentation_workflow.documentation_settings import PROJECT_SETTINGS_FILE_NAME
+from veloiq_framework.documentation_workflow.record_priority_of_a_change import (
+    VALID_CHANGE_PRIORITY_VALUES, ChangePriorityError, find_pending_or_archived_change_folder, record_priority_of_change,
 )
 
 PROJECT_ROOT_OPTION = click.option("--root", "-C", "project_root_option", default=None, type=click.Path(exists=True, file_okay=False),
@@ -61,9 +66,8 @@ def initialize_documentation(project_root_option):
 @click.option("--no-open", "do_not_open", is_flag=True, help="Write the board without opening it in the browser.")
 def open_specification_kanban_board(project_root_option, output_option, do_not_open):
     """Build the kanban board of this application's specification changes and open it in the browser."""
-    from veloiq_framework.documentation_workflow.build_specification_kanban_board import (
-        open_board_in_browser, write_specification_kanban_board,
-    )
+    from veloiq_framework.documentation_workflow.build_specification_kanban_board import write_specification_kanban_board
+    from veloiq_framework.documentation_workflow.open_file_in_browser import open_file_in_browser
     project_root = _resolve_project_root(project_root_option)
     output_path = Path(output_option) if output_option else project_root / "documentation-site" / "specification-kanban-board.html"
     try:
@@ -72,7 +76,7 @@ def open_specification_kanban_board(project_root_option, output_option, do_not_o
         raise click.ClickException("No openspec/changes folder in this project: set up the documentation workflow with `veloiq docs init`.")
     click.echo(f"  ✅ Wrote {written_path}")
     if not do_not_open:
-        open_board_in_browser(written_path)
+        open_file_in_browser(written_path)
 
 
 @docs.group(name="change")
@@ -83,8 +87,11 @@ def change():
 @change.command(name="new")
 @click.argument("change_name")
 @click.option("--module", "module_names", multiple=True, help="A module the change affects (repeatable).")
+@click.option("--priority", "priority", default=DEFAULT_CHANGE_PRIORITY, show_default=True,
+              type=click.Choice(VALID_CHANGE_PRIORITY_VALUES), help="Priority of the change.")
 @PROJECT_ROOT_OPTION
-def create_change(change_name, module_names, project_root_option):
+# spec: record-priority-of-a-change :: Set the Priority when creating a change
+def create_change(change_name, module_names, priority, project_root_option):
     """Create a change folder with the veloiq-docs schema."""
     from veloiq_framework.documentation_workflow.run_openspec_command import run_openspec_command
     project_root = _resolve_project_root(project_root_option)
@@ -97,8 +104,10 @@ def create_change(change_name, module_names, project_root_option):
     click.echo(result.combined_output)
     if result.exit_code != 0:
         raise SystemExit(result.exit_code)
+    created_change_folder = project_root / OPENSPEC_FOLDER_NAME / CHANGES_FOLDER_NAME / change_name
     if module_names:
-        record_modules_of_change(project_root / OPENSPEC_FOLDER_NAME / CHANGES_FOLDER_NAME / change_name, list(module_names))
+        record_modules_of_change(created_change_folder, list(module_names))
+    record_priority_of_change(created_change_folder, priority)
     try:
         for created in prefill_new_change_files(project_root, change_name):
             click.echo(f"  ✅ {Path(created).relative_to(project_root)}")
@@ -106,6 +115,22 @@ def create_change(change_name, module_names, project_root_option):
         raise click.ClickException(str(error))
     click.echo("Next: veloiq docs epic new <epic-name> --change " + change_name
                + "   then   veloiq docs story new <story-name> --epic <epic-name> --change " + change_name)
+
+
+@change.command(name="priority")
+@click.argument("change_name")
+@click.argument("priority", type=click.Choice(VALID_CHANGE_PRIORITY_VALUES))
+@PROJECT_ROOT_OPTION
+# spec: record-priority-of-a-change :: Set the Priority of an existing change
+def set_change_priority(change_name, priority, project_root_option):
+    """Set the Priority of a pending or archived change."""
+    project_root = _resolve_project_root(project_root_option)
+    try:
+        change_folder = find_pending_or_archived_change_folder(project_root, change_name)
+        record_priority_of_change(change_folder, priority)
+    except ChangePriorityError as error:
+        raise click.ClickException(str(error))
+    click.echo(f"Priority of change '{change_name}' set to {priority}.")
 
 
 def _echo_created(project_root: Path, created: str) -> None:
@@ -223,6 +248,8 @@ def validate_change(change_name, project_root_option):
     settings = read_documentation_settings(project_root)
     problems = validate_documentation_change(openspec_root / CHANGES_FOLDER_NAME / change_name, openspec_root / SPECIFICATIONS_FOLDER_NAME,
                                              settings.require_feature_data, settings.existing_names)
+    from veloiq_framework.documentation_workflow.choose_specification_editor_link import editor_link_template_problems
+    problems = [*problems, *(f"{PROJECT_SETTINGS_FILE_NAME}: {message}" for message in editor_link_template_problems(settings.editor_link_template))]
     for problem in problems:
         click.echo(click.style(f"  ✗ {problem}", fg="red"))
     if problems or failed:
@@ -371,13 +398,21 @@ def site():
 @site.command(name="build")
 @PRODUCT_VERSION_OPTION
 @click.option("--git-tag", default=None, help="Build from the specification as it was at this git tag.")
+@click.option("--no-open", "do_not_open", is_flag=True, help="Build the site without opening it in the browser.")
 @PROJECT_ROOT_OPTION
-def build_site(product_version, git_tag, project_root_option):
+# spec: open-documentation-site-after-build :: Open the site after a successful build
+# spec: open-documentation-site-after-build :: Do not open a site that was not built
+# spec: open-documentation-site-after-build :: Opt out
+def build_site(product_version, git_tag, do_not_open, project_root_option):
     """Build the documentation site for a product version (MkDocs Material)."""
     from veloiq_framework.documentation_workflow.build_documentation_site import build_documentation_site
     project_root = _resolve_project_root(project_root_option)
     version = product_version or git_tag or _resolve_product_version(project_root, None)
     try:
-        click.echo(build_documentation_site(project_root, version, git_tag))
+        site_build = build_documentation_site(project_root, version, git_tag)
     except RuntimeError as error:
         raise click.ClickException(str(error))
+    click.echo(site_build.message)
+    if site_build.home_page and not do_not_open:
+        from veloiq_framework.documentation_workflow.open_file_in_browser import open_file_in_browser
+        open_file_in_browser(site_build.home_page)

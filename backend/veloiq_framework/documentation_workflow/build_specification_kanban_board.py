@@ -19,9 +19,6 @@ Used by `veloiq docs board`, the documentation actions of the project explorer (
 import json
 import os
 import re
-import shutil
-import subprocess
-import webbrowser
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
@@ -29,7 +26,11 @@ from urllib.parse import quote
 from veloiq_framework.documentation_workflow.find_specification_elements_in_modules import (
     ELEMENT_TYPES_IN_MODULE_FOLDERS, find_element_folder, list_element_folders,
 )
-from veloiq_framework.documentation_workflow.workflow_constants import ELEMENT_TYPE_CAPABILITIES, ELEMENT_TYPE_FEATURES
+from veloiq_framework.documentation_workflow.open_file_in_browser import open_file_in_browser
+from veloiq_framework.documentation_workflow.record_priority_of_a_change import priority_of_change
+from veloiq_framework.documentation_workflow.workflow_constants import (
+    CHANGE_PRIORITIES, ELEMENT_TYPE_CAPABILITIES, ELEMENT_TYPE_FEATURES,
+)
 
 DEFAULT_SITE = Path("documentation-site") / "site"
 COLUMNS = [
@@ -226,6 +227,9 @@ def application_module_names(repo):
     return []
 
 
+# spec: filter-kanban-board-by-priority :: Priority on each card
+# spec: filter-kanban-board-by-priority :: Priority filter
+# spec: filter-kanban-board-by-priority :: Combine with other filters
 def board_for_repo(repo, out_dir, site_override=None):
     openspec_dir = repo / "openspec"
     changes_dir = openspec_dir / "changes"
@@ -255,6 +259,7 @@ def board_for_repo(repo, out_dir, site_override=None):
             "column": column,
             "date": date or meta["created"],
             "areas": meta["areas"],
+            "priority": priority_of_change(change_dir),
             "why": meta["why"],
             "summary": meta["summary"],
             "tasks": meta["tasks"],
@@ -352,6 +357,8 @@ main{display:flex;gap:18px;padding:20px 24px;align-items:flex-start;overflow-x:a
 button.tag{font:inherit;font-size:13px;cursor:pointer}button.tag:hover,button.tag.on{background:var(--solid);color:#fff;border-color:var(--solid)}
 .bar{height:7px;border-radius:4px;background:var(--line);margin-top:6px;display:flex;overflow:hidden}.bar i{display:block;height:100%}
 .bar .done{background:#2f9e5b}.bar .part{background:#d9a21b}
+.tag.pri{font-weight:600}.pri-critical{background:#b91c1c;color:#fff;border-color:#b91c1c}.pri-high{background:#ea580c;color:#fff;border-color:#ea580c}
+.pri-medium{background:#ca8a04;color:#fff;border-color:#ca8a04}.pri-low{background:#2563eb;color:#fff;border-color:#2563eb}.pri-very-low{background:#6b7280;color:#fff;border-color:#6b7280}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--solid);vertical-align:-1px}
 .src{display:block;color:var(--muted);font-size:13px;font-weight:400}[hidden]{display:none!important}.sub{flex-basis:100%;margin-top:-6px}
 details{margin-top:6px;font-size:14px}summary{cursor:pointer;color:var(--muted)}
@@ -364,6 +371,7 @@ __TONES__
 <label>Repository <select id="repo"></select></label>
 <details class="multi" id="modsel"><summary>Modules</summary><div id="modlist"></div></details>
 <details class="multi" id="colsel"><summary>Columns</summary><div id="collist"></div></details>
+<details class="multi" id="prisel"><summary>Priority</summary><div id="prilist"></div></details>
 <input id="filter" type="search" placeholder="Filter changes">
 <select id="progress" title="Task progress"><option value="">Any progress</option><option value="none">Not started</option>
 <option value="some">In progress</option><option value="all">All tasks done</option><option value="notasks">No task list</option></select>
@@ -377,6 +385,7 @@ __TONES__
 <script>
 const data = JSON.parse(document.getElementById('data').textContent);
 const columns = __COLUMNS__;
+const priorities = __PRIORITIES__;   // [value, label], most urgent first
 const repoSel = document.getElementById('repo'), board = document.getElementById('board');
 const filter = document.getElementById('filter'), info = document.getElementById('info');
 const stamp = document.getElementById('stamp');
@@ -384,6 +393,18 @@ const modSel = document.getElementById('modsel'), modList = document.getElementB
 const progressSel = document.getElementById('progress'), rangeSel = document.getElementById('range');
 const datesBox = document.getElementById('dates'), fromIn = document.getElementById('from'), toIn = document.getElementById('to');
 const NO_MODULE = '(no module)';
+const priSel = document.getElementById('prisel'), priList = document.getElementById('prilist');
+let chosenPriorities = new Set(JSON.parse(localStorage.getItem('specBoardPriorities') || '[]'));   // empty means all
+priorities.forEach(([value, label]) => {
+  const l = document.createElement('label'), cb = document.createElement('input');
+  cb.type = 'checkbox'; cb.checked = chosenPriorities.has(value);
+  cb.onchange = () => { cb.checked ? chosenPriorities.add(value) : chosenPriorities.delete(value);
+    localStorage.setItem('specBoardPriorities', JSON.stringify([...chosenPriorities])); syncPriorities(); render(); };
+  l.append(cb, ' ' + label); priList.append(l);
+});
+function syncPriorities() { priSel.querySelector('summary').textContent = 'Priority' + (chosenPriorities.size ? ' (' + chosenPriorities.size + ')' : ''); }
+syncPriorities();
+function priorityLabel(value) { return (priorities.find(p => p[0] === value) || [value, value])[1]; }
 let modules = new Set();               // chosen modules; empty means all
 function moduleOf(c) { return c.areas.length ? c.areas : [NO_MODULE]; }
 let toneOf = new Map();                // module -> tone class, distinct within the repository
@@ -441,7 +462,7 @@ columns.forEach(([key, title]) => {
 });
 function updateColSummary() { colSel.querySelector('summary').textContent = 'Columns (' + shown.size + '/' + columns.length + ')'; }
 updateColSummary();
-document.addEventListener('click', e => { if (!colSel.contains(e.target)) colSel.open = false; if (!modSel.contains(e.target)) modSel.open = false; });
+document.addEventListener('click', e => { if (!colSel.contains(e.target)) colSel.open = false; if (!modSel.contains(e.target)) modSel.open = false; if (!priSel.contains(e.target)) priSel.open = false; });
 const saved = localStorage.getItem('specBoardRepo');
 if (saved && data.repos.some(r => r.name === saved)) repoSel.value = data.repos.findIndex(r => r.name === saved);
 function bar(done, part, total) { const b = el('div', 'bar'), d = el('i', 'done'), p = el('i', 'part');
@@ -455,7 +476,7 @@ function render() {
   const q = filter.value.trim().toLowerCase();
   board.replaceChildren();
   columns.forEach(([key, title]) => {
-    const cards = repo.cards.filter(c => c.column === key && (!modules.size || moduleOf(c).some(m => modules.has(m))) && inProgress(c, progressSel.value) && inRange(c) && (!q || (c.name + ' ' + c.areas.join(' ')).toLowerCase().includes(q))).sort(byModuleGroup);
+    const cards = repo.cards.filter(c => c.column === key && (!modules.size || moduleOf(c).some(m => modules.has(m))) && (!chosenPriorities.size || chosenPriorities.has(c.priority)) && inProgress(c, progressSel.value) && inRange(c) && (!q || (c.name + ' ' + c.areas.join(' ')).toLowerCase().includes(q))).sort(byModuleGroup);
     if (!shown.has(key) || (key === 'untracked' && !repo.cards.some(c => c.column === key))) return;
     const col = el('section', 'col ' + key), h = el('h2'), body = el('div', 'colbody'); h.append(el('span', '', title), el('span', 'note', String(cards.length)));
     col.append(h, body);
@@ -465,6 +486,7 @@ function render() {
       if (c.link) { const a = el('a', '', c.name); a.href = c.link; a.target = '_blank'; a.rel = 'noopener'; title.append(a);
         if (c.link_kind === 'source') title.append(el('span', 'src', 'proposal, site not built')); } else title.append(el('span', 'nolink', c.name));
       head.append(title); const meta = el('div', 'cmeta');
+      meta.append(el('span', 'tag pri pri-' + c.priority, priorityLabel(c.priority)));
       c.areas.forEach(a => { const t = el('button', 'tag ' + toneClass(a) + (modules.has(a) ? ' on' : ''), a); t.type = 'button';
         t.title = 'Add or remove this module in the filter'; t.onclick = () => toggleModule(a); meta.append(t); });
       if (c.date) meta.append(el('span', 'cdate', c.date));
@@ -497,34 +519,6 @@ buildModules(data.repos[repoSel.value]); render();
 """
 
 
-def open_board_in_browser(path):
-    """Open the board in the default browser; under WSL, in the Windows one (via a \\wsl.localhost path).
-
-    The browser is detached from this process's standard streams. Studio runs `veloiq docs board` with its output piped back to
-    the page: a browser that inherited that pipe would keep it open after the command ended, and Studio would show "Running..."
-    forever.
-    """
-    detached = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "start_new_session": True}
-    explorer, wslpath = shutil.which("explorer.exe"), shutil.which("wslpath")
-    if explorer and wslpath:
-        windows_path = subprocess.run([wslpath, "-w", str(path)], capture_output=True, text=True).stdout.strip()
-        if windows_path:
-            subprocess.Popen([explorer, windows_path], **detached)  # explorer.exe reports 1 even on success
-            return
-    # webbrowser starts the browser with this process's streams: point them at /dev/null while it does.
-    saved_streams = [os.dup(1), os.dup(2)]
-    null_stream = os.open(os.devnull, os.O_RDWR)
-    try:
-        os.dup2(null_stream, 1)
-        os.dup2(null_stream, 2)
-        webbrowser.open(path.resolve().as_uri())
-    finally:
-        os.dup2(saved_streams[0], 1)
-        os.dup2(saved_streams[1], 2)
-        for descriptor in (*saved_streams, null_stream):
-            os.close(descriptor)
-
-
 def write_specification_kanban_board(repositories, output_path, site_folder_override=None):
     """Write the board of `repositories` (folders that have `openspec/changes`) to `output_path` and return that path.
 
@@ -541,6 +535,7 @@ def write_specification_kanban_board(repositories, output_path, site_folder_over
     generated = datetime.now().strftime("%Y-%m-%d %H:%M")
     payload = json.dumps({"generated": generated, "repos": boards}).replace("</", "<\\/")
     html = (PAGE.replace("__TONECOUNT__", str(len(MODULE_TONES) - 1)).replace("__TONES__", tone_css())
-            .replace("__DATA__", payload).replace("__COLUMNS__", json.dumps(COLUMNS)))
+            .replace("__DATA__", payload).replace("__COLUMNS__", json.dumps(COLUMNS))
+            .replace("__PRIORITIES__", json.dumps(CHANGE_PRIORITIES)))
     output_path.write_text(html, encoding="utf-8")
     return output_path

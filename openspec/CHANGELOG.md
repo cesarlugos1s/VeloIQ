@@ -2,6 +2,12 @@
 
 ## unreleased
 
+- show-file-path-when-edit-button-is-clicked (2026-12-15): modified features/open-specification-in-editor-from-site-page
+- open-wsl-fallback-link-in-windows (2026-12-15): modified features/configure-specification-editor-link
+- edit-pending-change-files-from-site (2026-12-15): modified features/open-specification-in-editor-from-site-page
+- edit-specifications-from-documentation-site (2026-12-15): added capabilities/edit-specifications-from-the-documentation-site, features/configure-specification-editor-link, features/open-documentation-site-after-build, features/open-specification-in-editor-from-site-page
+- rename-change-priority-key-for-openspec (2026-12-15): modified features/record-priority-of-a-change
+- prioritize-specification-changes (2026-12-15): added capabilities/prioritize-specification-changes, features/filter-kanban-board-by-priority, features/record-priority-of-a-change
 - trace-specification-changes-from-proposal-to-release (2026-12-13): added capabilities/trace-specification-changes-by-release, features/document-where-each-change-is-tracked, features/ship-specification-workflow-with-new-applications, features/show-pending-changes-in-status-summary, features/stamp-applied-changes-as-unreleased
 
 ## v0.9.10

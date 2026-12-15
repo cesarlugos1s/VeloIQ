@@ -1,0 +1,6 @@
+.site-edit-bar { margin: 0 0 8px; }
+.site-edit-button { display: inline-block; padding: 1px 10px; border: 1px solid var(--md-primary-fg-color); border-radius: 4px;
+  color: var(--md-primary-fg-color); background: transparent; font: inherit; font-size: .8rem; cursor: pointer; text-decoration: none; }
+.site-edit-button:hover { background: var(--md-primary-fg-color); color: var(--md-primary-bg-color); }
+.site-edit-note { margin-top: 6px; padding: 4px 10px; border-left: 3px solid var(--md-primary-fg-color); font-size: .8rem; }
+.site-edit-note code { white-space: pre-wrap; display: block; }

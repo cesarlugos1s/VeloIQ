@@ -1,0 +1,71 @@
+{
+  "_comment": "Known code editors, in order of preference. `commands` are looked up on the PATH; `link_template` opens a file (placeholders {path}, {line}); `wsl_link_template` is used instead when the build runs under WSL ({wsl_distribution} is the WSL distribution name).",
+  "editors": [
+    {
+      "name": "Visual Studio Code",
+      "commands": [
+        "code",
+        "code.cmd",
+        "code.exe"
+      ],
+      "link_template": "vscode://file{path}:{line}",
+      "wsl_link_template": "vscode://vscode-remote/wsl+{wsl_distribution}{path}:{line}"
+    },
+    {
+      "name": "Cursor",
+      "commands": [
+        "cursor",
+        "cursor.cmd",
+        "cursor.exe"
+      ],
+      "link_template": "cursor://file{path}:{line}",
+      "wsl_link_template": "cursor://vscode-remote/wsl+{wsl_distribution}{path}:{line}"
+    },
+    {
+      "name": "Windsurf",
+      "commands": [
+        "windsurf",
+        "windsurf.cmd",
+        "windsurf.exe"
+      ],
+      "link_template": "windsurf://file{path}:{line}",
+      "wsl_link_template": "windsurf://vscode-remote/wsl+{wsl_distribution}{path}:{line}"
+    },
+    {
+      "name": "VSCodium",
+      "commands": [
+        "codium",
+        "vscodium"
+      ],
+      "link_template": "vscodium://file{path}:{line}"
+    },
+    {
+      "name": "PyCharm",
+      "commands": [
+        "pycharm",
+        "pycharm.sh",
+        "charm",
+        "pycharm64.exe"
+      ],
+      "link_template": "pycharm://open?file={path}&line={line}"
+    },
+    {
+      "name": "IntelliJ IDEA",
+      "commands": [
+        "idea",
+        "idea.sh",
+        "idea64.exe"
+      ],
+      "link_template": "idea://open?file={path}&line={line}"
+    },
+    {
+      "name": "WebStorm",
+      "commands": [
+        "webstorm",
+        "webstorm.sh",
+        "webstorm64.exe"
+      ],
+      "link_template": "webstorm://open?file={path}&line={line}"
+    }
+  ]
+}

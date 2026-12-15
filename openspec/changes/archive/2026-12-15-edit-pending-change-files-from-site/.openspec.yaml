@@ -1,0 +1,5 @@
+schema: veloiq-docs
+created: 2026-12-15
+affected_areas:
+- documentation_workflow
+x-priority: high

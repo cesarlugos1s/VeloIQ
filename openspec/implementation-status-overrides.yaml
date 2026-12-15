@@ -81,3 +81,7 @@ features/test-an-operation-from-the-registry:
   The same test in both products:
     since: unreleased
     status: implemented
+features/configure-specification-editor-link:
+  Document the editors:
+    since: unreleased
+    status: implemented

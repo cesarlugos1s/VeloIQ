@@ -15,6 +15,7 @@ the code, help document drafts and the documentation site.
 | --- | --- |
 | `veloiq docs init` | Install OpenSpec in the project with the `veloiq-docs` schema, templates and the assistant commands `/docs-propose`, `/docs-implement`, `/docs-apply` |
 | `veloiq docs change new <change-name>` | Create a change folder from the schema, with `proposal.md`, `design/high-level-design.md` and `tasks.md` started from the templates |
+| `veloiq docs change priority <change-name> <priority>` | Set the Priority of a pending or archived change: `critical`, `high`, `medium`, `low` or `very-low`. `change new` takes `--priority` too. A change that records none is `high`; the kanban board shows it on each card and filters by it |
 | `veloiq docs epic new <epic-name> --change <change>` | Create the epic with name, type, change and today's date filled in and its sections ready; you write the text |
 | `veloiq docs story new <story-name> --epic <epic> --change <change>` | Create the user story linked to its epic (and list it in the epic), pre-filled; you write the text |
 | `veloiq docs element new <type> <name> --change <change> [--story S] [--capability C] [--data-not-applicable REASON]` | Create the delta of a journey, capability, feature, business rule, algorithm, non-functional requirement, entity definition or implementation element, pre-filled; an entity definition also gets `definition.md`; an element that already exists becomes a modification; it is also listed in the proposal |
@@ -26,7 +27,7 @@ the code, help document drafts and the documentation site.
 | `veloiq docs help sync <change-name> [--overwrite]` | Draft help documents in `openspec/help-drafts/` for the features and journeys of an applied change; an existing draft is kept unless `--overwrite` is given |
 | `veloiq docs help screenshots [--base-url URL] [--username U]` | Log in to the running app and capture the screenshots listed in the drafts into `frontend/public/help-screenshots/` (password from `VELOIQ_DOCS_PASSWORD`, or a prompt; needs `pip install playwright` and `playwright install chromium`) |
 | `veloiq docs help import [--dry-run] [--include-unreviewed]` | Write the reviewed drafts into the application's help documents and action buttons |
-| `veloiq docs site build [--git-tag TAG]` | Stage and build the MkDocs Material site for a version (needs `pip install mkdocs-material`) |
+| `veloiq docs site build [--git-tag TAG] [--no-open]` | Stage and build the MkDocs Material site for a version (needs `pip install mkdocs-material`), then open its home page in the browser (also from the project explorer and Studio); `--no-open` skips that |
 | `veloiq docs board [-o FILE] [--no-open]` | Build the kanban board of the specification changes (Pending, Applied, Implemented) from `openspec/` and open it in the browser; also offered in the project explorer (TUI) and VeloIQ Studio |
 
 ## Technical design of a story
@@ -175,6 +176,15 @@ Whether an element is built, and in which product version, is computed from evid
 - Element pages and change pages start with a name bar (type and name, or change and page title) that stays under the header while scrolling.
 - The site can be searched when served or opened from disk, has a light and dark switch (its name can be set as `[documentation] color_mode_switch_name`),
   a back to top button and previous and next page links. Secondary properties are folded below the properties table.
+- **Edit button.** Each element page has an Edit button (not on a site built with `--git-tag`). On the page of an element of a pending change it opens the element's
+  `spec.md`, at its first requirement, in your code editor; the pages of a pending change (proposal, epics, user stories, designs, tasks) have it too and open their file at its first line. Pages of applied changes have none. Pressing the button on a pending page also copies the file's path (and, under WSL, its `\\wsl.localhost\...` Windows path) and shows it in a note, because the browser cannot tell whether an editor opened. On the page of an applied element, which changes only through a change, it copies the commands that start a
+  change modifying it (`veloiq docs change new <change-name>`, then `veloiq docs element new <type> <name> --change <change-name>`) and shows a note. The editor is the
+  `[documentation] editor_link_template` of `veloiq.toml`, a link with `{path}`, `{line}` and `{wsl_distribution}`, for example `idea://open?file={path}&line={line}`.
+  Without it the build uses the first known editor found on the PATH (Visual Studio Code, Cursor, Windsurf, VSCodium, PyCharm, IntelliJ IDEA, WebStorm, in that order; under WSL
+  the Windows editors and the WSL remote link of the VS Code family). Add editors with `[[documentation.editors]]` tables (`name`, `commands`, `link_template`). With none
+  found, the button links to the file (under WSL, by its `file://wsl.localhost/<distribution>/...` path, which a Windows browser can open) and the build says to set the template. Under WSL a
+  Windows editor is not on the Linux PATH, so set it: `editor_link_template = "vscode://vscode-remote/wsl+<distribution>{path}:{line}"`. The build prints which editor the buttons open. The editor must be installed so that its link scheme works: no editor is part of every
+  Linux system (Ubuntu and Linux Mint do not include VS Code), and `veloiq docs change validate` reports a template without `{path}` or with an unknown placeholder.
 - Each element of a pending change has its own page, listed under its change and, when it is new, under its element type, marked as pending.
 - With modules, the menu lists each module first (a change of several modules is listed once, under Multi-module Changes), and element pages, the home page and the traceability tables show the module.
 - The site uses the fonts of the reader's system and loads nothing from the network.

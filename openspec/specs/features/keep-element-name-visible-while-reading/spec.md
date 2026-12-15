@@ -16,7 +16,7 @@ origin:
   - reader-sees-which-element-is-shown
 implemented-by:
   functions:
-  - backend/veloiq_framework/documentation_workflow/build_documentation_site.py::_page_name_bar
+  - backend/veloiq_framework/documentation_workflow/build_documentation_site.py::_pending_edit_button
   - backend/veloiq_framework/documentation_workflow/build_documentation_site.py::_stage_panel_assets
 implementation-status: implemented
 implemented-in-version: unreleased

@@ -454,12 +454,13 @@ Keeps the specification (epics, user stories, designs, capabilities, features, d
 `openspec/`. Main commands:
 
 ```bash
-veloiq docs init                              # install OpenSpec, templates and the /docs-* assistant commands
+veloiq docs change new <change-name>          # start a change (--priority critical|high|medium|low|very-low, default high)
+veloiq docs change priority <change-name> low  # set the Priority of a change
 veloiq docs change new <change-name>          # start a change
 veloiq docs change validate <change-name>     # check names, links and data references
 veloiq docs change apply <change-name>        # merge the change; stamped `unreleased` until a version is named
 veloiq docs board                             # kanban board of the changes (Pending, Applied, Implemented)
-veloiq docs site build                        # build the documentation site
+veloiq docs site build                        # build the documentation site and open it (--no-open to skip)
 ```
 
 The board is also offered in the project explorer (TUI) and VeloIQ Studio. See [documentation-workflow.md](documentation-workflow.md)
