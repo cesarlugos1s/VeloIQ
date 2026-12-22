@@ -27,6 +27,7 @@ implemented-by:
   - backend/veloiq_framework/shared_connection_registry/shipped_api_candidate_catalog.py::list_vendor_descriptions
   components:
   - packages/ui/src/components/OperationInterface/OperationImportCard.tsx::DISCOVERED_OPERATIONS_MODEL
+  - packages/ui/src/components/OperationInterface/OperationImportCard.tsx::OperationImportCard
 implementation-status: implemented
 implemented-in-version: unreleased
 ---

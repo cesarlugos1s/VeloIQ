@@ -4,6 +4,13 @@ All notable changes to **veloiq-framework** and **@juicemantics/veloiq-ui** are 
 
 ## [Unreleased]
 
+### Fixed
+
+- `veloiq docs spec index-code` no longer drops `# spec:` markers silently. A marker is also read above a decorator of several lines,
+  above a TypeScript `interface`, `type` or `enum`, inside a definition, above a Python module-level assignment and in a stack of
+  any length. A marker that belongs to no code is reported with its file and line. Markers that were dropped before now count:
+  review them after upgrading.
+
 ## [0.10.0] — 2026-12-15
 
 The first release since 0.9.11 on npm and 0.9.10 on PyPI. From this version the Python package `veloiq-framework` and the npm package

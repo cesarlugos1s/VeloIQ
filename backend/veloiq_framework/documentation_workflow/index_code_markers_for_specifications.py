@@ -1,6 +1,6 @@
 """Find the code that implements each specification element (`veloiq docs spec index-code`).
 
-A marker comment above a function, class or component names the element it implements:
+A marker comment above or inside a function, class or component names the element it implements:
     # spec: bulk-reassign-tasks        (Python)
     // spec: features/bulk-reassign-tasks   (TypeScript; the element type may be given to disambiguate)
     # spec: bulk-reassign-tasks :: Reassign selected tasks   (one requirement of the element)
@@ -11,11 +11,16 @@ The implementation status is computed, never typed: no marker means `planned`; m
 `partial`; markers for every requirement mean `implemented`, in the version of the oldest git tag that contains the
 commit that added the last of those markers. A marker without a requirement covers every requirement of its element.
 
+A marker belongs to the definition that follows it (blank lines, comments and decorators of any length are skipped), else to the
+definition that contains it, else, in Python, to the module-level assignment that follows it. A marker that belongs to no code is
+reported as a problem, never dropped.
+
 A requirement implemented in another application, or one whose status has to be set by hand, is listed in
 `openspec/implementation-status-overrides.yaml` (see manual_implementation_statuses.py); that entry wins over the markers.
 """
 from __future__ import annotations
 
+import ast
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -48,7 +53,7 @@ IMPLEMENTATION_STATUS_KEYS = ("implementation-status", "requirements-implemented
                               "features-implemented", "features-total", "implemented-in-version", "requirements-marked-by-hand", "marked-by-hand-in")
 PYTHON_DEFINITION_PATTERN = re.compile(r"^\s*(?:async\s+)?(def|class)\s+([A-Za-z_][A-Za-z0-9_]*)")
 TYPESCRIPT_DEFINITION_PATTERN = re.compile(
-    r"^\s*(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:function|class|const|let)\s+([A-Za-z_$][A-Za-z0-9_$]*)")
+    r"^\s*(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:function|class|const|let|interface|type|enum)\s+([A-Za-z_$][A-Za-z0-9_$]*)")
 SCANNED_FOLDERS = (("backend", "app"), ("frontend", "src", "pages"))
 SCANNED_SUFFIXES = {".py", ".ts", ".tsx"}
 SKIPPED_NAMES = {"node_modules", "__pycache__", ".venv"}
@@ -83,31 +88,130 @@ def _iter_source_files(project_root: Path):
                 yield source_file
 
 
-def _scan_file(project_root: Path, source_file: Path) -> list[CodeReference]:
-    references: list[CodeReference] = []
-    lines = source_file.read_text(encoding="utf-8", errors="replace").splitlines()
+# spec: read-a-code-marker-wherever-it-is-written :: A code marker above a definition
+# spec: read-a-code-marker-wherever-it-is-written :: A code marker inside a definition
+# spec: compute-implementation-status-from-code :: Every code marker counts or is reported
+def _scan_file(project_root: Path, source_file: Path) -> tuple[list[CodeReference], list[str]]:
+    """Return the code references of the markers of one source file, and a problem for each marker attached to no code."""
+    source_text = source_file.read_text(encoding="utf-8", errors="replace")
+    lines = source_text.split("\n")
     relative_path = source_file.relative_to(project_root).as_posix()
-    for line_number, line in enumerate(lines):
+    syntax_tree = None
+    if source_file.suffix == ".py":
+        try:
+            syntax_tree = ast.parse(source_text)
+        except (SyntaxError, ValueError):
+            pass  # A file that does not parse is read line by line.
+    definitions, assignments, string_lines = _structure_of_python_source(syntax_tree) if syntax_tree else ([], {}, set())
+    references: list[CodeReference] = []
+    unattached: list[str] = []
+    for line_index, line in enumerate(lines):
         marker = MARKER_PATTERN.match(line)
-        if not marker:
+        if not marker or line_index + 1 in string_lines:  # a marker written inside a string is text, not a comment
             continue
-        for following_line in lines[line_number + 1:line_number + 8]:
-            stripped = following_line.strip()
-            if not stripped or stripped.startswith(("@", "#", "//", "/*", "*")):
-                continue
-            if source_file.suffix == ".py":
-                definition = PYTHON_DEFINITION_PATTERN.match(following_line)
-                if definition:
-                    kind = "classes" if definition.group(1) == "class" else "functions"
-                    references.append(CodeReference(marker.group(1), kind, f"{relative_path}::{definition.group(2)}",
-                                                    marker.group(2), relative_path, line.strip()))
-            else:
-                definition = TYPESCRIPT_DEFINITION_PATTERN.match(following_line)
-                if definition:
-                    references.append(CodeReference(marker.group(1), "components", f"{relative_path}::{definition.group(1)}",
-                                                    marker.group(2), relative_path, line.strip()))
-            break
-    return references
+        if syntax_tree:
+            attached = _attach_marker_in_python(lines, line_index, definitions, assignments)
+        else:
+            attached = _attach_marker_by_indentation(lines, line_index, source_file.suffix)
+        if attached is None:
+            unattached.append(f"{relative_path}:{line_index + 1}: the code marker `{line.strip()}` is attached to no code, "
+                              "so it does not count")
+            continue
+        kind, name = attached
+        references.append(CodeReference(marker.group(1), kind, f"{relative_path}::{name}", marker.group(2), relative_path,
+                                        line.strip()))
+    return references, unattached
+
+
+def _structure_of_python_source(syntax_tree: ast.Module) -> tuple[list[tuple[int, int, str, str]], dict[int, str], set[int]]:
+    """Return the definitions (first line with decorators, last line, kind, name), the module-level assignments by their
+    first line, and the lines that are inside a string of several lines."""
+    definitions: list[tuple[int, int, str, str]] = []
+    string_lines: set[int] = set()
+    for node in ast.walk(syntax_tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            first_line = min([node.lineno] + [decorator.lineno for decorator in node.decorator_list])
+            kind = "classes" if isinstance(node, ast.ClassDef) else "functions"
+            definitions.append((first_line, node.end_lineno, kind, node.name))
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and node.end_lineno > node.lineno:
+            string_lines.update(range(node.lineno + 1, node.end_lineno + 1))
+    assignments: dict[int, str] = {}
+    for node in syntax_tree.body:
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            target = node.targets[0] if isinstance(node, ast.Assign) else node.target
+            assignments[node.lineno] = ast.unparse(target)
+    return definitions, assignments, string_lines
+
+
+def _index_of_next_code_line(lines: list[str], line_index: int, comment_starts: tuple[str, ...]) -> int | None:
+    """Return the index of the first line after `line_index` that is neither blank nor a comment."""
+    for following_index in range(line_index + 1, len(lines)):
+        stripped = lines[following_index].strip()
+        if stripped and not stripped.startswith(comment_starts):
+            return following_index
+    return None
+
+
+# spec: read-a-code-marker-wherever-it-is-written :: A code marker above a module-level assignment
+def _attach_marker_in_python(lines: list[str], line_index: int, definitions: list[tuple[int, int, str, str]],
+                             assignments: dict[int, str]) -> tuple[str, str] | None:
+    """Return (kind, name) of the code a Python marker belongs to, or None."""
+    marker_line = line_index + 1
+    following_index = _index_of_next_code_line(lines, line_index, ("#",))
+    following_line = following_index + 1 if following_index is not None else None
+    for first_line, _, kind, name in definitions:
+        if first_line == following_line:
+            return kind, name
+    containing = [definition for definition in definitions if definition[0] <= marker_line <= definition[1]]
+    if containing:
+        _, _, kind, name = max(containing, key=lambda definition: definition[0])
+        return kind, name
+    if following_line in assignments:
+        return "functions", assignments[following_line]
+    return None
+
+
+def _indentation(line: str) -> int:
+    return len(line) - len(line.lstrip())
+
+
+def _attach_marker_by_indentation(lines: list[str], line_index: int, suffix: str) -> tuple[str, str] | None:
+    """Return (kind, name) of the code a marker belongs to in a TypeScript file (or a Python file that does not parse)."""
+    if suffix == ".py":
+        pattern, comment_starts = PYTHON_DEFINITION_PATTERN, ("#", "@")
+    else:
+        pattern, comment_starts = TYPESCRIPT_DEFINITION_PATTERN, ("//", "/*", "*", "@")
+
+    def reference_of(definition: re.Match) -> tuple[str, str]:
+        if suffix != ".py":
+            return "components", definition.group(1)
+        return ("classes" if definition.group(1) == "class" else "functions"), definition.group(2)
+
+    following_index = _index_of_next_code_line(lines, line_index, comment_starts)
+    if following_index is not None:
+        definition = pattern.match(lines[following_index])
+        if definition:
+            return reference_of(definition)
+    for definition_index in range(line_index - 1, -1, -1):
+        definition = pattern.match(lines[definition_index])
+        if not definition or _indentation(lines[definition_index]) >= _indentation(lines[line_index]):
+            continue
+        if _definition_is_still_open(lines, definition_index, line_index, comment_starts):
+            return reference_of(definition)
+    return None
+
+
+def _definition_is_still_open(lines: list[str], definition_index: int, line_index: int, comment_starts: tuple[str, ...]) -> bool:
+    """True when no line between the definition and `line_index` ends it. A line at the definition's indentation or less
+    ends it, except a line of its signature, which starts with a closing bracket and opens the next block."""
+    definition_indentation = _indentation(lines[definition_index])
+    for line in lines[definition_index + 1:line_index]:
+        stripped = line.strip()
+        if not stripped or stripped.startswith(comment_starts) or _indentation(line) > definition_indentation:
+            continue
+        if not (stripped.startswith((")", "]", "}", ">")) and stripped.endswith(("{", "(", "[", "=>"))):
+            return False
+    return True
 
 
 def _element_files(project_root: Path) -> dict[str, Path]:
@@ -135,7 +239,10 @@ def scan_code_markers(project_root: Path) -> IndexResult:
         elements_by_name[element_key.split("/", 1)[1]].append(element_key)
     result = IndexResult()
     for source_file in _iter_source_files(project_root):
-        for reference in _scan_file(project_root, source_file):
+        # spec: report-a-code-marker-that-cannot-be-read :: Report a code marker that is attached to nothing
+        references, unattached = _scan_file(project_root, source_file)
+        result.unresolved_markers.extend(unattached)
+        for reference in references:
             if "/" in reference.marker_name:
                 element_key = reference.marker_name if reference.marker_name in element_files else None
             else:

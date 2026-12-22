@@ -186,6 +186,47 @@ def test_code_markers_are_resolved_unresolved_ones_are_reported_and_front_matter
     assert check_code_markers(tmp_path) == [problem for problem in check_code_markers(tmp_path) if "missing-element" in problem]
 
 
+# spec: read-a-code-marker-wherever-it-is-written :: A code marker above a definition
+# spec: read-a-code-marker-wherever-it-is-written :: A code marker inside a definition
+# spec: read-a-code-marker-wherever-it-is-written :: A code marker above a module-level assignment
+def test_a_code_marker_is_read_wherever_it_is_written(tmp_path):
+    write_element(tmp_path / "openspec", "features", "bulk-reassign-tasks", {"name": "bulk-reassign-tasks"})
+    python_source = (
+        "# spec: bulk-reassign-tasks\nLIMIT = 5\n\n"
+        "# spec: bulk-reassign-tasks\n@router.post('/x',\n             summary='x',\n             tags=['x'])\ndef decorated():\n    pass\n\n"
+        "class Task:\n    # spec: bulk-reassign-tasks\n    name: str = ''\n\n"
+        "def outer():\n    value = 1\n    # spec: bulk-reassign-tasks\n    if value:\n        pass\n\n"
+        + "# spec: bulk-reassign-tasks\n" * 10 + "def stacked():\n    pass\n")
+    typescript_source = (
+        "// spec: bulk-reassign-tasks\nexport interface Request {\n    kind: string;\n}\n\n"
+        "export const Dialog: React.FC<{\n    open: boolean;\n}> = ({ open }) => {\n"
+        "    const shown = open;\n    // spec: bulk-reassign-tasks\n    useEffect(() => {}, [shown]);\n    return null;\n};\n")
+    write_file(tmp_path / "backend" / "app" / "work.py", python_source)
+    write_file(tmp_path / "frontend" / "src" / "pages" / "tasks" / "Dialog.tsx", typescript_source)
+
+    result = scan_code_markers(tmp_path)
+
+    names = [reference.reference_text.split("::")[1] for reference in result.references_by_element["features/bulk-reassign-tasks"]]
+    assert names == ["LIMIT", "decorated", "Task", "outer"] + ["stacked"] * 10 + ["Request", "Dialog"]
+    assert result.unresolved_markers == []
+
+
+# spec: report-a-code-marker-that-cannot-be-read :: Report a code marker that is attached to nothing
+# spec: compute-implementation-status-from-code :: Every code marker counts or is reported
+def test_a_code_marker_attached_to_no_code_is_reported_with_file_and_line(tmp_path):
+    write_element(tmp_path / "openspec", "features", "bulk-reassign-tasks", {"name": "bulk-reassign-tasks"})
+    write_file(tmp_path / "backend" / "app" / "work.py", 'TEXT = """\n# spec: bulk-reassign-tasks\n"""\n# spec: bulk-reassign-tasks\n')
+    write_file(tmp_path / "frontend" / "src" / "pages" / "tasks" / "names.ts",
+               "export const names = [\n    'a',\n];\n\n    // spec: bulk-reassign-tasks\nregister(names);\n")
+
+    result = scan_code_markers(tmp_path)
+
+    assert result.references_by_element == {}
+    assert [problem.split(": ")[0] for problem in result.unresolved_markers] == [
+        "backend/app/work.py:4", "frontend/src/pages/tasks/names.ts:5"]
+    assert any("frontend/src/pages/tasks/names.ts:5" in problem for problem in check_code_markers(tmp_path))
+
+
 TWO_REQUIREMENTS_BODY = ("## Purpose\n\nx\n\n## ADDED Requirements\n\n### Requirement: First step\nThe system SHALL a.\n\n"
                          "#### Scenario: A\n- **WHEN** a\n- **THEN** b\n\n### Requirement: Second step\nThe system SHALL b.\n\n"
                          "#### Scenario: B\n- **WHEN** a\n- **THEN** b\n")

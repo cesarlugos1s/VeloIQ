@@ -157,6 +157,10 @@ Whether an element is built, and in which product version, is computed from evid
 - Put `# spec: <element-name> :: <Requirement name>` above the function or component that implements one requirement of the element
   (`// spec:` in TypeScript). A marker without `:: <Requirement name>` covers every requirement of the element, which is weaker evidence,
   so prefer requirement markers.
+- A marker belongs to the definition that follows it (blank lines, comments and decorators of any length are skipped; a TypeScript
+  `interface`, `type` and `enum` are definitions), else to the function, class or component that contains it (for example above a field
+  or a statement), else, in Python, to the module-level assignment that follows it.
+- A marker that belongs to no code does not count: `index-code` and `check` report it with its file and line.
 - `veloiq docs spec index-code` writes `implementation-status` into the element's front matter:
   `planned` (no marker), `partial` (some requirements have a marker, with `requirements-implemented` and `requirements-total`) or
   `implemented` (every requirement has a marker). A capability is rolled up from its features (`features-implemented`, `features-total`).
