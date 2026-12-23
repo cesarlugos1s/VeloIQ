@@ -170,7 +170,9 @@ Whether an element is built, and in which product version, is computed from evid
 - `veloiq docs spec check` fails when the status is out of date, for example when a marker was deleted, or when a marker names a
   requirement the element does not have.
 - The site shows an **implementation** row on each element, the status of each feature on its capability page, and the page
-  *implementation-status-by-epic* under Traceability, which lists what is still to build.
+  *implementation-status-by-epic* under Traceability, which lists what is still to build. That page has a table of its own for
+  the pending elements, then one for the partially implemented ones, naming the requirements or features they miss, then one for
+  the planned and one for the implemented ones.
 - The home page, the changelog and the three Traceability pages (*implemented-by-module*, *implemented-by-epic*, *implementation-status-by-epic*) are tables on the
   site, built when it is staged from the same source files (`CHANGELOG.md` and `openspec/reverse-views/`, which stay as they are). The home page has a row for each
   element type with how many elements are implemented, partial and planned; the changelog has a table for each version (change, date, and the elements it added,

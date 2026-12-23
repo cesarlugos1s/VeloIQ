@@ -27,6 +27,8 @@ implemented-by:
 implementation-status: partial
 requirements-implemented: 8
 requirements-total: 9
+requirements-missing:
+- Endpoint types of extension packages
 requirements-marked-by-hand: 3
 marked-by-hand-in: []
 ---

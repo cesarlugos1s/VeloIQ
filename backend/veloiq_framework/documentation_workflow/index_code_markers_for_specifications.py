@@ -50,7 +50,7 @@ IMPLEMENTATION_STATUS_PARTIAL = "partial"
 IMPLEMENTATION_STATUS_IMPLEMENTED = "implemented"
 #: Front matter keys written by the scan from the code and git; nobody edits them.
 IMPLEMENTATION_STATUS_KEYS = ("implementation-status", "requirements-implemented", "requirements-total",
-                              "features-implemented", "features-total", "implemented-in-version", "requirements-marked-by-hand", "marked-by-hand-in")
+                              "features-implemented", "features-total", "requirements-missing", "features-missing", "implemented-in-version", "requirements-marked-by-hand", "marked-by-hand-in")
 PYTHON_DEFINITION_PATTERN = re.compile(r"^\s*(?:async\s+)?(def|class)\s+([A-Za-z_][A-Za-z0-9_]*)")
 TYPESCRIPT_DEFINITION_PATTERN = re.compile(
     r"^\s*(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:function|class|const|let|interface|type|enum)\s+([A-Za-z_$][A-Za-z0-9_$]*)")
@@ -300,8 +300,10 @@ def _implementation_of_element(project_root: Path, spec_file: Path, references: 
     if implemented_count == 0:
         return {"implementation-status": IMPLEMENTATION_STATUS_PLANNED, **by_hand_keys}
     if implemented_count < total:
+        # spec: list-unfinished-elements-apart :: Name what is missing
         return {"implementation-status": IMPLEMENTATION_STATUS_PARTIAL,
-                "requirements-implemented": implemented_count, "requirements-total": total, **by_hand_keys}
+                "requirements-implemented": implemented_count, "requirements-total": total,
+                "requirements-missing": [name for name in requirement_names if name not in covering_references], **by_hand_keys}
     versions_by_requirement = [
         earliest_release_version([release_version_of_marker(project_root, reference.source_path, reference.marker_text)
                                   for reference in covering], tags_oldest_first)
@@ -318,7 +320,8 @@ def _implementation_of_capability(features: list[dict], tags_oldest_first: list[
         return {"implementation-status": IMPLEMENTATION_STATUS_PLANNED}
     if len(implemented) < len(features):
         return {"implementation-status": IMPLEMENTATION_STATUS_PARTIAL,
-                "features-implemented": len(implemented), "features-total": len(features)}
+                "features-implemented": len(implemented), "features-total": len(features),
+                "features-missing": sorted(str(feature.get("name")) for feature in features if feature not in implemented)}
     return {"implementation-status": IMPLEMENTATION_STATUS_IMPLEMENTED,
             "implemented-in-version": latest_release_version([str(feature["implemented-in-version"]) for feature in implemented], tags_oldest_first)}
 
@@ -384,7 +387,7 @@ def compute_front_matter_updates(project_root: Path) -> tuple[dict[Path, dict], 
     for element_key, spec_file in element_files.items():
         if element_key.startswith(ELEMENT_TYPE_CAPABILITIES + "/"):
             capability_name = element_key.split("/", 1)[1]
-            features = [computed[key] for key, front_matter in current.items()
+            features = [{**computed[key], "name": key.split("/", 1)[1]} for key, front_matter in current.items()
                         if key in computed and front_matter.get("capability") == capability_name]
             computed[element_key] = _implementation_of_capability(features, tags_oldest_first) if features else \
                 _implementation_of_element(project_root, spec_file, result.references_by_element.get(element_key, []), tags_oldest_first, element_key, manual_statuses)

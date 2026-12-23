@@ -13,6 +13,10 @@ origin:
 implementation-status: partial
 features-implemented: 1
 features-total: 4
+features-missing:
+- document-where-each-change-is-tracked
+- ship-specification-workflow-with-new-applications
+- stamp-applied-changes-as-unreleased
 ---
 # capabilities/documentation_workflow/trace-specification-changes-by-release Specification
 

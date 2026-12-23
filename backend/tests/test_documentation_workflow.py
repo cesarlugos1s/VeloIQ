@@ -1123,10 +1123,34 @@ def test_the_home_page_the_changelog_and_the_traceability_views_are_tables_with_
     by_epic = (docs / "implemented-by-epic.md").read_text()
     assert "| Epic | Element type | Element |" in by_epic and "| team-balance | features | [two-step-feature](features/two-step-feature.md) |" in by_epic
 
+    from veloiq_framework.documentation_workflow.documentation_site_tables import render_status_view, TableLinks
     status = (docs / "implementation-status-by-epic.md").read_text()
     assert "| Implemented | 1 |" in status and "| Partial | 1 |" in status and "| Planned | 1 |" in status
-    assert "| Epic | Element type | Element | Status | Detail |" in status
-    assert "| Partial | 1 of 2 requirements (1 marked by hand in Elsewhere) |" in status and "| Implemented | 0.1.0 |" in status and "| Planned | not implemented yet |" in status
+    # spec: list-unfinished-elements-apart :: One table for each implementation status
+    headings = [line for line in status.splitlines() if line.startswith("## ")]
+    assert headings == ["## Partially implemented", "## Planned", "## Implemented"]
+    shown = render_status_view("# S\n\n## e\n\n- features/a: Implemented in 1\n", TableLinks(), "x.md", [["e", "features", "[b](b.md)", "c", "0 of 1"]], 1)
+    assert shown.index("## Pending, not applied") < shown.index("## Implemented")
+    partial_table = status.split("## Partially implemented")[1].split("## Planned")[0]
+    assert "two-step-feature" in partial_table and "1 of 2 requirements (1 marked by hand in Elsewhere)" in partial_table
+    assert "other-feature" not in partial_table and "| Epic | Element type | Element | Detail | Missing |" in partial_table
+
+
+# spec: list-unfinished-elements-apart :: Name what is missing
+def test_missing_requirements_and_features_are_recorded_and_shown(tmp_path):
+    openspec = tmp_path / "openspec"
+    write_element(openspec, "capabilities", "a-capability", {"name": "a-capability"})
+    write_element(openspec, "features", "two-step-feature", {"name": "two-step-feature", "capability": "a-capability"}, TWO_REQUIREMENTS_BODY)
+    write_file(tmp_path / "backend" / "app" / "work.py", "# spec: two-step-feature :: First step\ndef first():\n    pass\n")
+    index_code_for_specifications(tmp_path)
+    assert read_element_front_matter(tmp_path, "features", "two-step-feature")["requirements-missing"] == ["Second step"]
+    assert read_element_front_matter(tmp_path, "capabilities", "a-capability")["features-missing"] == ["two-step-feature"]
+
+    write_file(openspec / "reverse-views" / "implementation-status-by-epic.md",
+               "# Status\n\nGenerated.\n\n## an-epic\n\n- features/two-step-feature: Partially implemented: 1 of 2 requirements\n")
+    stage_documentation_site(openspec, tmp_path / "build", "Demo")
+    status = (tmp_path / "build" / "docs" / "implementation-status-by-epic.md").read_text()
+    assert "Second step |" in status and "## Implemented" not in status and "## Planned" not in status
 
 
 def test_a_pipe_in_a_cell_does_not_split_the_row():

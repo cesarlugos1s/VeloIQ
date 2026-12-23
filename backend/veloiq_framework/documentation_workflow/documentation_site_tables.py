@@ -169,12 +169,15 @@ def split_status_label(label: str) -> tuple[str, str]:
     return label, ""
 
 
+# spec: list-unfinished-elements-apart :: One table for each implementation status
 # spec: show-elements-of-pending-changes :: Show pending elements on the status page
 # spec: browse-documentation-site-by-module :: Module on pages and tables
 # spec: show-pending-changes-in-status-summary :: Count pending elements in the status summary
 def render_status_view(text: str, links: TableLinks, page_path: str, pending_rows: list[list[str]] | None = None,
-                       pending_total: int = 0, element_modules: dict[str, list[str]] | None = None) -> str:
-    """The implementation status by epic: a summary of the statuses, then one row for each epic and element."""
+                       pending_total: int = 0, element_modules: dict[str, list[str]] | None = None,
+                       missing_by_element: dict[str, list[str]] | None = None) -> str:
+    """The implementation status by epic: a summary of the statuses, then one table for each status, with one row for each
+    epic and element. ``missing_by_element`` names the requirements or features each partially implemented element misses."""
     before, sections = _split_sections(text)
     rows: list[list[str]] = []
     counts: Counter = Counter()
@@ -201,19 +204,35 @@ def render_status_view(text: str, links: TableLinks, page_path: str, pending_row
         summary_rows.append(["Pending, not applied", str(pending_total)])
     # The wrapper tells site_tables.js that the counts get no search, sorting or filters.
     summary = f'<div class="site-summary-table" markdown="1">\n\n{_table(["Status", "Elements"], summary_rows)}\n\n</div>'
-    headers, pending_headers = ["Epic", "Element type", "Element", "Status", "Detail"], ["Epic", "Element type", "Element", "Change", "Tasks done"]
+    pending_headers = ["Epic", "Element type", "Element", "Change", "Tasks done"]
     if element_modules:
-        headers, pending_headers = ["Module", *headers], ["Module", *pending_headers]
-        rows = [[", ".join(element_modules.get(key, [])), *row] for key, row in zip(row_keys, rows)]
+        pending_headers = ["Module", *pending_headers]
         # A pending row names its element as a link: [name](page), after its element type.
         pending_rows = [[", ".join(element_modules.get(f"{row[1]}/{row[2][1:row[2].index(']')]}", [])), *row] for row in pending_rows or []]
-    if rows:
-        table = _table(headers, rows)
-    else:
-        table = "No applied element has a status yet; the elements of the pending changes are listed below." if pending_rows else "No element has a status yet."
+    sections = []
+    for heading, label in (("Partially implemented", PARTIAL_LABEL), ("Planned", PLANNED_LABEL), ("Implemented", IMPLEMENTED_LABEL), ("", None)):
+        # The last group holds a status this page does not know, so that no element is left out.
+        selected = [(key, row) for key, row in zip(row_keys, rows)
+                    if (row[3] == label if label else row[3] not in (PARTIAL_LABEL, PLANNED_LABEL, IMPLEMENTED_LABEL))]
+        if not selected:
+            continue
+        headers = ["Epic", "Element type", "Element", "Detail"]
+        cells = [[*row[:3], row[4]] for _key, row in selected]
+        if label == PARTIAL_LABEL:
+            headers = [*headers, "Missing"]
+            cells = [[*row, "; ".join((missing_by_element or {}).get(key, []))] for (key, _), row in zip(selected, cells)]
+        elif label is None:
+            headers, cells = ["Epic", "Element type", "Element", "Status", "Detail"], [row for _key, row in selected]
+        if element_modules:
+            headers = ["Module", *headers]
+            cells = [[", ".join(element_modules.get(key, [])), *row] for (key, _), row in zip(selected, cells)]
+        sections.append(f"## {heading or 'Other'}\n\n{_table(headers, cells)}")
+    if not sections:
+        sections.append("No applied element has a status yet; the elements of the pending changes are listed above." if pending_rows else "No element has a status yet.")
     if pending_rows:
-        table += "\n\n## Pending, not applied\n\n" + _table(pending_headers, pending_rows)
-    return f"{intro}\n\n{summary}\n\n{table}\n" + ("\n" + "\n".join(unparsed) + "\n" if unparsed else "")
+        sections.insert(0, "## Pending, not applied\n\n" + _table(pending_headers, pending_rows))
+    body = "\n\n".join(sections)
+    return f"{intro}\n\n{summary}\n\n{body}\n" + ("\n" + "\n".join(unparsed) + "\n" if unparsed else "")
 
 
 TABLE_RENDERERS = {

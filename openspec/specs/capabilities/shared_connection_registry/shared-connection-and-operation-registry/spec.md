@@ -15,6 +15,8 @@ origin:
 implementation-status: partial
 features-implemented: 8
 features-total: 9
+features-missing:
+- manage-connections-with-secrets-and-a-connection-test
 ---
 # capabilities/shared_connection_registry/shared-connection-and-operation-registry Specification
 

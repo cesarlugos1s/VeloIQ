@@ -21,6 +21,8 @@ implemented-by:
 implementation-status: partial
 requirements-implemented: 1
 requirements-total: 2
+requirements-missing:
+- Stages of one element
 ---
 # features/show-the-change-of-each-requirement-on-element-pages Specification
 

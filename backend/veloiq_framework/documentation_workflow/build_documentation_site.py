@@ -884,6 +884,7 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
     features_of_capability = _features_by_capability(openspec_folder)
     entities = _load_entity_definitions(specifications_root)
     navigation: list[str] = ["  - Home: index.md"]
+    missing_by_element: dict[str, list[str]] = {}
     home_rows: list[tuple[str, int, Counter]] = []
     pending_counts: dict[str, int] = {}
     table_links = TableLinks(
@@ -909,6 +910,9 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
             front_matter, body_text = split_front_matter((element_folder / SPECIFICATION_FILE_NAME).read_text(encoding="utf-8"))
             if front_matter.get("implementation-status") in STATUS_LABEL_OF_VALUE:
                 status_counts[STATUS_LABEL_OF_VALUE[front_matter["implementation-status"]]] += 1
+            missing = front_matter.get("requirements-missing") or front_matter.get("features-missing")
+            if missing:
+                missing_by_element[f"{element_type}/{element_folder.name}"] = [str(name) for name in missing]
             page = docs_folder / element_type / f"{element_folder.name}.md"
             page.parent.mkdir(parents=True, exist_ok=True)
             page_path = f"{element_type}/{element_folder.name}.md"
@@ -954,7 +958,7 @@ def stage_documentation_site(openspec_folder: Path, staging_folder: Path, site_n
                 (docs_folder / view_file.name).write_text(render_status_view(
                     view_file.read_text(encoding="utf-8"), table_links, view_file.name,
                     _pending_status_rows(pending_elements, links, view_file.name), pending_total,
-                    modules_by_element_key), encoding="utf-8")
+                    modules_by_element_key, missing_by_element), encoding="utf-8")
             elif view_file.stem in TABLE_RENDERERS:
                 (docs_folder / view_file.name).write_text(TABLE_RENDERERS[view_file.stem](view_file.read_text(encoding="utf-8"), table_links, view_file.name,
                                                                                   modules_by_element_key), encoding="utf-8")

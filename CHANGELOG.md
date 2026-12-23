@@ -4,6 +4,11 @@ All notable changes to **veloiq-framework** and **@juicemantics/veloiq-ui** are 
 
 ## [Unreleased]
 
+### Changed
+
+- The implementation status page of the documentation site has separate tables for partially implemented, planned, implemented and
+  pending elements. The partially implemented ones name the missing requirements or features (run `index-code` once to record them).
+
 ### Fixed
 
 - `veloiq docs spec index-code` no longer drops `# spec:` markers silently. A marker is also read above a decorator of several lines,

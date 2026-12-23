@@ -2,6 +2,8 @@
 
 ## unreleased
 
+- show-pending-elements-first-on-the-status-page (2026-12-22): modified features/list-unfinished-elements-apart
+- list-unfinished-elements-apart-on-the-status-page (2026-12-22): added features/list-unfinished-elements-apart
 - report-and-read-every-code-marker (2026-12-22): added capabilities/compute-implementation-status-from-code, features/read-a-code-marker-wherever-it-is-written, features/report-a-code-marker-that-cannot-be-read
 - show-file-path-when-edit-button-is-clicked (2026-12-15): modified features/open-specification-in-editor-from-site-page
 - open-wsl-fallback-link-in-windows (2026-12-15): modified features/configure-specification-editor-link

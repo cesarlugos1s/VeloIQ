@@ -175,7 +175,7 @@ def resolve_prerequisites(change_folder: Path, delta: DeltaElement) -> tuple[lis
 
 BOOKKEEPING_KEYS = ("created", "created-in-version", "last-changed", "last-changed-in-version", "origin", "requires", "prerequisites", "implemented-by",
                    "implementation-status", "requirements-implemented", "requirements-total", "features-implemented",
-                   "features-total", "implemented-in-version")
+                   "features-total", "requirements-missing", "features-missing", "implemented-in-version")
 
 
 def _in_reading_order(front_matter: dict[str, Any]) -> dict[str, Any]:

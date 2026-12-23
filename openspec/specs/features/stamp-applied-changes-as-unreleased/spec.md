@@ -20,6 +20,8 @@ implemented-by:
 implementation-status: partial
 requirements-implemented: 1
 requirements-total: 2
+requirements-missing:
+- Stamp the named Product Version
 ---
 # features/stamp-applied-changes-as-unreleased Specification
 
