@@ -2,6 +2,7 @@
 
 ## unreleased
 
+- list-all-values-of-categorical-columns-in-pages (2026-12-25): modified features/count-values-of-categorical-columns-in-analyze-statistics
 - count-values-of-categorical-columns-with-many-values (2026-12-24): added capabilities/analyze-records-of-a-view, features/count-values-of-categorical-columns-in-analyze-statistics
 - show-pending-elements-first-on-the-status-page (2026-12-22): modified features/list-unfinished-elements-apart
 - list-unfinished-elements-apart-on-the-status-page (2026-12-22): added features/list-unfinished-elements-apart

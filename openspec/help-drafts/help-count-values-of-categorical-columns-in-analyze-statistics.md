@@ -10,7 +10,7 @@ Count the values of each categorical column in the statistics of the Analyze sec
 
 ## Every value of a column with few values
 
-A categorical column, including a reference column counted by the name of the record, with fewer than 20 different values SHALL list the count of each value, the highest count first.
+A categorical column, including a reference column counted by the name of the record, with at most 1,000 different values SHALL list the count of each value, the highest count first.
 
 **Few values**
 
@@ -19,12 +19,12 @@ A categorical column, including a reference column counted by the name of the re
 
 ## Most frequent values of a column with many values
 
-A categorical column with 20 or more different values SHALL list its 4 values with the highest counts, followed by one "Others" row with the total count of all the other values.
+A categorical column with more than 1,000 different values SHALL list its 1,000 values with the highest counts, followed by one "Others" row with the total count of all the other values.
 
 **Many values**
 
-- **WHEN** a column has 25 different values in 42 records
-- **THEN** it lists 4 values and "Others", and the counts add up to 42
+- **WHEN** a column has 1,200 different values in 1,500 records
+- **THEN** it lists 1,000 values and "Others", and the counts add up to 1,500
 
 ## Same counts wherever the statistics are made
 
@@ -32,8 +32,17 @@ The browser, the server aggregation used for large lists and the PDF of the stat
 
 **Large list**
 
-- **WHEN** the records are aggregated by the server and a column has more than 200 different values
-- **THEN** it lists 4 values and "Others"
+- **WHEN** the records are aggregated by the server and a column has more than 1,000 different values
+- **THEN** it lists 1,000 values and "Others"
+
+## Pages of value counts
+
+A table of value counts in the Analyze section SHALL show its rows in pages of 10.
+
+**Second page**
+
+- **WHEN** a column has 25 different values and the user opens the second page
+- **THEN** the 11th to 20th values are shown
 
 ## Actions
 

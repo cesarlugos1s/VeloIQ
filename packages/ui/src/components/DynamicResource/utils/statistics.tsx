@@ -2,7 +2,7 @@ import React from "react";
 import type { FieldDef } from "../types";
 import { escapeHtml, formatNumberValue, formatDateValue } from "./formatting";
 import { summarizeValues } from "../analysis/aggregation";
-import { buildCategoricalBreakdown, type CategoricalBreakdownEntry } from "./categoricalBreakdown";
+import type { CategoricalBreakdownEntry } from "./categoricalBreakdown";
 
 const _ = (((window as any)._ as ((text: string) => string) | undefined) || ((text: string) => text));
 
@@ -104,12 +104,12 @@ export const buildStatsHtml = (statsSummary: { numericStats: any[]; categoricalS
     `;
 };
 
-/** The statistics list every value of a categorical column below this many different values. */
-export const STATS_DISTINCT_VALUES_LIMIT = 20;
+/** The statistics list every value of a categorical column up to this many different values. */
+export const STATS_DISTINCT_VALUES_LIMIT = 1000;
 
 /**
- * The value counts of one categorical column in the statistics: every value below the limit, the highest
- * count first; from the limit on, the most frequent values and one "Others" row.
+ * The value counts of one categorical column in the statistics: every value, the highest count first; above
+ * the limit, the most frequent values and one "Others" row.
  *
  * @param counts count of each value.
  * @param uncounted records of values that are not in `counts`, because the server sent only the most frequent.
@@ -117,16 +117,12 @@ export const STATS_DISTINCT_VALUES_LIMIT = 20;
 // spec: count-values-of-categorical-columns-in-analyze-statistics :: Every value of a column with few values
 // spec: count-values-of-categorical-columns-in-analyze-statistics :: Most frequent values of a column with many values
 export const buildStatsCounts = (counts: Map<string, number>, uncounted: number = 0): CategoricalBreakdownEntry[] => {
-    if (uncounted === 0 && counts.size < STATS_DISTINCT_VALUES_LIMIT) {
-        return Array.from(counts.entries())
-            .map(([value, count]) => ({ value, count }))
-            .sort((a, b) => b.count - a.count);
-    }
-    const rows = buildCategoricalBreakdown(counts, _("Others"));
-    if (uncounted === 0) return rows;
-    const others = rows.find((row) => row.isOthers);
-    const shown = rows.filter((row) => !row.isOthers);
-    return [...shown, { value: _("Others"), count: (others?.count || 0) + uncounted, isOthers: true }];
+    const rows: CategoricalBreakdownEntry[] = Array.from(counts.entries())
+        .map(([value, count]) => ({ value, count }))
+        .sort((a, b) => b.count - a.count);
+    const others = rows.slice(STATS_DISTINCT_VALUES_LIMIT).reduce((total, row) => total + row.count, uncounted);
+    const shown = rows.slice(0, STATS_DISTINCT_VALUES_LIMIT);
+    return others > 0 ? [...shown, { value: _("Others"), count: others, isOthers: true }] : shown;
 };
 
 // spec: analyze-records-of-a-view :: Statistics of the records

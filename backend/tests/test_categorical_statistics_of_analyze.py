@@ -7,12 +7,12 @@ def _stats(names):
                            pk_field=None, category_keys=[], series_keys=[], stats_keys=["name"])["stats"]
 
 
-def test_every_value_is_counted_up_to_the_limit_of_the_response():
-    stats = _stats([str(number) for number in range(200)])
-    assert len(stats["categorical"]["name"]) == 200 and stats["categorical_others"] == {}
+def test_every_value_is_counted_up_to_the_limit():
+    stats = _stats([str(number) for number in range(1000)])
+    assert len(stats["categorical"]["name"]) == 1000 and stats["categorical_others"] == {}
 
 
 def test_above_it_only_the_most_frequent_are_sent_with_the_total_of_the_others():
-    stats = _stats([str(number) for number in range(300)] + ["7", "7"])
+    stats = _stats([str(number) for number in range(1200)] + ["7", "7"])
     assert stats["categorical"]["name"][0] == ["7", 3]
-    assert len(stats["categorical"]["name"]) == 4 and stats["categorical_others"] == {"name": 296}
+    assert len(stats["categorical"]["name"]) == 1000 and stats["categorical_others"] == {"name": 200}

@@ -462,7 +462,8 @@ export const AnalyzePanel: React.FC<AnalyzePanelProps> = ({
                                                     <Table
                                                         dataSource={field.counts}
                                                         size="small"
-                                                        pagination={false}
+                                                        // spec: count-values-of-categorical-columns-in-analyze-statistics :: Pages of value counts
+                                                        pagination={{ defaultPageSize: 10, hideOnSinglePage: true, size: "small" }}
                                                         // A value may itself read "Others".
                                                         rowKey={(row) => `${row.isOthers ? "others" : "value"}:${row.value}`}
                                                     >

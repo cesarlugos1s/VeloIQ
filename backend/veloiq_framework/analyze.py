@@ -30,9 +30,9 @@ from veloiq_framework.utils.views_utils import (
 
 # Synthetic series that counts rows (the frontend's COUNT_SERIES_KEY).
 COUNT_SERIES_KEY = "__count__"
-# Statistics list every value of a categorical column below this many distinct values, and from it on the
-# most frequent values and an "Others" row (the frontend's buildStatsCounts rule).
-MAX_DISTINCT_CATEGORICAL_STATS = 20
+# The statistics list every value of a categorical column up to this many different values; above it, the most
+# frequent ones and an "Others" row (the frontend's buildStatsCounts rule).
+MAX_DISTINCT_CATEGORICAL_STATS = 1000
 
 
 def js_text(value: Any) -> str:
@@ -147,7 +147,7 @@ def jm_analyze_rows(rows: List[dict], *, fields: List[dict], pk_field: Optional[
         tied groups by label; defaults to the referenced record's title or the value's text.
     :return: dict with ``total_rows``, ``groups`` (``key``: raw category values, ``values``:
         summaries by series key), ``sample_rows``, ``stats`` (``numeric``: summaries by field,
-        ``categorical``: raw value counts by field; a field with more than 200 different values has only
+        ``categorical``: raw value counts by field; a field with more than 1,000 different values has only
         its highest counts there, and the total of the others in ``categorical_others``) and
         ``reference_titles``.
     """
@@ -229,10 +229,10 @@ def jm_analyze_rows(rows: List[dict], *, fields: List[dict], pk_field: Optional[
                 entry[1] += 1
             entries = [[value, count] for value, count in counts.values()]
             # spec: count-values-of-categorical-columns-in-analyze-statistics :: Most frequent values of a column with many values
-            if len(entries) > 10 * MAX_DISTINCT_CATEGORICAL_STATS:
+            if len(entries) > MAX_DISTINCT_CATEGORICAL_STATS:
                 # Too many to send: only those shown, and the total of the others.
                 entries.sort(key=lambda entry: entry[1], reverse=True)
-                shown = entries[:CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD - 1]
+                shown = entries[:MAX_DISTINCT_CATEGORICAL_STATS]
                 categorical_others[key] = sum(entry[1] for entry in entries) - sum(entry[1] for entry in shown)
                 entries = shown
             categorical_stats[key] = entries

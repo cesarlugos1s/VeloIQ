@@ -6753,16 +6753,6 @@ var aggregateChartData = ({
   const filteredRawRows = data.filter((record) => allowedGroupKeys.has(groupLabelOf(record)));
   return { groups, seriesKeys, seriesLabels, filteredRawRows };
 };
-
-// src/components/DynamicResource/utils/categoricalBreakdown.ts
-var CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD = 5;
-var buildCategoricalBreakdown = (counts, othersLabel, threshold = CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD) => {
-  const sorted = Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
-  if (sorted.length < threshold) return sorted;
-  const shown = sorted.slice(0, threshold - 1);
-  const othersCount = sorted.slice(threshold - 1).reduce((sum, entry) => sum + entry.count, 0);
-  return [...shown, { value: othersLabel, count: othersCount, isOthers: true }];
-};
 var _25 = window._ || ((text) => text);
 var openPdfWindow = (title, bodyHtml) => {
   const pdfWindow = window.open("", "_blank", "width=960,height=720");
@@ -6850,16 +6840,12 @@ var buildStatsHtml = (statsSummary) => {
         ${categoricalSection}
     `;
 };
-var STATS_DISTINCT_VALUES_LIMIT = 20;
+var STATS_DISTINCT_VALUES_LIMIT = 1e3;
 var buildStatsCounts = (counts, uncounted = 0) => {
-  if (uncounted === 0 && counts.size < STATS_DISTINCT_VALUES_LIMIT) {
-    return Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
-  }
-  const rows = buildCategoricalBreakdown(counts, _25("Others"));
-  if (uncounted === 0) return rows;
-  const others = rows.find((row) => row.isOthers);
-  const shown = rows.filter((row) => !row.isOthers);
-  return [...shown, { value: _25("Others"), count: (others?.count || 0) + uncounted, isOthers: true }];
+  const rows = Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
+  const others = rows.slice(STATS_DISTINCT_VALUES_LIMIT).reduce((total, row) => total + row.count, uncounted);
+  const shown = rows.slice(0, STATS_DISTINCT_VALUES_LIMIT);
+  return others > 0 ? [...shown, { value: _25("Others"), count: others, isOthers: true }] : shown;
 };
 var buildStatsSummary = (rows, fields, labelCache) => {
   const numericStats = [];
@@ -7012,6 +6998,16 @@ var TotalsDetailsCard = ({ title, tone, children }) => /* @__PURE__ */ jsxRuntim
   }
 );
 var CategoricalCardBody = ({ tone, breakdown, value }) => breakdown && breakdown.length > 0 ? /* @__PURE__ */ jsxRuntime.jsx("div", { style: { display: "grid", gap: 4 }, children: breakdown.map((entry) => /* @__PURE__ */ jsxRuntime.jsx("div", { style: { fontSize: 12, color: tone.bodyText ?? tone.text, fontWeight: 400, textAlign: "center" }, children: `${entry.value}: ${formatNumberValue(entry.count)}` }, entry.value)) }) : /* @__PURE__ */ jsxRuntime.jsx("div", { style: { fontSize: 24, fontWeight: 400, color: tone.bodyText ?? tone.text, textAlign: "center" }, children: formatNumberValue(value ?? 0) });
+
+// src/components/DynamicResource/utils/categoricalBreakdown.ts
+var CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD = 5;
+var buildCategoricalBreakdown = (counts, othersLabel, threshold = CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD) => {
+  const sorted = Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
+  if (sorted.length < threshold) return sorted;
+  const shown = sorted.slice(0, threshold - 1);
+  const othersCount = sorted.slice(threshold - 1).reduce((sum, entry) => sum + entry.count, 0);
+  return [...shown, { value: othersLabel, count: othersCount, isOthers: true }];
+};
 var PrimaryShowContext = React6__default.default.createContext(null);
 
 // src/components/DynamicResource/utils/navigation.ts
@@ -9459,7 +9455,7 @@ var AnalyzePanel = ({
                                 {
                                   dataSource: field.counts,
                                   size: "small",
-                                  pagination: false,
+                                  pagination: { defaultPageSize: 10, hideOnSinglePage: true, size: "small" },
                                   rowKey: (row) => `${row.isOthers ? "others" : "value"}:${row.value}`,
                                   children: [
                                     /* @__PURE__ */ jsxRuntime.jsx(antd.Table.Column, { title: _35("Value"), dataIndex: "value", onHeaderCell: () => ({ style: statsHeaderStyle }) }, "value"),
