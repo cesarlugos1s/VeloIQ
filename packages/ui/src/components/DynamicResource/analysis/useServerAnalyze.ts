@@ -22,6 +22,7 @@ export interface ServerAnalyzeResult {
     stats: {
         numeric: Record<string, { sum: number | null; avg: number | null; min: number | null; max: number | null; stddev: number | null }>;
         categorical: Record<string, Array<[any, number]>>;
+        categorical_others?: Record<string, number>;
     };
     /** Titles of referenced records, by field key then id. */
     reference_titles: Record<string, Record<string, string>>;

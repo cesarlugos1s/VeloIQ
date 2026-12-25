@@ -2,6 +2,7 @@
 
 ## unreleased
 
+- count-values-of-categorical-columns-with-many-values (2026-12-24): added capabilities/analyze-records-of-a-view, features/count-values-of-categorical-columns-in-analyze-statistics
 - show-pending-elements-first-on-the-status-page (2026-12-22): modified features/list-unfinished-elements-apart
 - list-unfinished-elements-apart-on-the-status-page (2026-12-22): added features/list-unfinished-elements-apart
 - report-and-read-every-code-marker (2026-12-22): added capabilities/compute-implementation-status-from-code, features/read-a-code-marker-wherever-it-is-written, features/report-a-code-marker-that-cannot-be-read

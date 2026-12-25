@@ -997,7 +997,7 @@ msgstr ""
 msgid "Numeric columns"
 msgstr ""
 
-msgid "Categorical columns (distinct < 20)"
+msgid "Categorical columns"
 msgstr ""
 
 msgid "filtered by"

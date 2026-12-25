@@ -1,0 +1,5 @@
+schema: veloiq-docs
+created: 2026-12-24
+affected_areas:
+- ui
+x-priority: high

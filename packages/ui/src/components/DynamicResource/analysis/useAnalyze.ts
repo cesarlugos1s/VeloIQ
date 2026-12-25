@@ -3,7 +3,7 @@ import { message } from "antd";
 import { authenticatedFetch } from "../../../utils/authenticatedFetch";
 import type { FieldDef, ModelDef } from "../types";
 import { escapeHtml, formatDateTimeValue, formatDateValue, formatTimeValue } from "../utils/formatting";
-import { buildStatsHtml, buildStatsSummary, openPdfWindow } from "../utils/statistics";
+import { buildStatsCounts, buildStatsHtml, buildStatsSummary, openPdfWindow } from "../utils/statistics";
 import { isPkField } from "../utils/model";
 import { normalizeViewName } from "../utils/viewConfig";
 import { getPlotly } from "../../../utils/plotlyLoader";
@@ -447,6 +447,7 @@ export const useAnalyzeResults = (
         return parts.filter(Boolean).join(CATEGORY_LABEL_SEPARATOR);
     }, [categoryField1, categoryField2, categoryField3, model.fields, model.label, model.name]);
 
+    // spec: count-values-of-categorical-columns-in-analyze-statistics :: Same counts wherever the statistics are made
     const statsSummary = useMemo(() => {
         if (!serverResult) return buildStatsSummary(rows, statsFields, labelCache);
         // The server's statistics, labelled like buildStatsSummary labels browser rows.
@@ -464,10 +465,10 @@ export const useAnalyzeResults = (
                 return {
                     key: field.key,
                     label: field.label,
-                    counts: Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count),
+                    counts: buildStatsCounts(counts, serverResult.stats.categorical_others?.[field.key] || 0),
                 };
             })
-            .filter((stat) => stat.counts.length > 0 && stat.counts.length < 20);
+            .filter((stat) => stat.counts.length > 0);
         return { numericStats, categoricalStats };
     }, [serverResult, rows, statsFields, labelCache, formatCategoryValue]);
 

@@ -6725,6 +6725,16 @@ var aggregateChartData = ({
   const filteredRawRows = data.filter((record) => allowedGroupKeys.has(groupLabelOf(record)));
   return { groups, seriesKeys, seriesLabels, filteredRawRows };
 };
+
+// src/components/DynamicResource/utils/categoricalBreakdown.ts
+var CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD = 5;
+var buildCategoricalBreakdown = (counts, othersLabel, threshold = CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD) => {
+  const sorted = Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
+  if (sorted.length < threshold) return sorted;
+  const shown = sorted.slice(0, threshold - 1);
+  const othersCount = sorted.slice(threshold - 1).reduce((sum, entry) => sum + entry.count, 0);
+  return [...shown, { value: othersLabel, count: othersCount, isOthers: true }];
+};
 var _25 = window._ || ((text) => text);
 var openPdfWindow = (title, bodyHtml) => {
   const pdfWindow = window.open("", "_blank", "width=960,height=720");
@@ -6812,6 +6822,17 @@ var buildStatsHtml = (statsSummary) => {
         ${categoricalSection}
     `;
 };
+var STATS_DISTINCT_VALUES_LIMIT = 20;
+var buildStatsCounts = (counts, uncounted = 0) => {
+  if (uncounted === 0 && counts.size < STATS_DISTINCT_VALUES_LIMIT) {
+    return Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
+  }
+  const rows = buildCategoricalBreakdown(counts, _25("Others"));
+  if (uncounted === 0) return rows;
+  const others = rows.find((row) => row.isOthers);
+  const shown = rows.filter((row) => !row.isOthers);
+  return [...shown, { value: _25("Others"), count: (others?.count || 0) + uncounted, isOthers: true }];
+};
 var buildStatsSummary = (rows, fields, labelCache) => {
   const numericStats = [];
   const categoricalStats = [];
@@ -6865,11 +6886,11 @@ var buildStatsSummary = (rows, fields, labelCache) => {
       const value = formatCategoricalValue(field, raw);
       counts.set(value, (counts.get(value) || 0) + 1);
     });
-    if (counts.size === 0 || counts.size >= 20) return;
+    if (counts.size === 0) return;
     categoricalStats.push({
       key: field.key,
       label: field.label,
-      counts: Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count)
+      counts: buildStatsCounts(counts)
     });
   });
   return { numericStats, categoricalStats };
@@ -6963,16 +6984,6 @@ var TotalsDetailsCard = ({ title, tone, children }) => /* @__PURE__ */ jsxs(
   }
 );
 var CategoricalCardBody = ({ tone, breakdown, value }) => breakdown && breakdown.length > 0 ? /* @__PURE__ */ jsx("div", { style: { display: "grid", gap: 4 }, children: breakdown.map((entry) => /* @__PURE__ */ jsx("div", { style: { fontSize: 12, color: tone.bodyText ?? tone.text, fontWeight: 400, textAlign: "center" }, children: `${entry.value}: ${formatNumberValue(entry.count)}` }, entry.value)) }) : /* @__PURE__ */ jsx("div", { style: { fontSize: 24, fontWeight: 400, color: tone.bodyText ?? tone.text, textAlign: "center" }, children: formatNumberValue(value ?? 0) });
-
-// src/components/DynamicResource/utils/categoricalBreakdown.ts
-var CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD = 5;
-var buildCategoricalBreakdown = (counts, othersLabel, threshold = CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD) => {
-  const sorted = Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
-  if (sorted.length < threshold) return sorted;
-  const shown = sorted.slice(0, threshold - 1);
-  const othersCount = sorted.slice(threshold - 1).reduce((sum, entry) => sum + entry.count, 0);
-  return [...shown, { value: othersLabel, count: othersCount, isOthers: true }];
-};
 var PrimaryShowContext = React6.createContext(null);
 
 // src/components/DynamicResource/utils/navigation.ts
@@ -9412,7 +9423,7 @@ var AnalyzePanel = ({
                         items: [
                           {
                             key: "categorical-columns",
-                            label: /* @__PURE__ */ jsx("span", { style: statsTitleStyle, children: _35("Categorical columns (distinct < 20)") }),
+                            label: /* @__PURE__ */ jsx("span", { style: statsTitleStyle, children: _35("Categorical columns") }),
                             children: statsSummary.categoricalStats.map((field) => /* @__PURE__ */ jsxs("div", { style: { marginBottom: 12 }, children: [
                               /* @__PURE__ */ jsx("div", { style: { fontWeight: 600, marginBottom: 4 }, children: /* @__PURE__ */ jsx("span", { style: statsLabelStyle, children: field.label }) }),
                               /* @__PURE__ */ jsxs(
@@ -9421,7 +9432,7 @@ var AnalyzePanel = ({
                                   dataSource: field.counts,
                                   size: "small",
                                   pagination: false,
-                                  rowKey: (row) => row.value,
+                                  rowKey: (row) => `${row.isOthers ? "others" : "value"}:${row.value}`,
                                   children: [
                                     /* @__PURE__ */ jsx(Table.Column, { title: _35("Value"), dataIndex: "value", onHeaderCell: () => ({ style: statsHeaderStyle }) }, "value"),
                                     /* @__PURE__ */ jsx(
@@ -9834,9 +9845,9 @@ var useAnalyzeResults = (settings, { rows, statsFields, labelCache: pageLabelCac
       return {
         key: field.key,
         label: field.label,
-        counts: Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count)
+        counts: buildStatsCounts(counts, serverResult.stats.categorical_others?.[field.key] || 0)
       };
-    }).filter((stat) => stat.counts.length > 0 && stat.counts.length < 20);
+    }).filter((stat) => stat.counts.length > 0);
     return { numericStats, categoricalStats };
   }, [serverResult, rows, statsFields, labelCache, formatCategoryValue]);
   const statsNumericMaxes = useMemo(() => {

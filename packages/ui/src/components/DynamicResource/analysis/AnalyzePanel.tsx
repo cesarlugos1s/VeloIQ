@@ -453,7 +453,7 @@ export const AnalyzePanel: React.FC<AnalyzePanelProps> = ({
                                     items={[
                                         {
                                             key: "categorical-columns",
-                                            label: <span style={statsTitleStyle}>{_("Categorical columns (distinct < 20)")}</span>,
+                                            label: <span style={statsTitleStyle}>{_("Categorical columns")}</span>,
                                             children: statsSummary.categoricalStats.map((field) => (
                                                 <div key={field.key} style={{ marginBottom: 12 }}>
                                                     <div style={{ fontWeight: 600, marginBottom: 4 }}>
@@ -463,7 +463,8 @@ export const AnalyzePanel: React.FC<AnalyzePanelProps> = ({
                                                         dataSource={field.counts}
                                                         size="small"
                                                         pagination={false}
-                                                        rowKey={(row) => row.value}
+                                                        // A value may itself read "Others".
+                                                        rowKey={(row) => `${row.isOthers ? "others" : "value"}:${row.value}`}
                                                     >
                                                         <Table.Column title={_("Value")} dataIndex="value" key="value" onHeaderCell={() => ({ style: statsHeaderStyle })} />
                                                         <Table.Column

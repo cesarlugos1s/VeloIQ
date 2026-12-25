@@ -996,8 +996,8 @@ msgstr "Exportar estadísticas PDF"
 msgid "Numeric columns"
 msgstr "Columnas numéricas"
 
-msgid "Categorical columns (distinct < 20)"
-msgstr "Columnas categóricas (distintas < 20)"
+msgid "Categorical columns"
+msgstr "Columnas categóricas"
 
 msgid "filtered by"
 msgstr "filtrado por"

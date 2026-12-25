@@ -30,8 +30,8 @@ from veloiq_framework.utils.views_utils import (
 
 # Synthetic series that counts rows (the frontend's COUNT_SERIES_KEY).
 COUNT_SERIES_KEY = "__count__"
-# Statistics list categorical value counts only below this many distinct values
-# (the frontend's buildStatsSummary rule).
+# Statistics list every value of a categorical column below this many distinct values, and from it on the
+# most frequent values and an "Others" row (the frontend's buildStatsCounts rule).
 MAX_DISTINCT_CATEGORICAL_STATS = 20
 
 
@@ -147,7 +147,9 @@ def jm_analyze_rows(rows: List[dict], *, fields: List[dict], pk_field: Optional[
         tied groups by label; defaults to the referenced record's title or the value's text.
     :return: dict with ``total_rows``, ``groups`` (``key``: raw category values, ``values``:
         summaries by series key), ``sample_rows``, ``stats`` (``numeric``: summaries by field,
-        ``categorical``: raw value counts by field) and ``reference_titles``.
+        ``categorical``: raw value counts by field; a field with more than 200 different values has only
+        its highest counts there, and the total of the others in ``categorical_others``) and
+        ``reference_titles``.
     """
     reference_titles = reference_titles or {}
     fields_by_key = {field["key"]: field for field in fields}
@@ -209,7 +211,7 @@ def jm_analyze_rows(rows: List[dict], *, fields: List[dict], pk_field: Optional[
     sample_rows = [{column: rows[index].get(column) for column in sample_columns}
                    for index in _evenly_spaced(kept_rows, sample_size)]
 
-    numeric_stats, categorical_stats = {}, {}
+    numeric_stats, categorical_stats, categorical_others = {}, {}, {}
     for key in stats_keys:
         field = fields_by_key.get(key)
         if not field:
@@ -225,16 +227,22 @@ def jm_analyze_rows(rows: List[dict], *, fields: List[dict], pk_field: Optional[
                 value = row.get(key)
                 entry = counts.setdefault(js_text(value) if value is not None else "\x00null", [value, 0])
                 entry[1] += 1
-                if len(counts) > 10 * MAX_DISTINCT_CATEGORICAL_STATS:
-                    break
-            if len(counts) <= 10 * MAX_DISTINCT_CATEGORICAL_STATS:
-                categorical_stats[key] = [[value, count] for value, count in counts.values()]
+            entries = [[value, count] for value, count in counts.values()]
+            # spec: count-values-of-categorical-columns-in-analyze-statistics :: Most frequent values of a column with many values
+            if len(entries) > 10 * MAX_DISTINCT_CATEGORICAL_STATS:
+                # Too many to send: only those shown, and the total of the others.
+                entries.sort(key=lambda entry: entry[1], reverse=True)
+                shown = entries[:CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD - 1]
+                categorical_others[key] = sum(entry[1] for entry in entries) - sum(entry[1] for entry in shown)
+                entries = shown
+            categorical_stats[key] = entries
 
     return {
         "total_rows": len(rows),
         "groups": [{"key": group["key"], "values": group["values"]} for group in summarized],
         "sample_rows": sample_rows,
-        "stats": {"numeric": numeric_stats, "categorical": categorical_stats},
+        "stats": {"numeric": numeric_stats, "categorical": categorical_stats,
+                  "categorical_others": categorical_others},
         "reference_titles": reference_titles,
     }
 

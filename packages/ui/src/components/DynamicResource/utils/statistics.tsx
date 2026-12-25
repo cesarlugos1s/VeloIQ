@@ -2,6 +2,7 @@ import React from "react";
 import type { FieldDef } from "../types";
 import { escapeHtml, formatNumberValue, formatDateValue } from "./formatting";
 import { summarizeValues } from "../analysis/aggregation";
+import { buildCategoricalBreakdown, type CategoricalBreakdownEntry } from "./categoricalBreakdown";
 
 const _ = (((window as any)._ as ((text: string) => string) | undefined) || ((text: string) => text));
 
@@ -103,6 +104,32 @@ export const buildStatsHtml = (statsSummary: { numericStats: any[]; categoricalS
     `;
 };
 
+/** The statistics list every value of a categorical column below this many different values. */
+export const STATS_DISTINCT_VALUES_LIMIT = 20;
+
+/**
+ * The value counts of one categorical column in the statistics: every value below the limit, the highest
+ * count first; from the limit on, the most frequent values and one "Others" row.
+ *
+ * @param counts count of each value.
+ * @param uncounted records of values that are not in `counts`, because the server sent only the most frequent.
+ */
+// spec: count-values-of-categorical-columns-in-analyze-statistics :: Every value of a column with few values
+// spec: count-values-of-categorical-columns-in-analyze-statistics :: Most frequent values of a column with many values
+export const buildStatsCounts = (counts: Map<string, number>, uncounted: number = 0): CategoricalBreakdownEntry[] => {
+    if (uncounted === 0 && counts.size < STATS_DISTINCT_VALUES_LIMIT) {
+        return Array.from(counts.entries())
+            .map(([value, count]) => ({ value, count }))
+            .sort((a, b) => b.count - a.count);
+    }
+    const rows = buildCategoricalBreakdown(counts, _("Others"));
+    if (uncounted === 0) return rows;
+    const others = rows.find((row) => row.isOthers);
+    const shown = rows.filter((row) => !row.isOthers);
+    return [...shown, { value: _("Others"), count: (others?.count || 0) + uncounted, isOthers: true }];
+};
+
+// spec: analyze-records-of-a-view :: Statistics of the records
 export const buildStatsSummary = (
     rows: any[],
     fields: FieldDef[],
@@ -120,7 +147,7 @@ export const buildStatsSummary = (
     const categoricalStats: Array<{
         key: string;
         label: string;
-        counts: Array<{ value: string; count: number }>;
+        counts: CategoricalBreakdownEntry[];
     }> = [];
 
     const formatCategoricalValue = (field: FieldDef, raw: any) => {
@@ -186,13 +213,11 @@ export const buildStatsSummary = (
             const value = formatCategoricalValue(field, raw);
             counts.set(value, (counts.get(value) || 0) + 1);
         });
-        if (counts.size === 0 || counts.size >= 20) return;
+        if (counts.size === 0) return;
         categoricalStats.push({
             key: field.key,
             label: field.label,
-            counts: Array.from(counts.entries())
-                .map(([value, count]) => ({ value, count }))
-                .sort((a, b) => b.count - a.count),
+            counts: buildStatsCounts(counts),
         });
     });
 
