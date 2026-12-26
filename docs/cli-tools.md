@@ -98,6 +98,9 @@ veloiq db migrate -m "describe change"
 veloiq db upgrade
 ```
 
+Read the generated migration before upgrading. `veloiq db migrate` takes drops of `veloiq_*` tables out of it and names them:
+they mean that `backend/alembic/env.py` does not import every framework model. Other unexpected drops are left for you to delete.
+
 ### Add Field options
 
 | Input | CLI flag | Notes |

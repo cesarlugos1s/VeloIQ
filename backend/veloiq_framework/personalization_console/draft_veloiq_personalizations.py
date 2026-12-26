@@ -298,9 +298,16 @@ def _preferences() -> tuple:
 
 
 def _write_preferences(path, data: dict) -> None:
+    from veloiq_framework.personalization_console import veloiq_personalization_element_providers as providers
+    from veloiq_framework.personalization_console.record_veloiq_personalization_revisions import (
+        record_view_preference_changes,
+    )
+
+    before = providers._read_json_object(path)
     temporary = path.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     temporary.replace(path)
+    record_view_preference_changes(before, data)
 
 
 # spec: describe-a-personalization-in-the-personalization-console :: Screen types drafted from a description

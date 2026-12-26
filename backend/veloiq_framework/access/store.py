@@ -225,6 +225,16 @@ def _write_audit(session, event: str, role_id: int | None, role_name: str,
     ))
 
 
+# spec: keep-history-and-roll-back-personalizations-in-the-personalization-console :: Revisions of personalizations
+def _record_policy_revisions(role_name: str, before: dict | None, after: dict | None) -> None:
+    """Keep the history of the entries of a policy for the Personalization Console."""
+    from veloiq_framework.personalization_console.record_veloiq_personalization_revisions import (
+        record_role_access_policy_change,
+    )
+
+    record_role_access_policy_change(role_name, before, after)
+
+
 def save_policy(engine, role_id: int, payload: Any, actor: dict | None) -> dict:
     """Validate and save *role_id*'s policy, audit the change, clear the cache.
 
@@ -262,6 +272,7 @@ def save_policy(engine, role_id: int, payload: Any, actor: dict | None) -> dict:
         _write_audit(session, EVENT_SAVE, role.id, role_name, actor, before, after)
         session.commit()
     invalidate_access_cache()
+    _record_policy_revisions(role_name, before, after)
     jm_log(2, f"Access policy saved for role '{role_name}' ({mode}, {len(entries)} entries)")
     return after
 
@@ -283,12 +294,14 @@ def delete_policy(engine, role_id: int, actor: dict | None, *, event: str = EVEN
             return False
         role = session.get(Role, role_id)
         before = policy_to_dict(policy, entries)
+        role_name = role.name if role else ""
         for entry in entries:
             session.delete(entry)
         session.delete(policy)
-        _write_audit(session, event, role_id, role.name if role else "", actor, before, None)
+        _write_audit(session, event, role_id, role_name, actor, before, None)
         session.commit()
     invalidate_access_cache()
+    _record_policy_revisions(role_name, before, None)
     return True
 
 

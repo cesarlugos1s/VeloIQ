@@ -10,12 +10,15 @@ origin:
   - add-personalization-console
   - describe-a-personalization-in-the-personalization-console
   - move-personalizations-between-environments-in-the-personalization-console
+  - keep-history-and-roll-back-in-the-personalization-console
   epics:
   - administrators-personalize-by-describing-it
   - administrators-carry-personalizations-to-production
+  - administrators-undo-a-personalization
   stories:
   - administrator-describes-a-personalization
   - administrator-moves-personalizations-to-production
+  - administrator-restores-a-personalization
 implemented-by:
   components:
   - packages/ui/src/pages/personalization/PersonalizationConsolePage.tsx::PersonalizationConsolePage

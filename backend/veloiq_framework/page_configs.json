@@ -104,7 +104,8 @@
             {"kind": "field", "key": "max_distinct_column_filter_values_to_ranges", "row": 1, "column": 2},
             {"kind": "field", "key": "analyze_server_aggregation_threshold", "row": 2, "column": 1},
             {"kind": "field", "key": "maximum_columns_in_kanban_view", "row": 2, "column": 2},
-            {"kind": "field", "key": "maximum_columns_in_kanban_view", "row": 2, "column": 2}
+            {"kind": "field", "key": "maximum_columns_in_kanban_view", "row": 2, "column": 2},
+            {"kind": "field", "key": "personalization_revisions_kept", "row": 3, "column": 1}
           ]
         },
         {

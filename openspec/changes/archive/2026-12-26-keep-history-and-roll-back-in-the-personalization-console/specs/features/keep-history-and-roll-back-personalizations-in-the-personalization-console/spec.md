@@ -4,8 +4,6 @@ type: features
 capability: personalization-console
 stories:
 - administrator-restores-a-personalization
-data-not-applicable: the stored revision is described in the low-level design; its
-  entity definition is added when the change is approved
 ---
 ## Purpose
 
@@ -19,6 +17,8 @@ When a personalization is created, changed or deleted in the application, the sy
 UI sample with example data; the text above decides:
 
 <div style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0;font-size:.75rem"><b>Personalization Console › History of &#x27;Credit limit&#x27;</b><div style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0">Today 10:02, Ana: condition changed</div><div style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0">Yesterday 16:40, Ana: created from a description</div><span style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0;display:inline-block;padding:1px 8px">Compare</span> <span style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0;display:inline-block;padding:1px 8px">Restore</span></div>
+
+Data: PersonalizationRevision.element_type_key, PersonalizationRevision.element_key, PersonalizationRevision.element_name, PersonalizationRevision.operation, PersonalizationRevision.definition_json, PersonalizationRevision.model_names_json, PersonalizationRevision.field_names_json, PersonalizationRevision.user_name, PersonalizationRevision.is_drafted_by_language_model, PersonalizationRevision.created_at
 
 #### Scenario: Deletion
 - **WHEN** an administrator deletes a rule

@@ -8,7 +8,7 @@ secret.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable
+from typing import Callable, Optional
 
 
 @dataclass(frozen=True)
@@ -21,8 +21,11 @@ class PersonalizationTransferSupport:
         stored here, or ``None``.
     :param import_personalization: ``(transfer_key, definition, context)``; creates
         the element or overwrites it, with the validation of the type's page.
+    :param restore_personalization: As the import, for a type whose history restores
+        what an import would refuse. The import is used when it is ``None``.
     """
 
     export_personalization: Callable
     find_personalization: Callable
     import_personalization: Callable
+    restore_personalization: Optional[Callable] = None

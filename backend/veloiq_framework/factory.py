@@ -609,6 +609,8 @@ def _add_auth_middleware(app: FastAPI, cfg: VeloIQConfig, extension_public_paths
                 status_code=401,
                 content={"detail": "Invalid or expired token"},
             )
+        from veloiq_framework.personalization_console.record_personalization_revisions import set_revision_user
+        set_revision_user(payload)
         # Tag jm_log lines emitted while serving this request with the user id.
         from veloiq_framework.utils.log_context import set_log_user, reset_log_user
         log_user_token = set_log_user(payload["eid"])
@@ -708,6 +710,10 @@ def _register_core_endpoints(app: FastAPI, engine, cfg: VeloIQConfig, *, extensi
     core_api.include_router(_personalization_plan_router)
     from veloiq_framework.personalization_console.personalization_transfer_api_router import router as _personalization_transfer_router
     core_api.include_router(_personalization_transfer_router)
+    from veloiq_framework.personalization_console.personalization_history_api_router import router as _personalization_history_router
+    core_api.include_router(_personalization_history_router)
+    from veloiq_framework.personalization_console.record_veloiq_personalization_revisions import register_help_page_recording
+    register_help_page_recording()
     from veloiq_framework.personalization_console.personalization_console_non_model_data_resources import (
         build_personalization_console_non_model_data_resources,
     )
@@ -811,9 +817,15 @@ def _register_core_endpoints(app: FastAPI, engine, cfg: VeloIQConfig, *, extensi
             return {}
 
     def _save_prefs(data: dict) -> None:
+        from veloiq_framework.personalization_console.record_veloiq_personalization_revisions import (
+            record_view_preference_changes,
+        )
+
+        before = _load_prefs()
         tmp = _PREFS_FILE.with_suffix(".json.tmp")
         tmp.write_text(_json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         tmp.replace(_PREFS_FILE)
+        record_view_preference_changes(before, data)
 
     def _default_view_name() -> str:
         return "default view"

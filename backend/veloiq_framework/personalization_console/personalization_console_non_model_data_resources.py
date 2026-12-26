@@ -70,6 +70,8 @@ def _load_personalization_element_rows(request_context) -> list[dict]:
                 "name": element.name,
                 "element_type": _(provider.label),
                 "element_type_key": provider.element_type_key,
+                "element_key": element.element_key,
+                "has_history": access.is_administrator and provider.transfer is not None,
                 "lane": _(PERSONALIZATION_LANE_LABELS[provider.lane]),
                 "models": [model_label(model_name) for model_name in readable.model_names],
                 "modules": [module_label(module_key) for module_key in readable.module_keys],
@@ -136,6 +138,8 @@ def build_personalization_console_non_model_data_resources() -> list[NonModelDat
                 # spec: group-personalization-element-types-by-module-group :: Only what differs in the lists
                 NonModelDataField(key="element_type", label="Type", show_in_list=False),
                 NonModelDataField(key="element_type_key", label="Type key", show_in_list=False),
+                NonModelDataField(key="element_key", label="Element key", show_in_list=False),
+                NonModelDataField(key="has_history", label="History", type="boolean", show_in_list=False),
                 NonModelDataField(key="lane", label="Lane", show_in_list=False),
                 NonModelDataField(key="models", label="Models", multiple=True),
                 NonModelDataField(key="modules", label="Modules", multiple=True),

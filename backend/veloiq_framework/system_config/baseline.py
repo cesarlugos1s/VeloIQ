@@ -64,6 +64,10 @@ BASELINE_SYSTEM_CONFIG_KEYS: list = [
      "options": ["#1e708a", "#1677ff", "#52c41a", "#722ed1", "#fa8c16", "#eb2f96", "#13c2c2", "#f5222d", "#000000", "#ffffff"]},
 
     # ── Views & Layout ──
+    {"section": "views", "key": "personalization_revisions_kept", "type": "int",
+     "source": "ini", "card": "views",
+     "label": "Personalization revisions kept",
+     "tooltip": "How many revisions of each personalization the Personalization Console keeps (default: 50)."},
     {"section": "views", "key": "show_back_of_cards", "type": "bool",
      "source": "ini", "card": "views",
      "label": "Show back of cards",

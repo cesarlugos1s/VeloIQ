@@ -466,6 +466,8 @@ def record_saved_element(session: Session, listing_context: PersonalizationListi
                 element_key, json.loads(item.draft_content_json or "{}"), context)
         except Exception as completion_error:
             jm_log(3, f"describe what you want: '{item.element_type_key}' could not be completed:", completion_error)
+    if provider.transfer is not None:
+        _mark_revision_as_drafted(provider, element_key)
     item.state = "saved"
     item.saved_element_key = element_key
     item.saved_fingerprint = _fingerprint(provider.drafting.read_personalization_content(element_key))
@@ -474,6 +476,17 @@ def record_saved_element(session: Session, listing_context: PersonalizationListi
     session.commit()
     _close_when_nothing_remains(session, plan)
     return plan
+
+
+# spec: keep-history-and-roll-back-personalizations-in-the-personalization-console :: Revisions of personalizations
+def _mark_revision_as_drafted(provider, element_key: str) -> None:
+    """Say in the history that a language model drafted the element just saved."""
+    from veloiq_framework.personalization_console.manage_personalization_history import stored_key_of
+    from veloiq_framework.personalization_console.record_personalization_revisions import label_latest_revision
+
+    stored_key = stored_key_of(provider, element_key)
+    if stored_key is not None:
+        label_latest_revision(provider.element_type_key, stored_key, drafted_by_language_model=True)
 
 
 def keep_plan(session: Session, plan: PersonalizationPlan) -> None:

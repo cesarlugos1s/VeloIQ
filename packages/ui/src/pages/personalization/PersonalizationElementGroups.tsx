@@ -1,7 +1,9 @@
 /** The console's centre: the groups of the chosen scope by module group, each listing its elements when open. */
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
+import { useInvalidate } from "@refinedev/core";
 import { Alert, Button, Collapse, Empty, Space, Tag, Typography } from "antd";
-import { EditOutlined, ExportOutlined, PlusOutlined } from "@ant-design/icons";
+import { EditOutlined, ExportOutlined, HistoryOutlined, PlusOutlined } from "@ant-design/icons";
+import { PersonalizationHistoryModal, type HistoryTarget } from "./PersonalizationHistory";
 import { useNavigate } from "react-router-dom";
 import { DynamicList } from "../../components/DynamicResource";
 import type { ModelDef, RowActionDef } from "../../components/DynamicResource/types";
@@ -22,6 +24,8 @@ const PersonalizationElementList: React.FC<{
     listKey: string; elementsModel: ModelDef; allModels: ModelDef[];
 }> = ({ listKey, elementsModel, allModels }) => {
     const navigate = useNavigate();
+    const invalidate = useInvalidate();
+    const [historyOf, setHistoryOf] = useState<HistoryTarget | null>(null);
     // The rows name each model by its class name; the column shows the name people know it by.
     // spec: explore-personalizations-by-model-module-and-application :: Models named as in the application
     const modelWithDisplayNames = useMemo<ModelDef>(() => ({
@@ -43,9 +47,17 @@ const PersonalizationElementList: React.FC<{
             isVisible: (element) => Boolean(element.edit_url),
             onExecute: async (element) => openInNewTab(element.edit_url),
         },
+        {
+            key: "history-of-personalization", label: "History", icon: <HistoryOutlined />,
+            isVisible: (element) => Boolean(element.has_history),
+            onExecute: async (element) => setHistoryOf({
+                element_type_key: element.element_type_key, element_key: element.element_key, name: element.name, listed: true,
+            }),
+        },
     ];
     // spec: explore-personalizations-by-model-module-and-application :: Standard table for each list
     return (
+        <>
         <DynamicList
             key={listKey}
             model={modelWithDisplayNames}
@@ -60,6 +72,9 @@ const PersonalizationElementList: React.FC<{
             // Clicking a row or its name opens the element, as its Open button does.
             onRowClick={(element) => { if (element.open_url) openInNewTab(element.open_url); }}
         />
+        <PersonalizationHistoryModal target={historyOf} onClose={() => setHistoryOf(null)}
+            onRestored={() => void invalidate({ resource: elementsModel.resource || elementsModel.name, invalidates: ["list"] })} />
+        </>
     );
 };
 

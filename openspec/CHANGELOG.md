@@ -2,6 +2,8 @@
 
 ## unreleased
 
+- keep-framework-tables-in-generated-migrations (2026-12-26): added capabilities/database-migrations, features/keep-framework-tables-in-generated-migrations
+- keep-history-and-roll-back-in-the-personalization-console (2026-12-26): added entity-definitions/PersonalizationRevision, features/keep-history-and-roll-back-personalizations-in-the-personalization-console; modified capabilities/personalization-console
 - move-personalizations-between-environments-in-the-personalization-console (2026-12-26): added features/move-personalizations-between-environments-in-the-personalization-console; modified capabilities/personalization-console
 - describe-connection-and-access-personalizations-in-the-personalization-console (2026-12-26): modified features/describe-a-personalization-in-the-personalization-console
 - describe-screen-personalizations-in-the-personalization-console (2026-12-26): modified features/describe-a-personalization-in-the-personalization-console

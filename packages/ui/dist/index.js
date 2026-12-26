@@ -6967,8 +6967,8 @@ var STATS_DISTINCT_VALUES_LIMIT = 1e3;
 var buildStatsCounts = (counts, uncounted = 0) => {
   const rows = Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
   const others = rows.slice(STATS_DISTINCT_VALUES_LIMIT).reduce((total, row) => total + row.count, uncounted);
-  const shown = rows.slice(0, STATS_DISTINCT_VALUES_LIMIT);
-  return others > 0 ? [...shown, { value: _25("Others"), count: others, isOthers: true }] : shown;
+  const shown2 = rows.slice(0, STATS_DISTINCT_VALUES_LIMIT);
+  return others > 0 ? [...shown2, { value: _25("Others"), count: others, isOthers: true }] : shown2;
 };
 var buildStatsSummary = (rows, fields, labelCache) => {
   const numericStats = [];
@@ -7127,9 +7127,9 @@ var CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD = 5;
 var buildCategoricalBreakdown = (counts, othersLabel, threshold = CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD) => {
   const sorted = Array.from(counts.entries()).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
   if (sorted.length < threshold) return sorted;
-  const shown = sorted.slice(0, threshold - 1);
+  const shown2 = sorted.slice(0, threshold - 1);
   const othersCount = sorted.slice(threshold - 1).reduce((sum, entry) => sum + entry.count, 0);
-  return [...shown, { value: othersLabel, count: othersCount, isOthers: true }];
+  return [...shown2, { value: othersLabel, count: othersCount, isOthers: true }];
 };
 var PrimaryShowContext = React6__default.default.createContext(null);
 
@@ -7348,7 +7348,7 @@ var PrimaryCarouselLayout = ({ records, model, allModels, customPageName, height
         },
         onPopupScroll: (event) => {
           const list = event.currentTarget;
-          if (list.scrollTop + list.clientHeight >= list.scrollHeight - 8) setJumpOptionsShown((shown) => shown + JUMP_OPTIONS_PAGE_SIZE);
+          if (list.scrollTop + list.clientHeight >= list.scrollHeight - 8) setJumpOptionsShown((shown2) => shown2 + JUMP_OPTIONS_PAGE_SIZE);
         },
         onChange: (index) => setActiveIndex(index),
         onOpenChange: (open) => {
@@ -29177,7 +29177,7 @@ function listNavigationPagesInRefineResources(resources, navConfig) {
   const pageEntries = (navConfig || []).filter((entry) => entry.type === "page" && entry.key);
   if (pageEntries.length === 0) return resources;
   const pageEntryByKey = new Map(pageEntries.map((entry) => [entry.key, entry]));
-  const shown = resources.map((resource) => {
+  const shown2 = resources.map((resource) => {
     const entry = pageEntryByKey.get(resource.name);
     if (!entry) return resource;
     return {
@@ -29191,7 +29191,7 @@ function listNavigationPagesInRefineResources(resources, navConfig) {
     list: entry.route || `/${entry.key}`,
     meta: { label: entry.label || entry.key, parent: entry.parent, canDelete: false }
   }));
-  return [...shown, ...added];
+  return [...shown2, ...added];
 }
 function useRefineResourcesIncludingNavigationPages(resources, navConfig) {
   return React6.useMemo(() => listNavigationPagesInRefineResources(resources, navConfig), [resources, navConfig]);
@@ -29560,8 +29560,8 @@ function withDetails(listed, details) {
   const found = details.find((operation) => operationKey(operation) === operationKey(listed));
   if (!found) {
     const translate2 = typeof window !== "undefined" ? window._ : void 0;
-    const message23 = "This operation could not be read from the description.";
-    throw new Error(`${typeof translate2 === "function" ? translate2(message23) : message23} ${operationKey(listed)}`);
+    const message24 = "This operation could not be read from the description.";
+    throw new Error(`${typeof translate2 === "function" ? translate2(message24) : message24} ${operationKey(listed)}`);
   }
   return { ...listed, ...found, base_url: listed.base_url };
 }
@@ -29660,7 +29660,7 @@ var OperationImportCard = ({
       operationDetails.current = /* @__PURE__ */ new Map();
       if (!client.describeOperations) return;
       const details = await client.describeOperations(descriptionSource.current, selected);
-      setSpecWarnings((shown) => Array.from(/* @__PURE__ */ new Set([...shown, ...details.warnings || []])));
+      setSpecWarnings((shown2) => Array.from(/* @__PURE__ */ new Set([...shown2, ...details.warnings || []])));
       details.operations.forEach((operation) => operationDetails.current.set(operationKey(operation), operation));
     },
     onExecuteOne: async (listed) => {
@@ -31205,10 +31205,154 @@ var DescribeWhatYouWantPanel = ({ modelName, moduleName, onElementsChanged }) =>
     }
   );
 };
+var { Text: Text17 } = antd.Typography;
+var OPERATION_LABELS = {
+  existing: "Existing",
+  created: "Created",
+  changed: "Modified",
+  deleted: "Deleted",
+  restored: "Restored"
+};
+var useHistoryUrl = () => `${core.useApiUrl()}/veloiq/personalization-history`;
+var failureText = (error) => error?.response?.data?.detail ?? translate("Save failed");
+var shown = (value) => value === void 0 ? "\u2014" : typeof value === "string" ? value : JSON.stringify(value, null, 2);
+var localTime = (time) => new Date(/[Z+]/.test(time) ? time : `${time}Z`).toLocaleString();
+var Differences = ({ revision, current: current2 }) => {
+  const names = Array.from(/* @__PURE__ */ new Set([...Object.keys(revision), ...Object.keys(current2 ?? {})])).filter((name) => JSON.stringify(revision[name]) !== JSON.stringify(current2?.[name]));
+  if (!names.length) return /* @__PURE__ */ jsxRuntime.jsx(Text17, { type: "secondary", children: translate("Same as current.") });
+  const cell = { whiteSpace: "pre-wrap", wordBreak: "break-word", maxHeight: 200, overflow: "auto", margin: 0 };
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { style: { display: "grid", gridTemplateColumns: "minmax(90px, auto) 1fr 1fr", gap: 8 }, children: [
+    /* @__PURE__ */ jsxRuntime.jsx(Text17, { strong: true, children: translate("Property") }),
+    /* @__PURE__ */ jsxRuntime.jsx(Text17, { strong: true, children: translate("This revision") }),
+    /* @__PURE__ */ jsxRuntime.jsx(Text17, { strong: true, children: translate("Current") }),
+    names.map((name) => /* @__PURE__ */ jsxRuntime.jsxs(React6__default.default.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntime.jsx(Text17, { children: name }),
+      /* @__PURE__ */ jsxRuntime.jsx("pre", { style: cell, children: shown(revision[name]) }),
+      /* @__PURE__ */ jsxRuntime.jsx("pre", { style: cell, children: shown(current2?.[name]) })
+    ] }, name))
+  ] });
+};
+var PersonalizationHistoryModal = ({ target, onClose, onRestored }) => {
+  const url = useHistoryUrl();
+  const [history, setHistory] = React6.useState(null);
+  const [problem, setProblem] = React6.useState("");
+  const load = async () => {
+    if (!target) return;
+    try {
+      const { data } = await httpClient.get(`${url}/revisions`, {
+        params: { element_type_key: target.element_type_key, element_key: target.element_key, listed: target.listed }
+      });
+      setHistory(data);
+    } catch (error) {
+      setProblem(failureText(error));
+    }
+  };
+  React6.useEffect(() => {
+    setHistory(null);
+    setProblem("");
+    void load();
+  }, [target?.element_type_key, target?.element_key]);
+  const restore = async (revisionId) => {
+    setProblem("");
+    try {
+      await httpClient.post(`${url}/revisions/${revisionId}/restore`);
+      antd.message.success(translate("Restored"));
+      await load();
+      onRestored?.();
+    } catch (error) {
+      setProblem(failureText(error));
+    }
+  };
+  return /* @__PURE__ */ jsxRuntime.jsxs(
+    antd.Modal,
+    {
+      open: Boolean(target),
+      onCancel: onClose,
+      footer: null,
+      width: 900,
+      title: `${translate("History")} \u2022 ${target?.name ?? ""}`,
+      children: [
+        problem && /* @__PURE__ */ jsxRuntime.jsx(antd.Alert, { type: "error", showIcon: true, message: problem, style: { marginBottom: 6 } }),
+        history && !history.revisions.length && /* @__PURE__ */ jsxRuntime.jsx(antd.Empty, { description: translate("No history yet.") }),
+        history && history.revisions.length > 0 && /* @__PURE__ */ jsxRuntime.jsx(antd.Collapse, { size: "small", items: history.revisions.map((revision) => ({
+          key: String(revision.id),
+          label: /* @__PURE__ */ jsxRuntime.jsxs(antd.Space, { size: 6, wrap: true, children: [
+            /* @__PURE__ */ jsxRuntime.jsx(Text17, { children: localTime(revision.created_at) }),
+            /* @__PURE__ */ jsxRuntime.jsx(antd.Tag, { children: translate(OPERATION_LABELS[revision.operation]) }),
+            /* @__PURE__ */ jsxRuntime.jsx(Text17, { type: "secondary", children: revision.user_name }),
+            revision.drafted && /* @__PURE__ */ jsxRuntime.jsx(antd.Tag, { color: "blue", children: translate("Drafted by a language model") })
+          ] }),
+          extra: /* @__PURE__ */ jsxRuntime.jsx("span", { onClick: (event) => event.stopPropagation(), children: /* @__PURE__ */ jsxRuntime.jsx(antd.Popconfirm, { title: translate("Restore this revision?"), onConfirm: () => restore(revision.id), children: /* @__PURE__ */ jsxRuntime.jsx(antd.Button, { size: "small", children: translate("Restore") }) }) }),
+          children: /* @__PURE__ */ jsxRuntime.jsx(Differences, { revision: revision.definition, current: history.current })
+        })) })
+      ]
+    }
+  );
+};
+var PersonalizationHistoryPanel = ({ modelName, moduleName, onRestored }) => {
+  const url = useHistoryUrl();
+  const [elements, setElements] = React6.useState(null);
+  const [target, setTarget] = React6.useState(null);
+  const load = async () => {
+    const params = modelName ? { model: modelName } : moduleName ? { module: moduleName } : {};
+    try {
+      setElements((await httpClient.get(url, { params })).data);
+    } catch (error) {
+      antd.message.error(failureText(error));
+    }
+  };
+  return /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
+    /* @__PURE__ */ jsxRuntime.jsx(
+      antd.Collapse,
+      {
+        size: "small",
+        className: "jm-panel-box",
+        style: { marginBottom: 6 },
+        onChange: (keys) => {
+          if (keys.length) void load();
+        },
+        items: [{
+          key: "history",
+          classNames: { header: "jm-panel-header" },
+          label: /* @__PURE__ */ jsxRuntime.jsx("span", { className: "jm-panel-title", children: translate("Changed and deleted elements") }),
+          children: /* @__PURE__ */ jsxRuntime.jsx(
+            antd.List,
+            {
+              size: "small",
+              dataSource: elements ?? [],
+              loading: elements === null,
+              pagination: { pageSize: 10, hideOnSinglePage: true },
+              locale: { emptyText: translate("No history yet.") },
+              renderItem: (element) => /* @__PURE__ */ jsxRuntime.jsx(antd.List.Item, { actions: [
+                /* @__PURE__ */ jsxRuntime.jsx(antd.Button, { size: "small", onClick: () => setTarget({ ...element, listed: false }), children: translate("History") }, "history")
+              ], children: /* @__PURE__ */ jsxRuntime.jsxs(antd.Space, { size: 6, wrap: true, children: [
+                /* @__PURE__ */ jsxRuntime.jsx(antd.Tag, { children: element.type_label }),
+                /* @__PURE__ */ jsxRuntime.jsx(Text17, { children: element.name }),
+                /* @__PURE__ */ jsxRuntime.jsx(Text17, { type: "secondary", children: localTime(element.changed_at) }),
+                element.deleted && /* @__PURE__ */ jsxRuntime.jsx(antd.Tag, { color: "red", children: translate("Deleted element") })
+              ] }) })
+            }
+          )
+        }]
+      }
+    ),
+    /* @__PURE__ */ jsxRuntime.jsx(
+      PersonalizationHistoryModal,
+      {
+        target,
+        onClose: () => setTarget(null),
+        onRestored: () => {
+          void load();
+          onRestored();
+        }
+      }
+    )
+  ] });
+};
 var STATUS_COLORS = { add: "green", change: "orange", unchanged: "default", refused: "red" };
 var STATUS_LABELS = { add: "Added", change: "Changed", unchanged: "Unchanged", refused: "Refused" };
 var rowKey = (element) => `${element.element_type_key}/${element.element_key}`;
-var failureText = (error) => error?.response?.data?.detail ?? translateText("Save failed");
+var failureText2 = (error) => error?.response?.data?.detail ?? translateText("Save failed");
 var PersonalizationTransferPanel = ({ modelName, moduleName }) => {
   const url = `${core.useApiUrl()}/veloiq/personalization-transfer`;
   const [elements, setElements] = React6.useState(null);
@@ -31225,7 +31369,7 @@ var PersonalizationTransferPanel = ({ modelName, moduleName }) => {
       setNotExportable(data.not_exportable);
       setChosen(data.elements.map(rowKey));
     } catch (error) {
-      antd.message.error(failureText(error));
+      antd.message.error(failureText2(error));
     }
   };
   const download = async () => {
@@ -31241,7 +31385,7 @@ var PersonalizationTransferPanel = ({ modelName, moduleName }) => {
       link.click();
       URL.revokeObjectURL(address);
     } catch (error) {
-      antd.message.error(failureText(error));
+      antd.message.error(failureText2(error));
     }
   };
   const readFile = async (picked) => {
@@ -31253,7 +31397,7 @@ var PersonalizationTransferPanel = ({ modelName, moduleName }) => {
       setPreview(data);
       setSelected(data.filter((row) => row.status === "add").map((row) => row.index));
     } catch (error) {
-      antd.message.error(failureText(error));
+      antd.message.error(failureText2(error));
     }
   };
   const importSelected = async () => {
@@ -31263,7 +31407,7 @@ var PersonalizationTransferPanel = ({ modelName, moduleName }) => {
       setSelected([]);
       setFile(null);
     } catch (error) {
-      antd.message.error(failureText(error));
+      antd.message.error(failureText2(error));
     }
   };
   const columns = [{ title: translateText("Type"), dataIndex: "type_label" }, { title: translateText("Name"), dataIndex: "name" }];
@@ -31410,9 +31554,11 @@ var PersonalizationCoverageView = ({ coverageModel, allModels, groups, onOpenEle
     )
   ] });
 };
-var { Text: Text17, Title: Title9 } = antd.Typography;
+var { Text: Text18, Title: Title9 } = antd.Typography;
 var PersonalizationElementList = ({ listKey, elementsModel, allModels }) => {
   reactRouterDom.useNavigate();
+  const invalidate = core.useInvalidate();
+  const [historyOf, setHistoryOf] = React6.useState(null);
   const modelWithDisplayNames = React6.useMemo(() => ({
     ...elementsModel,
     fields: elementsModel.fields.map((field) => field.key !== "models" ? field : {
@@ -31434,26 +31580,48 @@ var PersonalizationElementList = ({ listKey, elementsModel, allModels }) => {
       icon: /* @__PURE__ */ jsxRuntime.jsx(AntDIcons2.EditOutlined, {}),
       isVisible: (element) => Boolean(element.edit_url),
       onExecute: async (element) => openInNewTab(element.edit_url)
+    },
+    {
+      key: "history-of-personalization",
+      label: "History",
+      icon: /* @__PURE__ */ jsxRuntime.jsx(AntDIcons2.HistoryOutlined, {}),
+      isVisible: (element) => Boolean(element.has_history),
+      onExecute: async (element) => setHistoryOf({
+        element_type_key: element.element_type_key,
+        element_key: element.element_key,
+        name: element.name,
+        listed: true
+      })
     }
   ];
-  return /* @__PURE__ */ jsxRuntime.jsx(
-    DynamicList,
-    {
-      model: modelWithDisplayNames,
-      allModels,
-      isEmbedded: true,
-      title: "",
-      listViewType: "table",
-      showCreate: false,
-      showActions: false,
-      filter: { field: "type_scopes", operator: "eq", value: listKey },
-      rowActions,
-      onRowClick: (element) => {
-        if (element.open_url) openInNewTab(element.open_url);
+  return /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
+    /* @__PURE__ */ jsxRuntime.jsx(
+      DynamicList,
+      {
+        model: modelWithDisplayNames,
+        allModels,
+        isEmbedded: true,
+        title: "",
+        listViewType: "table",
+        showCreate: false,
+        showActions: false,
+        filter: { field: "type_scopes", operator: "eq", value: listKey },
+        rowActions,
+        onRowClick: (element) => {
+          if (element.open_url) openInNewTab(element.open_url);
+        }
+      },
+      listKey
+    ),
+    /* @__PURE__ */ jsxRuntime.jsx(
+      PersonalizationHistoryModal,
+      {
+        target: historyOf,
+        onClose: () => setHistoryOf(null),
+        onRestored: () => void invalidate({ resource: elementsModel.resource || elementsModel.name, invalidates: ["list"] })
       }
-    },
-    listKey
-  );
+    )
+  ] });
 };
 var PersonalizationElementGroups = ({
   groups,
@@ -31492,7 +31660,7 @@ var PersonalizationElementGroups = ({
               key: group.element_type_key,
               classNames: { header: "jm-panel-header" },
               label: /* @__PURE__ */ jsxRuntime.jsxs(antd.Space, { size: 6, children: [
-                /* @__PURE__ */ jsxRuntime.jsx(Text17, { strong: true, className: "jm-panel-title", children: group.label }),
+                /* @__PURE__ */ jsxRuntime.jsx(Text18, { strong: true, className: "jm-panel-title", children: group.label }),
                 /* @__PURE__ */ jsxRuntime.jsx(antd.Tag, { children: group.lists.reduce((total, list) => total + list.count, 0) })
               ] }),
               // spec: add-personalizations-from-the-console :: Add button on each group
@@ -31503,7 +31671,7 @@ var PersonalizationElementGroups = ({
               children: group.could_not_be_listed ? /* @__PURE__ */ jsxRuntime.jsx(antd.Alert, { type: "error", showIcon: true, message: translate("These personalizations could not be listed.") }) : /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
                 (group.lists[0].count > 0 || !group.lists[1]?.count) && listOf(group, group.lists[0].scope, group.lists[0].count),
                 group.lists[1] && group.lists[1].count > 0 && /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
-                  /* @__PURE__ */ jsxRuntime.jsx(Text17, { type: "secondary", children: translate("In its models") }),
+                  /* @__PURE__ */ jsxRuntime.jsx(Text18, { type: "secondary", children: translate("In its models") }),
                   listOf(group, group.lists[1].scope, group.lists[1].count)
                 ] })
               ] })
@@ -31664,6 +31832,15 @@ var PersonalizationConsolePage = () => {
           moduleName: chosenModule?.name ?? null
         },
         `${choice.model ?? ""}/${chosenModule?.name ?? ""}`
+      ),
+      content.is_administrator && /* @__PURE__ */ jsxRuntime.jsx(
+        PersonalizationHistoryPanel,
+        {
+          modelName: choice.model ?? null,
+          moduleName: choice.module ?? null,
+          onRestored: () => void reload()
+        },
+        `history/${choice.model ?? ""}/${choice.module ?? ""}`
       ),
       content.is_administrator && /* @__PURE__ */ jsxRuntime.jsx(
         DescribeWhatYouWantPanel,

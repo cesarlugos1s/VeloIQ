@@ -124,6 +124,10 @@ def _write_portal_tables(site: str, new_tables: str | None) -> None:
     sub-table; everything else in the file is kept. A portal not yet in the
     file is appended at its end.
     """
+    from veloiq_framework.personalization_console.record_personalization_revisions import record_personalization_change
+    from veloiq_framework.personalization_console.transfer_veloiq_personalizations import find_portal
+
+    before = find_portal(site)
     config_file = _project_veloiq_toml()
     lines = config_file.read_text(encoding="utf-8").splitlines()
     portal_table_names = (f"portals.{site}", f'portals."{site}"')
@@ -152,6 +156,7 @@ def _write_portal_tables(site: str, new_tables: str | None) -> None:
     temporary_file = config_file.with_suffix(".toml.tmp")
     temporary_file.write_text("\n".join(kept_lines).rstrip("\n") + "\n", encoding="utf-8")
     temporary_file.replace(config_file)
+    record_personalization_change("veloiq_portals", site, before, find_portal(site), site)
     jm_log(1, f"portals: {'removed' if new_tables is None else 'wrote'} [portals.{site}] in {config_file}")
 
 

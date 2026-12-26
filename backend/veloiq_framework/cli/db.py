@@ -6,6 +6,11 @@ from pathlib import Path
 
 import click
 
+from veloiq_framework.cli.protect_framework_tables_in_migrations import (
+    ENVIRONMENT_FILE_OF_NEW_PROJECTS,
+    remove_framework_table_drops,
+)
+
 
 @click.group()
 def db():
@@ -101,7 +106,11 @@ def upgrade(env_file):
 @click.option("--env-file", default=".env", help="Environment file to load.")
 def migrate(message, env_file):
     """Auto-generate a migration from model changes (alembic revision --autogenerate)."""
+    alembic_directory = _find_alembic_dir()
+    existing = set(_migration_files(alembic_directory))
     _run_alembic(["revision", "--autogenerate", "-m", message], env_file=env_file)
+    for migration_path in sorted(set(_migration_files(alembic_directory)) - existing):
+        _keep_framework_tables(migration_path)
 
 
 @db.command()
@@ -171,6 +180,25 @@ def _run_alembic(args: list[str], env_file: str = ".env") -> None:
     result = subprocess.run(cmd, cwd=str(alembic_dir))
     if result.returncode != 0:
         raise SystemExit(result.returncode)
+
+
+def _migration_files(alembic_directory: Path | None) -> list[Path]:
+    """Return the migration files of the project."""
+    return [] if alembic_directory is None else list((alembic_directory / "alembic" / "versions").glob("*.py"))
+
+
+def _keep_framework_tables(migration_path: Path) -> None:
+    """Remove the drops of framework tables from a new migration and say what to fix."""
+    table_names = remove_framework_table_drops(migration_path)
+    if not table_names:
+        return
+    click.echo(
+        f"\n⚠️  Removed from {migration_path.name} the drop of {len(table_names)} VeloIQ table(s): {', '.join(table_names)}.\n"
+        "   backend/alembic/env.py does not import their models. Add the missing imports, as in\n"
+        f"   {ENVIRONMENT_FILE_OF_NEW_PROJECTS}, and read the migration before `veloiq db upgrade`.\n"
+        "   To remove one of these tables on purpose, write its drop_table in the migration yourself.",
+        err=True,
+    )
 
 
 def _find_alembic_dir() -> Path | None:

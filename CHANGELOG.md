@@ -4,6 +4,14 @@ All notable changes to **veloiq-framework** and **@juicemantics/veloiq-ui** are 
 
 ## [Unreleased]
 
+### Added
+
+- **History and restore in the Personalization Console** — each creation, change and deletion of a personalization keeps a
+  revision, which an administrator compares and restores; extension packages record their own element types. The number kept is
+  `personalization_revisions_kept`. See [docs/personalization-console.md](docs/personalization-console.md).
+  **Upgrading:** this adds the table `veloiq_personalization_revision`; on an Alembic-managed database run `veloiq db migrate` and
+  `veloiq db upgrade`, and read the migration first.
+
 ### Changed
 
 - The implementation status page of the documentation site has separate tables for partially implemented, planned, implemented and
@@ -15,6 +23,8 @@ All notable changes to **veloiq-framework** and **@juicemantics/veloiq-ui** are 
   above a TypeScript `interface`, `type` or `enum`, inside a definition, above a Python module-level assignment and in a stack of
   any length. A marker that belongs to no code is reported with its file and line. Markers that were dropped before now count:
   review them after upgrading.
+- `veloiq db migrate` no longer writes drops of `veloiq_*` tables. An `alembic/env.py` that did not import every framework model
+  produced a migration that deleted their data; the command now removes those drops and says what to import.
 
 ## [0.10.0] — 2026-12-15
 

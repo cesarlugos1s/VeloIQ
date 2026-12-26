@@ -3378,3 +3378,60 @@ msgstr "Rechazado"
 
 msgid "Imported"
 msgstr "Importado"
+
+msgid "This element type keeps no history."
+msgstr "Este tipo de elemento no guarda historial."
+
+msgid "The revision was not found."
+msgstr "No se encontró la revisión."
+
+msgid "Personalization revisions kept"
+msgstr "Revisiones de personalizaciones conservadas"
+
+msgid "How many revisions of each personalization the Personalization Console keeps (default: 50)."
+msgstr "Cuántas revisiones de cada personalización conserva la Consola de personalización (por omisión: 50)."
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Element key"
+msgstr "Clave del elemento"
+
+msgid "Restored"
+msgstr "Restaurado"
+
+msgid "Created"
+msgstr "Creado"
+
+msgid "Existing"
+msgstr "Existente"
+
+msgid "Drafted by a language model"
+msgstr "Redactado por un modelo de lenguaje"
+
+msgid "Changed and deleted elements"
+msgstr "Elementos cambiados y eliminados"
+
+msgid "This revision"
+msgstr "Esta revisión"
+
+msgid "Property"
+msgstr "Propiedad"
+
+msgid "No history yet."
+msgstr "Aún no hay historial."
+
+msgid "Same as current."
+msgstr "Igual que el actual."
+
+msgid "Restore this revision?"
+msgstr "¿Restaurar esta revisión?"
+
+msgid "Deleted element"
+msgstr "Elemento eliminado"
+
+msgid "Save failed"
+msgstr "No se pudo guardar"
+
+msgid "Modified"
+msgstr "Modificado"

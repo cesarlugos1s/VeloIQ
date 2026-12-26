@@ -80,3 +80,29 @@ Give its provider a `PersonalizationTransferSupport`
 
 A definition holds no secret and no database identifier.
 
+## History and restore
+
+Each time a personalization is created, changed or deleted, a revision is kept: what it was, who changed it, when, and
+whether a language model drafted it. No secret is kept. Administrators use **History** on an element, or **Changed and deleted
+elements** for the chosen model, module or application, compare a revision with the current element and restore it.
+
+- The latest 50 revisions of each element are kept; change it in System Configuration (`personalization_revisions_kept`).
+- A restore stores the element as its own page does and is itself a revision. It is refused when the revision names a field that
+  no longer exists.
+- The first change after installing this keeps what the element was before.
+- VeloIQ records help pages, saved views, dashboard cells, portals and role access policy entries. Extension packages record their
+  Business Rules, Journeys, Page Configurations and templates, Actions, Exception Definitions, Deterministic plans, API tools,
+  integration flows and sign-in providers. Journey steps are part of their journey's history. No
+  history is kept for global search entries, named queries, banners, webhooks, Data import mappings, answered questions,
+  Mechanisms, Vigilant process types, Catalog flows,
+  access relations or tenant schemas, and Actions and Exception Definitions that use Mechanisms have no History action.
+- Changes made by editing files or the database outside the application are not recorded.
+- An Alembic-managed application needs the table `veloiq_personalization_revision`: with the plan models imported in
+  `backend/alembic/env.py`, run `veloiq db migrate -m "Add personalization revisions"` and `veloiq db upgrade`.
+  **Read the generated migration before upgrading.** An `env.py` that does not import every framework model makes the migration
+  drop their tables, with their data. Compare its imports with `veloiq_framework/alembic_scaffold/env.py`, in particular
+  `veloiq_framework.shared_connection_registry.connection_registry_models`, and delete any `drop_table` you did not intend. `veloiq db migrate` removes drops of `veloiq_*` tables itself and says so.
+
+A package records its own types by calling `record_personalization_change(element_type_key, key, before, after, name,
+model_names)` of `personalization_console/record_personalization_revisions.py` where it saves them. Restoring uses the type's
+`PersonalizationTransferSupport`, or its `restore_personalization` where an import would refuse.

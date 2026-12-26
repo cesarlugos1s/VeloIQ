@@ -3379,3 +3379,60 @@ msgstr "Refused"
 
 msgid "Imported"
 msgstr "Imported"
+
+msgid "This element type keeps no history."
+msgstr "This element type keeps no history."
+
+msgid "The revision was not found."
+msgstr "The revision was not found."
+
+msgid "Personalization revisions kept"
+msgstr "Personalization revisions kept"
+
+msgid "How many revisions of each personalization the Personalization Console keeps (default: 50)."
+msgstr "How many revisions of each personalization the Personalization Console keeps (default: 50)."
+
+msgid "History"
+msgstr "History"
+
+msgid "Element key"
+msgstr "Element key"
+
+msgid "Restored"
+msgstr "Restored"
+
+msgid "Created"
+msgstr "Created"
+
+msgid "Existing"
+msgstr "Existing"
+
+msgid "Drafted by a language model"
+msgstr "Drafted by a language model"
+
+msgid "Changed and deleted elements"
+msgstr "Changed and deleted elements"
+
+msgid "This revision"
+msgstr "This revision"
+
+msgid "Property"
+msgstr "Property"
+
+msgid "No history yet."
+msgstr "No history yet."
+
+msgid "Same as current."
+msgstr "Same as current."
+
+msgid "Restore this revision?"
+msgstr "Restore this revision?"
+
+msgid "Deleted element"
+msgstr "Deleted element"
+
+msgid "Save failed"
+msgstr "Save failed"
+
+msgid "Modified"
+msgstr "Modified"

@@ -9,6 +9,9 @@ from typing import Optional
 from sqlalchemy import Column, ForeignKey, Integer, String, Text
 from sqlmodel import Field, SQLModel
 
+# An application that imports the plan models in its Alembic environment gets the revision table with them.
+from veloiq_framework.personalization_console.personalization_revision_models import PersonalizationRevision  # noqa: F401
+
 
 def _utcnow() -> datetime:
     """Return the current UTC time (column default)."""

@@ -15,6 +15,7 @@ from veloiq_framework.personalization_console.personalization_element_scopes imp
 from veloiq_framework.personalization_console.register_personalization_element_providers import (
     collect_personalization_element_providers,
 )
+from veloiq_framework.personalization_console.record_personalization_revisions import without_empty_values
 from veloiq_framework.utils.data_mgmt_utils import jm_log
 from veloiq_framework.utils.i18n_utils import _
 
@@ -81,15 +82,6 @@ def build_export_file(context: PersonalizationListingContext, chosen: list[dict]
     return {"format": EXPORT_FORMAT, "entries": entries, "not_exported": not_exported}
 
 
-def _without_empty(definition):
-    """Return a definition without its empty values: storing an element may add a field that says nothing."""
-    if isinstance(definition, dict):
-        return {key: _without_empty(value) for key, value in definition.items() if value is not None}
-    if isinstance(definition, list):
-        return [_without_empty(value) for value in definition]
-    return definition
-
-
 def _judge(entry: dict, providers: dict, models: dict) -> tuple[str, str]:
     """Return ``(status, reason)`` of one entry of a file: add, change, unchanged or refused."""
     provider = providers.get(entry.get("element_type_key"))
@@ -101,7 +93,7 @@ def _judge(entry: dict, providers: dict, models: dict) -> tuple[str, str]:
     stored = provider.transfer.find_personalization(entry["transfer_key"])
     if stored is None:
         return "add", ""
-    return ("unchanged" if _without_empty(stored) == _without_empty(entry["definition"]) else "change"), ""
+    return ("unchanged" if without_empty_values(stored) == without_empty_values(entry["definition"]) else "change"), ""
 
 
 # spec: move-personalizations-between-environments-in-the-personalization-console :: Preview before import

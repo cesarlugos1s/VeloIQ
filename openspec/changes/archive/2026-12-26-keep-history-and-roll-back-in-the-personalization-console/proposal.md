@@ -1,4 +1,4 @@
-**Status: proposed on 2026-12-26, not approved. Nothing is implemented.**
+**Status: approved on 2026-12-26. Built in VeloIQ and the extensions, which each have their own change.**
 
 Phase 2 of 4 of the Personalization Console plan.
 
@@ -16,11 +16,11 @@ The Personalization Console shows each personalization as it is now. When one is
 ### New Capabilities
 
 None.
+- `entity-definitions/PersonalizationRevision`: 
 
 ### Modified Capabilities
 
 - `capabilities/personalization_console/personalization-console`: its requirement 'No own change of personalizations' is modified and it gains the feature `features/keep-history-and-roll-back-personalizations-in-the-personalization-console`.
-- `capabilities/personalization-console`: 
 
 ## Impact
 
