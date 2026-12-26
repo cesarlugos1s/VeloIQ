@@ -343,7 +343,11 @@ const DynamicListPage: React.FC<{
     rowFilter?: (record: any) => boolean;
     /** Read-only columns the page adds after the model's own columns of the table view. */
     extraColumns?: ListExtraColumn[];
-}> = ({ model: modelProp, allModels: allModelsProp, filter, relationConfig, isEmbedded = false, applyTemporaryLayout = false, hideDataControls = false, title: titleProp, showActions = true, showCreate = true, layoutPreferenceType, listViewType, rowSelection, extraHeaderButtons, bulkActions, rowActions, isRowDeletable, preferencesResourceOverride, defaultListVisible, highlightedRowKeys, onSelectedRowsChange, onRowClick, onCreate, rowFilter, extraColumns }) => {
+    /** Crosstab view type: called when a cell is activated (see CrosstabTable). */
+    onCellActivate?: (rowValue: any, columnValue: any) => void;
+    /** Crosstab view type: a button for a cell whose value is zero or missing. */
+    renderEmptyCell?: (rowValue: any, columnValue: any) => React.ReactNode;
+}> = ({ model: modelProp, allModels: allModelsProp, filter, relationConfig, isEmbedded = false, applyTemporaryLayout = false, hideDataControls = false, title: titleProp, showActions = true, showCreate = true, layoutPreferenceType, listViewType, rowSelection, extraHeaderButtons, bulkActions, rowActions, isRowDeletable, preferencesResourceOverride, defaultListVisible, highlightedRowKeys, onSelectedRowsChange, onRowClick, onCreate, rowFilter, extraColumns, onCellActivate, renderEmptyCell }) => {
     const allModels = useAllModelsIncludingNonModelData(allModelsProp);
     const model = useRoleFilteredModel(modelProp);
     // Tools a role or an external portal can switch off (Analyze, CSV export, saved views, columns, metadata).
@@ -1723,6 +1727,8 @@ const DynamicListPage: React.FC<{
                 numericBarColor={crosstabBarColor}
                 sortList={columnSort}
                 compareValues={compareSortValues}
+                onCellActivate={onCellActivate}
+                renderEmptyCell={renderEmptyCell}
                 editable={editableCrosstab && canBulkEdit ? {
                     pkField: model.pkField || "eid",
                     getStagedValue: getCrosstabStagedValue,

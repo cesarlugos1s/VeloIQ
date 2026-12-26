@@ -54,6 +54,10 @@ export interface CrosstabTableProps {
     sortList?: ColumnSortState[];
     /** Compares two records by one field; needed with `sortList`. */
     compareValues?: HeaderValueComparer;
+    /** Called when a cell is clicked or activated with the keyboard; cells are buttons only when given. */
+    onCellActivate?: (rowValue: any, columnValue: any) => void;
+    /** A button for a cell whose value is zero or missing (`null`: the cell looks as usual). */
+    renderEmptyCell?: (rowValue: any, columnValue: any) => React.ReactNode;
 }
 
 const COUNT_KEY = "__count__";
@@ -77,6 +81,8 @@ export const CrosstabTable: React.FC<CrosstabTableProps> = ({
     editable,
     sortList,
     compareValues,
+    onCellActivate,
+    renderEmptyCell,
 }) => {
     const { token } = theme.useToken();
 
@@ -152,10 +158,10 @@ export const CrosstabTable: React.FC<CrosstabTableProps> = ({
         const orderedColLabels = sortList && compareValues
             ? orderCrosstabHeaders(colLabels, colRepresentatives, [colFieldDef, col3FieldDef], sortList, compareValues)
             : colLabels;
-        return { rowLabels: orderedRowLabels, colLabels: orderedColLabels, cellRecords };
+        return { rowLabels: orderedRowLabels, colLabels: orderedColLabels, cellRecords, rowRepresentatives, colRepresentatives };
     }, [rows, rowFieldDef, colFieldDef, col3FieldDef, hasColDimension, formatCategoryValue, activeSeriesKeys, sortList, compareValues]);
 
-    const { rowLabels, colLabels, cellRecords } = pivot;
+    const { rowLabels, colLabels, cellRecords, rowRepresentatives, colRepresentatives } = pivot;
 
     // A cell field is aggregated (sum/avg/… with a value bar) only when it's a plain numeric
     // field with no configured view type. Otherwise the field is rendered with its own field
@@ -412,6 +418,9 @@ export const CrosstabTable: React.FC<CrosstabTableProps> = ({
                                             whiteSpace: "nowrap",
                                         };
                                         const key = `crosstab-cell-${rowLabel}-${colLabel}-${seriesKey}`;
+                                        // The stored values of the cell's row and column, for the page that asks for them.
+                                        const rowValue = rowField ? rowRepresentatives.get(rowLabel)?.[rowField] : undefined;
+                                        const columnValue = colField ? colRepresentatives.get(colLabel)?.[colField] : undefined;
                                         if (editableCell) {
                                             return (
                                                 <td key={key} style={cellStyle}>
@@ -475,9 +484,28 @@ export const CrosstabTable: React.FC<CrosstabTableProps> = ({
                                         const display = summarized !== null
                                             ? renderNumericValueBar(summarized, seriesMaxes[seriesKey] || 0, formatNumberValue(summarized), numericBarColor)
                                             : "–";
+                                        // spec: drill-down-and-act-on-crosstab-cells :: Empty cell action
+                                        const emptyCellAction = !summarized ? renderEmptyCell?.(rowValue, columnValue) : null;
+                                        // spec: drill-down-and-act-on-crosstab-cells :: Cell activation
+                                        // spec: drill-down-and-act-on-crosstab-cells :: Unchanged by default
+                                        const activation: React.TdHTMLAttributes<HTMLTableCellElement> = onCellActivate ? {
+                                            role: "button",
+                                            tabIndex: 0,
+                                            onClick: () => onCellActivate(rowValue, columnValue),
+                                            onKeyDown: (event) => {
+                                                // A key pressed on the cell's own button belongs to the button.
+                                                if (event.target !== event.currentTarget) return;
+                                                if (event.key !== "Enter" && event.key !== " ") return;
+                                                event.preventDefault();
+                                                onCellActivate(rowValue, columnValue);
+                                            },
+                                        } : {};
                                         return (
-                                            <td key={key} style={cellStyle}>
+                                            <td key={key} {...activation} style={onCellActivate ? { ...cellStyle, cursor: "pointer" } : cellStyle}>
                                                 {display}
+                                                {emptyCellAction && (
+                                                    <span style={{ marginLeft: 6 }} onClick={(event) => event.stopPropagation()}>{emptyCellAction}</span>
+                                                )}
                                             </td>
                                         );
                                     })

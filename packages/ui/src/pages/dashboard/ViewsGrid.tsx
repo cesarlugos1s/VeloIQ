@@ -37,6 +37,7 @@ import {
     type GridDensity,
 } from "./hooks/gridDensity";
 import { FitRowCellCarousel } from "./FitCellCarousel";
+import { getActiveLocale } from "../../utils/activeLocale";
 
 // Resolved at call time (not module load) so it always reflects whatever
 // catalog loadLocale() has installed on window._ by the time it runs — see
@@ -114,7 +115,7 @@ const PlotlyChartContent: React.FC<{ chartUrl: string; refreshNonce: number; min
             const sep = fullUrl.includes("?") ? "&" : "?";
             const lang = (() => {
                 try {
-                    return (localStorage.getItem("locale") || navigator.language || "en").split("-")[0].toLowerCase();
+                    return getActiveLocale();
                 } catch { return "en"; }
             })();
             const res = await authenticatedFetch(`${fullUrl}${sep}lang=${encodeURIComponent(lang)}`);

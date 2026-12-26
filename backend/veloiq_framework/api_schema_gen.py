@@ -1173,11 +1173,14 @@ def _sync_extension_schemas(frontend_src: Path) -> None:
     # Built-in Portals configuration page (General Configuration submenu) and
     # its "Open portal" Show header button, delivered the same way.
     from veloiq_framework.portals.menu import get_portals_menu_manifest
+    # Built-in Personalization Console page (every signed-in user), delivered the same way.
+    from veloiq_framework.personalization_console.menu import get_personalization_console_menu_manifest
     extensions = extensions + [
         get_help_menu_manifest(),
         get_system_config_menu_manifest(),
         get_connection_registry_menu_manifest(),
         get_portals_menu_manifest(),
+        get_personalization_console_menu_manifest(),
     ]
 
     pages_dir = frontend_src / "pages"

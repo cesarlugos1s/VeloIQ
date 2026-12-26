@@ -6472,6 +6472,8 @@ def plot_cause_effect_chart(
     node_trace.text = node_text
     if navigate_on_click:
         node_trace.customdata = node_urls
+        # The lines end under the nodes: left clickable, they take the node's click.
+        edge_trace.hoverinfo = 'skip'
     if not show_colorbar:
         node_trace.marker.showscale = False
 

@@ -170,3 +170,8 @@ def register_named_query(named_query: NamedQuery) -> None:
 def get_named_query(name: str) -> NamedQuery | None:
     """Return the loaded NamedQuery called *name*, or None when there is none."""
     return _NAMED_QUERY_REGISTRY.get(name)
+
+
+def get_all_named_queries() -> list[NamedQuery]:
+    """Return every loaded NamedQuery, in the order it was first registered."""
+    return list(_NAMED_QUERY_REGISTRY.values())

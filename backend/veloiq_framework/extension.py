@@ -221,6 +221,13 @@ class VeloIQExtension:
     #: file means the extension ships no page configurations.
     page_configs_file: Optional[str] = None
 
+    # Personalization Element Types this extension lists in the Personalization
+    # Console (PersonalizationElementProvider instances).
+    personalization_element_providers: list = []
+    # Protections set in code on a model (CodeSetProtectionBadge instances),
+    # shown read-only in the Personalization Console.
+    code_set_protection_badges: list = []
+
     # ── Path resolution helpers ───────────────────────────────────────────────
 
     def package_dir(self) -> Path:

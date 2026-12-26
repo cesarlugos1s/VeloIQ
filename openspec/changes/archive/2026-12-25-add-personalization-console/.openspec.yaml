@@ -1,0 +1,5 @@
+schema: veloiq-docs
+created: 2026-12-25
+affected_areas:
+- personalization_console
+x-priority: high

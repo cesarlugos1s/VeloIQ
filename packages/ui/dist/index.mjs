@@ -4,7 +4,7 @@ import { ThemedLayoutV2, useForm, DeleteButton, RefineThemes, List as List$1, Sh
 import { useMenu, useGo, useApiUrl, useCan, useGetIdentity, useLogout, useInvalidate, useOne, useCustom, useLogin, useResource, Refine, Authenticated, useNavigation, useTranslate, useUserFriendlyName, useRefineContext, useLink, matchResourceFromRoute, pickNotDeprecated, useWarnAboutChange } from '@refinedev/core';
 import { Typography, Carousel, theme, Empty, Button, Form, Drawer, Divider, AutoComplete, Space, InputNumber, Select, Input, Tooltip, ConfigProvider, Menu, Layout, Spin, Row, Col, Card, Grid, Skeleton, Modal, Result, Switch, Segmented, Dropdown, Popover, Checkbox, Tag, Table, message, Slider, Alert, Breadcrumb, Tree, Tabs, List, Descriptions, Badge, Collapse, Upload, Radio, TreeSelect, DatePicker, Avatar, TimePicker, Pagination, Rate, Progress, Popconfirm } from 'antd';
 import * as AntDIcons2 from '@ant-design/icons';
-import { ArrowLeftOutlined, ArrowRightOutlined, ArrowUpOutlined, VerticalAlignTopOutlined, VerticalAlignBottomOutlined, ArrowDownOutlined, SettingOutlined, FullscreenOutlined, MinusSquareOutlined, SearchOutlined, CloseOutlined, PushpinFilled, ClockCircleOutlined, AppstoreOutlined, ThunderboltOutlined, RightOutlined, DatabaseOutlined, QuestionCircleOutlined, LockOutlined, LogoutOutlined, LayoutOutlined, TableOutlined, FileTextOutlined, FilterOutlined, PlusOutlined, InfoCircleOutlined, SaveOutlined, SlidersOutlined, DownOutlined, UserOutlined, ReloadOutlined, PushpinOutlined, DashboardOutlined, ApiOutlined, PlayCircleOutlined, ImportOutlined, UploadOutlined, LoadingOutlined, DoubleRightOutlined, DoubleLeftOutlined, UpOutlined, CheckOutlined, DeleteOutlined, MenuOutlined, MenuUnfoldOutlined, MenuFoldOutlined, BorderInnerOutlined, ApartmentOutlined, SaveFilled, VerticalAlignMiddleOutlined, ColumnWidthOutlined, EyeOutlined, CheckCircleOutlined, CloseCircleOutlined, UnorderedListOutlined, DownloadOutlined, CameraOutlined, LinkOutlined, ShareAltOutlined, ColumnHeightOutlined, SwapOutlined, BugOutlined, EditOutlined, HomeOutlined, CopyOutlined, BarChartOutlined, CalendarOutlined, FilePdfOutlined, InboxOutlined, PlusSquareOutlined, CommentOutlined, FullscreenExitOutlined, FolderOutlined, FileOutlined, StockOutlined, RiseOutlined, RadarChartOutlined, PieChartOutlined, LineChartOutlined, HeatMapOutlined, FundOutlined, FallOutlined, DotChartOutlined, DeploymentUnitOutlined, BuildOutlined, BoxPlotOutlined, AreaChartOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, ArrowRightOutlined, ArrowUpOutlined, VerticalAlignTopOutlined, VerticalAlignBottomOutlined, ArrowDownOutlined, SettingOutlined, FullscreenOutlined, MinusSquareOutlined, SearchOutlined, CloseOutlined, PushpinFilled, ClockCircleOutlined, AppstoreOutlined, ThunderboltOutlined, RightOutlined, DatabaseOutlined, QuestionCircleOutlined, LockOutlined, LogoutOutlined, LayoutOutlined, TableOutlined, FileTextOutlined, FilterOutlined, PlusOutlined, InfoCircleOutlined, SaveOutlined, SlidersOutlined, DownOutlined, UserOutlined, ReloadOutlined, PushpinOutlined, DashboardOutlined, ApiOutlined, PlayCircleOutlined, ImportOutlined, UploadOutlined, LoadingOutlined, DoubleRightOutlined, DoubleLeftOutlined, UpOutlined, CheckOutlined, DeleteOutlined, MenuOutlined, MenuUnfoldOutlined, MenuFoldOutlined, BorderInnerOutlined, ApartmentOutlined, SaveFilled, VerticalAlignMiddleOutlined, ColumnWidthOutlined, EyeOutlined, CheckCircleOutlined, CloseCircleOutlined, UnorderedListOutlined, DownloadOutlined, CameraOutlined, LinkOutlined, ShareAltOutlined, ColumnHeightOutlined, SwapOutlined, BugOutlined, EditOutlined, HomeOutlined, CopyOutlined, BarChartOutlined, CalendarOutlined, FilePdfOutlined, InboxOutlined, PlusSquareOutlined, CommentOutlined, FullscreenExitOutlined, FolderOutlined, FileOutlined, StockOutlined, RiseOutlined, RadarChartOutlined, PieChartOutlined, LineChartOutlined, HeatMapOutlined, FundOutlined, FallOutlined, DotChartOutlined, DeploymentUnitOutlined, BuildOutlined, BoxPlotOutlined, AreaChartOutlined, ExportOutlined } from '@ant-design/icons';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { useNavigate, useLocation, useInRouterContext, useParams, useSearchParams, Link, Navigate, Routes, Route, useHref, BrowserRouter, Outlet, UNSAFE_RouteContext } from 'react-router-dom';
 import { createPortal } from 'react-dom';
@@ -393,7 +393,7 @@ function sortItemsByNavConfig(items, navConfig) {
 // src/utils/activeLocale.ts
 var getActiveLocale = () => {
   try {
-    return (localStorage.getItem("locale") || navigator.language || "en").split("-")[0].toLowerCase();
+    return (localStorage.getItem("locale") || window.__appLocale || navigator.language || "en").split("-")[0].toLowerCase();
   } catch {
     return "en";
   }
@@ -439,8 +439,8 @@ function rowRevisionFor(url, method) {
 
 // src/utils/serveInPageRowsStores.ts
 var _ = (text) => {
-  const translate = globalThis.window?._;
-  return typeof translate === "function" ? translate(text) : text;
+  const translate2 = globalThis.window?._;
+  return typeof translate2 === "function" ? translate2(text) : text;
 };
 var IN_PAGE_ROWS_RESOURCE_PREFIX = "in_page_rows__";
 var BOOLEAN_QUERY_TEXT_VALUES = { true: true, false: false, "1": true, "0": false };
@@ -2684,13 +2684,13 @@ var percentSize = (sizes, rect) => ({
   maxWidth: Math.max(0, rect.width * sizes.max_width / 100),
   maxHeight: Math.max(0, rect.height * sizes.max_height / 100)
 });
-var bannerMoves = (translate) => [
-  { id: "left", label: translate("Move to the left edge"), to: (p) => ({ ...p, horizontal: "left" }) },
-  { id: "center", label: translate("Move to the center"), to: (p) => ({ ...p, horizontal: "center" }) },
-  { id: "right", label: translate("Move to the right edge"), to: (p) => ({ ...p, horizontal: "right" }) },
-  { id: "top", label: translate("Move to the top"), to: (p) => ({ ...p, vertical: "top" }) },
-  { id: "middle", label: translate("Move to the middle"), to: (p) => ({ ...p, vertical: "middle" }) },
-  { id: "bottom", label: translate("Move to the bottom"), to: (p) => ({ ...p, vertical: "bottom" }) }
+var bannerMoves = (translate2) => [
+  { id: "left", label: translate2("Move to the left edge"), to: (p) => ({ ...p, horizontal: "left" }) },
+  { id: "center", label: translate2("Move to the center"), to: (p) => ({ ...p, horizontal: "center" }) },
+  { id: "right", label: translate2("Move to the right edge"), to: (p) => ({ ...p, horizontal: "right" }) },
+  { id: "top", label: translate2("Move to the top"), to: (p) => ({ ...p, vertical: "top" }) },
+  { id: "middle", label: translate2("Move to the middle"), to: (p) => ({ ...p, vertical: "middle" }) },
+  { id: "bottom", label: translate2("Move to the bottom"), to: (p) => ({ ...p, vertical: "bottom" }) }
 ];
 var isCurrentPosition = (move, position) => anchorKey(move.to(position)) === anchorKey(position);
 var clipToViewport = (rect, viewportWidth, viewportHeight) => {
@@ -4775,7 +4775,7 @@ var ResponsiveHeaderButtons = ({ children }) => {
 var ResourceBreadcrumb = ({ resourceName, action }) => {
   const { resources, select } = useResource();
   const { listUrl } = useNavigation();
-  const translate = useTranslate();
+  const translate2 = useTranslate();
   const getFriendlyName = useUserFriendlyName();
   const { hasDashboard } = useRefineContext();
   const Link5 = useLink();
@@ -4784,14 +4784,14 @@ var ResourceBreadcrumb = ({ resourceName, action }) => {
     const parentName = pickNotDeprecated(resourceItem.meta?.parent, resourceItem.parentName);
     if (parentName) addTrailItem(select(parentName).resource);
     trail.push({
-      label: pickNotDeprecated(resourceItem.meta?.label, resourceItem.options?.label) ?? translate(`${resourceItem.name}.${resourceItem.name}`, getFriendlyName(resourceItem.name, "singular")),
+      label: pickNotDeprecated(resourceItem.meta?.label, resourceItem.options?.label) ?? translate2(`${resourceItem.name}.${resourceItem.name}`, getFriendlyName(resourceItem.name, "singular")),
       href: resourceItem.list ? listUrl(resourceItem) : void 0,
       icon: pickNotDeprecated(resourceItem.meta?.icon, resourceItem.options?.icon, resourceItem.icon)
     });
   };
   addTrailItem(select(resourceName).resource);
   if (action !== "list") {
-    trail.push({ label: translate(`actions.${action}`, translate(`buttons.${action}`, getFriendlyName(action, "singular"))) });
+    trail.push({ label: translate2(`actions.${action}`, translate2(`buttons.${action}`, getFriendlyName(action, "singular"))) });
   }
   if (trail.length < 2) return null;
   const items = trail.map(({ label, href, icon }) => ({
@@ -6581,8 +6581,8 @@ var renderSharedGalleryCard = ({
 
 // src/components/DynamicResource/analysis/aggregation.ts
 var _24 = (text) => {
-  const translate = typeof window !== "undefined" ? window._ : void 0;
-  return translate ? translate(text) : text;
+  const translate2 = typeof window !== "undefined" ? window._ : void 0;
+  return translate2 ? translate2(text) : text;
 };
 var COUNT_SERIES_KEY = "__count__";
 var CATEGORY_LABEL_SEPARATOR = " \u2022 ";
@@ -7916,8 +7916,8 @@ var getPlotly = () => window.Plotly;
 
 // src/components/DynamicResource/analysis/chartTheme.ts
 var _30 = (text) => {
-  const translate = typeof window !== "undefined" ? window._ : void 0;
-  return translate ? translate(text) : text;
+  const translate2 = typeof window !== "undefined" ? window._ : void 0;
+  return translate2 ? translate2(text) : text;
 };
 var CHART_COLORWAY = [
   "#1677ff",
@@ -8625,7 +8625,9 @@ var CrosstabTable = ({
   caption,
   editable,
   sortList,
-  compareValues
+  compareValues,
+  onCellActivate,
+  renderEmptyCell
 }) => {
   const { token } = theme.useToken();
   const modelField = useCallback(
@@ -8664,19 +8666,19 @@ var CrosstabTable = ({
   const pivot = useMemo(() => {
     const rowLabels2 = [];
     const colLabels2 = [];
-    const rowRepresentatives = /* @__PURE__ */ new Map();
-    const colRepresentatives = /* @__PURE__ */ new Map();
+    const rowRepresentatives2 = /* @__PURE__ */ new Map();
+    const colRepresentatives2 = /* @__PURE__ */ new Map();
     const cellRecords2 = /* @__PURE__ */ new Map();
     (rows || []).forEach((row) => {
       const rowLabel = formatCategoryValue(rowFieldDef, row);
       const colLabel = col3FieldDef ? `${formatCategoryValue(colFieldDef, row)}${CATEGORY_LABEL_SEPARATOR}${formatCategoryValue(col3FieldDef, row)}` : formatCategoryValue(colFieldDef, row);
       if (!rowLabels2.includes(rowLabel)) {
         rowLabels2.push(rowLabel);
-        rowRepresentatives.set(rowLabel, row);
+        rowRepresentatives2.set(rowLabel, row);
       }
       if (!colLabels2.includes(colLabel)) {
         colLabels2.push(colLabel);
-        colRepresentatives.set(colLabel, row);
+        colRepresentatives2.set(colLabel, row);
       }
       const cellKey = `${rowLabel}::${colLabel}`;
       if (!cellRecords2.has(cellKey)) cellRecords2.set(cellKey, /* @__PURE__ */ new Map());
@@ -8686,11 +8688,11 @@ var CrosstabTable = ({
         seriesMap.get(seriesKey).push(row);
       });
     });
-    const orderedRowLabels = sortList && compareValues ? orderCrosstabHeaders(rowLabels2, rowRepresentatives, [rowFieldDef], sortList, compareValues) : rowLabels2;
-    const orderedColLabels = sortList && compareValues ? orderCrosstabHeaders(colLabels2, colRepresentatives, [colFieldDef, col3FieldDef], sortList, compareValues) : colLabels2;
-    return { rowLabels: orderedRowLabels, colLabels: orderedColLabels, cellRecords: cellRecords2 };
+    const orderedRowLabels = sortList && compareValues ? orderCrosstabHeaders(rowLabels2, rowRepresentatives2, [rowFieldDef], sortList, compareValues) : rowLabels2;
+    const orderedColLabels = sortList && compareValues ? orderCrosstabHeaders(colLabels2, colRepresentatives2, [colFieldDef, col3FieldDef], sortList, compareValues) : colLabels2;
+    return { rowLabels: orderedRowLabels, colLabels: orderedColLabels, cellRecords: cellRecords2, rowRepresentatives: rowRepresentatives2, colRepresentatives: colRepresentatives2 };
   }, [rows, rowFieldDef, colFieldDef, col3FieldDef, hasColDimension, formatCategoryValue, activeSeriesKeys, sortList, compareValues]);
-  const { rowLabels, colLabels, cellRecords } = pivot;
+  const { rowLabels, colLabels, cellRecords, rowRepresentatives, colRepresentatives } = pivot;
   const isAggregatedField = useCallback((seriesKey) => {
     if (seriesKey === COUNT_KEY) return true;
     const field = modelField(seriesKey);
@@ -8890,6 +8892,8 @@ var CrosstabTable = ({
               whiteSpace: "nowrap"
             };
             const key = `crosstab-cell-${rowLabel}-${colLabel}-${seriesKey}`;
+            const rowValue = rowField ? rowRepresentatives.get(rowLabel)?.[rowField] : void 0;
+            const columnValue = colField ? colRepresentatives.get(colLabel)?.[colField] : void 0;
             if (editableCell) {
               return /* @__PURE__ */ jsx("td", { style: cellStyle, children: /* @__PURE__ */ jsx(
                 InputNumber,
@@ -8951,7 +8955,22 @@ var CrosstabTable = ({
               return /* @__PURE__ */ jsx("td", { style: { ...cellStyle, textAlign: "left", whiteSpace: "normal", minWidth: 160, maxWidth: 320 }, children: rendered.length > 0 ? rendered : "\u2013" }, key);
             }
             const display = summarized !== null ? renderNumericValueBar(summarized, seriesMaxes[seriesKey] || 0, formatNumberValue(summarized), numericBarColor) : "\u2013";
-            return /* @__PURE__ */ jsx("td", { style: cellStyle, children: display }, key);
+            const emptyCellAction = !summarized ? renderEmptyCell?.(rowValue, columnValue) : null;
+            const activation = onCellActivate ? {
+              role: "button",
+              tabIndex: 0,
+              onClick: () => onCellActivate(rowValue, columnValue),
+              onKeyDown: (event) => {
+                if (event.target !== event.currentTarget) return;
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                onCellActivate(rowValue, columnValue);
+              }
+            } : {};
+            return /* @__PURE__ */ jsxs("td", { ...activation, style: onCellActivate ? { ...cellStyle, cursor: "pointer" } : cellStyle, children: [
+              display,
+              emptyCellAction && /* @__PURE__ */ jsx("span", { style: { marginLeft: 6 }, onClick: (event) => event.stopPropagation(), children: emptyCellAction })
+            ] }, key);
           })
         )
       ] }, `crosstab-row-${rowLabel}`)) })
@@ -8961,8 +8980,8 @@ var CrosstabTable = ({
 
 // src/components/DynamicResource/analysis/chartCatalog.ts
 var _34 = (text) => {
-  const translate = typeof window !== "undefined" ? window._ : void 0;
-  return translate ? translate(text) : text;
+  const translate2 = typeof window !== "undefined" ? window._ : void 0;
+  return translate2 ? translate2(text) : text;
 };
 var CHART_TYPES = [
   { id: "bar", label: "Bars", icon: "BarChartOutlined", iconRotate: 0, frontend: true, backend: true },
@@ -10438,8 +10457,8 @@ var buildServerFiltersFromRules = (filterRules, fields, resolveRelativeDate2) =>
 
 // src/components/DynamicResource/analysis/useServerAnalyze.ts
 var _39 = (text) => {
-  const translate = typeof window !== "undefined" ? window._ : void 0;
-  return translate ? translate(text) : text;
+  const translate2 = typeof window !== "undefined" ? window._ : void 0;
+  return translate2 ? translate2(text) : text;
 };
 var useServerAnalyze = (options) => {
   const { enabled, apiUrl, resourcePath } = options;
@@ -12242,6 +12261,7 @@ var useShowActionsPreferences = (model, allModels, record, saveButtonProps, conf
   const resource = model.resource || model.name;
   const { pinned, loading: pinLoading, toggle: togglePin } = usePinRecord(resource, recordId2);
   const { metadataButton, metadataModal } = useMetadataModal(model, allModels);
+  const navigate = useNavigate();
   const [exploreOpen, setExploreOpen] = useState(initialExploreOpen);
   useEffect(() => {
     if (initialExploreOpen) setExploreOpen(true);
@@ -12261,7 +12281,7 @@ var useShowActionsPreferences = (model, allModels, record, saveButtonProps, conf
       }
     ) }),
     /* @__PURE__ */ jsx(Tooltip, { title: _47("Explore"), children: /* @__PURE__ */ jsx(Button, { size: "small", icon: /* @__PURE__ */ jsx(ApartmentOutlined, {}), onClick: () => setExploreOpen(true) }) }),
-    /* @__PURE__ */ jsx(
+    /* @__PURE__ */ jsxs(
       Modal,
       {
         open: exploreOpen,
@@ -12271,7 +12291,22 @@ var useShowActionsPreferences = (model, allModels, record, saveButtonProps, conf
         width: "90vw",
         styles: { body: { height: "80vh", overflowY: "auto" } },
         destroyOnClose: true,
-        children: exploreOpen && effectiveRecord && /* @__PURE__ */ jsx(RelationsExplorer, { model, record: effectiveRecord, allModels: allModels || [], isActive: true })
+        children: [
+          !window.location.pathname.startsWith("/portals/") && /* @__PURE__ */ jsx(
+            Button,
+            {
+              size: "small",
+              icon: /* @__PURE__ */ jsx(SettingOutlined, {}),
+              style: { marginBottom: 6 },
+              onClick: () => {
+                setExploreOpen(false);
+                navigate(`/personalization-console?model=${encodeURIComponent(model.resource || model.name)}`);
+              },
+              children: _47("Personalization Console")
+            }
+          ),
+          exploreOpen && effectiveRecord && /* @__PURE__ */ jsx(RelationsExplorer, { model, record: effectiveRecord, allModels: allModels || [], isActive: true })
+        ]
       }
     ),
     renderIconOnlyButtons(defaultButtons),
@@ -13879,8 +13914,8 @@ var DynamicCreate = (props) => /* @__PURE__ */ jsx(ResourceAccessGate, { resourc
   }
 ) });
 var _57 = (text) => {
-  const translate = window._;
-  return typeof translate === "function" ? translate(text) : text;
+  const translate2 = window._;
+  return typeof translate2 === "function" ? translate2(text) : text;
 };
 var FieldLabelWithHelp = ({ field }) => {
   const { token } = theme.useToken();
@@ -20492,7 +20527,7 @@ var DataDetailSlider = ({ detailState }) => {
 };
 var _77 = window._ || ((text) => text);
 var { Title: Title6 } = Typography;
-var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, relationConfig, isEmbedded = false, applyTemporaryLayout = false, hideDataControls = false, title: titleProp, showActions = true, showCreate = true, layoutPreferenceType, listViewType, rowSelection, extraHeaderButtons, bulkActions, rowActions, isRowDeletable, preferencesResourceOverride, defaultListVisible, highlightedRowKeys, onSelectedRowsChange, onRowClick, onCreate, rowFilter, extraColumns }) => {
+var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, relationConfig, isEmbedded = false, applyTemporaryLayout = false, hideDataControls = false, title: titleProp, showActions = true, showCreate = true, layoutPreferenceType, listViewType, rowSelection, extraHeaderButtons, bulkActions, rowActions, isRowDeletable, preferencesResourceOverride, defaultListVisible, highlightedRowKeys, onSelectedRowsChange, onRowClick, onCreate, rowFilter, extraColumns, onCellActivate, renderEmptyCell }) => {
   const allModels = useAllModelsIncludingNonModelData(allModelsProp);
   const model = useRoleFilteredModel(modelProp);
   const frameworkUiFeatures = useFrameworkUiFeatures();
@@ -21671,6 +21706,8 @@ var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, rel
         numericBarColor: crosstabBarColor,
         sortList: columnSort,
         compareValues: compareSortValues,
+        onCellActivate,
+        renderEmptyCell,
         editable: editableCrosstab && canBulkEdit ? {
           pkField: model.pkField || "eid",
           getStagedValue: getCrosstabStagedValue,
@@ -28059,7 +28096,7 @@ var PlotlyChartContent = ({ chartUrl, refreshNonce, minScale }) => {
       const sep = fullUrl.includes("?") ? "&" : "?";
       const lang = (() => {
         try {
-          return (localStorage.getItem("locale") || navigator.language || "en").split("-")[0].toLowerCase();
+          return getActiveLocale();
         } catch {
           return "en";
         }
@@ -29286,8 +29323,8 @@ var VeloIQPortalApp = (props) => {
   return /* @__PURE__ */ jsx(PortalAppWithSettings, { ...props, portalSettings: settings, portalConfiguration: configuration });
 };
 var _93 = (text) => {
-  const translate = window._;
-  return typeof translate === "function" ? translate(text) : text;
+  const translate2 = window._;
+  return typeof translate2 === "function" ? translate2(text) : text;
 };
 var { Text: Text13 } = Typography;
 var OperationTestWindow = ({ result, onClose, onConfirm, onRecordOutput }) => {
@@ -29392,15 +29429,15 @@ var operationKey = (operation) => `${operation.http_method || operation.method} 
 function withDetails(listed, details) {
   const found = details.find((operation) => operationKey(operation) === operationKey(listed));
   if (!found) {
-    const translate = typeof window !== "undefined" ? window._ : void 0;
+    const translate2 = typeof window !== "undefined" ? window._ : void 0;
     const message20 = "This operation could not be read from the description.";
-    throw new Error(`${typeof translate === "function" ? translate(message20) : message20} ${operationKey(listed)}`);
+    throw new Error(`${typeof translate2 === "function" ? translate2(message20) : message20} ${operationKey(listed)}`);
   }
   return { ...listed, ...found, base_url: listed.base_url };
 }
 var _94 = (text) => {
-  const translate = window._;
-  return typeof translate === "function" ? translate(text) : text;
+  const translate2 = window._;
+  return typeof translate2 === "function" ? translate2(text) : text;
 };
 var DISCOVERED_OPERATIONS_MODEL = {
   name: "DiscoveredOperation",
@@ -29734,8 +29771,8 @@ function registryOperationFromDiscovered(operation, name) {
   };
 }
 var _95 = (text) => {
-  const translate = window._;
-  return typeof translate === "function" ? translate(text) : text;
+  const translate2 = window._;
+  return typeof translate2 === "function" ? translate2(text) : text;
 };
 var { Text: Text14 } = Typography;
 var ConnectionTestButton = ({ runTest, disabled }) => {
@@ -29835,8 +29872,8 @@ var TonedPage = ({ seed, style, children }) => {
   ] });
 };
 var _96 = (text) => {
-  const translate = window._;
-  return typeof translate === "function" ? translate(text) : text;
+  const translate2 = window._;
+  return typeof translate2 === "function" ? translate2(text) : text;
 };
 var { Text: Text15 } = Typography;
 var COLLAPSED_SPINE_WIDTH = 34;
@@ -29887,17 +29924,123 @@ function useRememberedFlag(storageKey) {
   };
   return [flag, update];
 }
+var DEFAULT_SIDE_PANEL_WIDTH = 280;
+var MINIMUM_SIDE_PANEL_WIDTH = 180;
+var MAXIMUM_SIDE_PANEL_WIDTH = 640;
+var SIDE_PANEL_KEYBOARD_STEP = 16;
+var RESIZE_HANDLE_WIDTH = 6;
+function useRememberedPanelWidth(storageKey, initialWidth, minimumWidth, maximumWidth) {
+  const withinLimits = (width2) => Math.min(maximumWidth, Math.max(minimumWidth, Math.round(width2)));
+  const [width, setWidth] = useState(() => {
+    let remembered = NaN;
+    try {
+      remembered = Number.parseInt(localStorage.getItem(storageKey ?? "") ?? "", 10);
+    } catch {
+    }
+    return withinLimits(Number.isNaN(remembered) ? initialWidth : remembered);
+  });
+  const update = (nextWidth) => {
+    const limited = withinLimits(nextWidth);
+    setWidth(limited);
+    if (!storageKey) return;
+    try {
+      localStorage.setItem(storageKey, String(limited));
+    } catch {
+    }
+  };
+  return [width, update];
+}
+var SidePanelResizeHandle = ({ title, side, token, width, minimumWidth, maximumWidth, onWidthChange }) => {
+  const dragStart = useRef(null);
+  const [active, setActive] = useState(false);
+  const growthDirection = side === "left" ? 1 : -1;
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      role: "separator",
+      "aria-orientation": "vertical",
+      tabIndex: 0,
+      "aria-label": `${_96("Resize")}: ${title}`,
+      "aria-valuenow": width,
+      "aria-valuemin": minimumWidth,
+      "aria-valuemax": maximumWidth,
+      onPointerDown: (event) => {
+        event.preventDefault();
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        dragStart.current = { pointerX: event.clientX, width };
+        setActive(true);
+      },
+      onPointerMove: (event) => {
+        if (!dragStart.current) return;
+        onWidthChange(dragStart.current.width + growthDirection * (event.clientX - dragStart.current.pointerX));
+      },
+      onPointerUp: () => {
+        dragStart.current = null;
+        setActive(false);
+      },
+      onPointerCancel: () => {
+        dragStart.current = null;
+        setActive(false);
+      },
+      onFocus: () => setActive(true),
+      onBlur: () => setActive(false),
+      onKeyDown: (event) => {
+        const widthByKey = {
+          ArrowRight: width + growthDirection * SIDE_PANEL_KEYBOARD_STEP,
+          ArrowLeft: width - growthDirection * SIDE_PANEL_KEYBOARD_STEP,
+          Home: minimumWidth,
+          End: maximumWidth
+        };
+        if (!(event.key in widthByKey)) return;
+        event.preventDefault();
+        onWidthChange(widthByKey[event.key]);
+      },
+      style: {
+        width: RESIZE_HANDLE_WIDTH,
+        flexShrink: 0,
+        cursor: "col-resize",
+        touchAction: "none",
+        outline: "none",
+        display: "flex",
+        justifyContent: "center"
+      },
+      children: /* @__PURE__ */ jsx("div", { style: { width: active ? 3 : 1, background: active ? token.colorPrimary : token.colorBorderSecondary } })
+    }
+  );
+};
 var COMPACT_GROUP_PADDING = "2px 6px";
-var CollapsibleSidePanel = ({ title, side, token, collapsed, onCollapsedChange, width, fill, padding = 8, children }) => {
+var CollapsibleSidePanel = ({
+  title,
+  side,
+  token,
+  collapsed,
+  onCollapsedChange,
+  width,
+  fill,
+  padding = 8,
+  children,
+  resizable = false,
+  minimumWidth = MINIMUM_SIDE_PANEL_WIDTH,
+  maximumWidth = MAXIMUM_SIDE_PANEL_WIDTH,
+  widthStorageKey
+}) => {
+  const [resizedWidth, setResizedWidth] = useRememberedPanelWidth(
+    resizable ? widthStorageKey : void 0,
+    typeof width === "number" ? width : DEFAULT_SIDE_PANEL_WIDTH,
+    minimumWidth,
+    maximumWidth
+  );
   if (collapsed) return /* @__PURE__ */ jsx(CollapsedSpine, { title, side, token, onExpand: () => onCollapsedChange(false) });
-  return /* @__PURE__ */ jsxs("div", { style: {
-    ...fill ? { flex: 1, minWidth: 0 } : { width, flexShrink: 0 },
+  const showResizeHandle = resizable && !fill;
+  const drawsOwnBorder = !fill && !showResizeHandle;
+  const panel = /* @__PURE__ */ jsxs("div", { style: {
+    ...fill ? { flex: 1, minWidth: 0 } : { width: showResizeHandle ? resizedWidth : width, flexShrink: 0 },
     display: "flex",
     flexDirection: "column",
     background: token.colorBgContainer,
     overflow: "auto",
-    borderRight: side === "left" && !fill ? `1px solid ${token.colorBorderSecondary}` : void 0,
-    borderLeft: side === "right" && !fill ? `1px solid ${token.colorBorderSecondary}` : void 0
+    borderRight: side === "left" && drawsOwnBorder ? `1px solid ${token.colorBorderSecondary}` : void 0,
+    borderLeft: side === "right" && drawsOwnBorder ? `1px solid ${token.colorBorderSecondary}` : void 0
   }, children: [
     /* @__PURE__ */ jsxs("div", { className: "jm-panel-header", style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "2px 4px 2px 8px", borderBottom: `1px solid ${token.colorBorderSecondary}` }, children: [
       /* @__PURE__ */ jsx("span", { className: "jm-panel-title", style: { fontWeight: 500 }, children: title }),
@@ -29912,6 +30055,24 @@ var CollapsibleSidePanel = ({ title, side, token, collapsed, onCollapsedChange, 
       ) })
     ] }),
     /* @__PURE__ */ jsx("div", { style: { padding, flex: 1, minHeight: 0, overflow: "auto" }, children })
+  ] });
+  if (!showResizeHandle) return panel;
+  const handle = /* @__PURE__ */ jsx(
+    SidePanelResizeHandle,
+    {
+      title,
+      side,
+      token,
+      width: resizedWidth,
+      minimumWidth,
+      maximumWidth,
+      onWidthChange: setResizedWidth
+    }
+  );
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    side === "right" && handle,
+    panel,
+    side === "left" && handle
   ] });
 };
 var _97 = (text) => {
@@ -30583,7 +30744,439 @@ var helpSystemModels = [
     ]
   }
 ];
+var translate = (text) => {
+  const hostTranslate = window._;
+  return typeof hostTranslate === "function" ? hostTranslate(text) : text;
+};
+var PERSONALIZATION_ELEMENTS_RESOURCE_NAME = "veloiq_personalization_elements";
+var PERSONALIZATION_COVERAGE_RESOURCE_NAME = "veloiq_personalization_coverage";
+function hasModelDefinition(tableName, allModels) {
+  return allModels.some((candidate) => candidate.resource === tableName);
+}
+function labelOfModel(tableName, allModels) {
+  const model = allModels.find((candidate) => candidate.resource === tableName) ?? allModels.find((candidate) => candidate.name?.toLowerCase() === tableName.replace(/_/g, "").toLowerCase());
+  return model?.label ? translate(model.label) : tableName;
+}
+function usePersonalizationScope(choice) {
+  const apiUrl = useApiUrl();
+  const [content, setContent] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const reload = useCallback(async () => {
+    try {
+      const params = {};
+      if (choice.model) params.model = choice.model;
+      else if (choice.module) params.module = choice.module;
+      const response = await httpClient.get(`${apiUrl}/veloiq/personalization-console/scope`, { params });
+      setContent(response.data);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }, [apiUrl, choice.model, choice.module]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+  return { content, failed };
+}
+var openInNewTab = (address) => {
+  window.open(address, "_blank", "noopener");
+};
+var ALL_COVERAGE_ROWS = 1e5;
+var PersonalizationCoverageView = ({ coverageModel, allModels, groups, onOpenElements }) => {
+  const apiUrl = useApiUrl();
+  const navigate = useNavigate();
+  const { token } = theme.useToken();
+  const [rows, setRows] = useState(null);
+  const [moduleKeys, setModuleKeys] = useState([]);
+  const [lanes, setLanes] = useState([]);
+  useEffect(() => {
+    void httpClient.get(`${apiUrl}/${PERSONALIZATION_COVERAGE_RESOURCE_NAME}`, { params: { _start: 0, _end: ALL_COVERAGE_ROWS } }).then((response) => setRows(response.data)).catch(() => setRows([]));
+  }, [apiUrl]);
+  const shownRows = useMemo(() => (rows ?? []).filter((row) => hasModelDefinition(row.model, allModels) && (!moduleKeys.length || moduleKeys.includes(row.module_key)) && (!lanes.length || lanes.includes(row.lane))), [rows, moduleKeys, lanes, allModels]);
+  if (rows === null) return /* @__PURE__ */ jsx(Spin, {});
+  const optionsOf = (valueKey, labelKey) => Array.from(new Map(rows.map((row) => [row[valueKey], row[labelKey]])), ([value, label]) => ({ value, label }));
+  const typeKeyOfLabel = new Map(rows.map((row) => [row.element_type, row.element_type_key]));
+  const renderEmptyCell = (model, typeLabel) => {
+    const group = groups.find((candidate) => candidate.element_type_key === typeKeyOfLabel.get(typeLabel));
+    if (!group?.add_url) return null;
+    return /* @__PURE__ */ jsx(
+      Button,
+      {
+        size: "small",
+        icon: /* @__PURE__ */ jsx(PlusOutlined, {}),
+        "aria-label": `${translate("Add")}: ${group.label}`,
+        title: `${translate("Add")}: ${group.label}`,
+        onClick: () => {
+          void httpClient.get(`${apiUrl}/veloiq/personalization-console/scope`, { params: { model } }).then((response) => {
+            const modelGroup = response.data.groups.find((candidate) => candidate.element_type_key === group.element_type_key);
+            if (modelGroup?.add_url) navigate(modelGroup.add_url);
+          });
+        }
+      }
+    );
+  };
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsxs(Space, { style: { marginBottom: 6 }, wrap: true, children: [
+      /* @__PURE__ */ jsx(
+        Select,
+        {
+          mode: "multiple",
+          allowClear: true,
+          size: "small",
+          style: { minWidth: 220 },
+          placeholder: translate("Module"),
+          value: moduleKeys,
+          onChange: setModuleKeys,
+          options: optionsOf("module_key", "module")
+        }
+      ),
+      /* @__PURE__ */ jsx(
+        Select,
+        {
+          mode: "multiple",
+          allowClear: true,
+          size: "small",
+          style: { minWidth: 220 },
+          placeholder: translate("Lane"),
+          value: lanes,
+          onChange: setLanes,
+          options: optionsOf("lane", "lane")
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsx(
+      CrosstabTable,
+      {
+        rows: shownRows,
+        rowField: "model",
+        colField: "element_type",
+        colField3: "lane",
+        cellFieldKeys: ["number"],
+        cellFieldLabels: { number: translate("Number") },
+        allFields: coverageModel.fields,
+        allModels,
+        summaryFn: "sum",
+        formatCategoryValue: (field, row) => {
+          const value = field ? row[field.key] : void 0;
+          return field?.key === "model" ? labelOfModel(String(value), allModels) : String(value ?? "");
+        },
+        numericBarColor: token.colorPrimaryBg,
+        onCellActivate: (model, typeLabel) => {
+          const elementTypeKey = typeKeyOfLabel.get(typeLabel);
+          const row = rows.find((candidate) => candidate.model === model && candidate.element_type_key === elementTypeKey);
+          if (row?.number > 0 && elementTypeKey) onOpenElements(model, elementTypeKey);
+        },
+        renderEmptyCell
+      }
+    )
+  ] });
+};
+var { Text: Text16, Title: Title9 } = Typography;
+var PersonalizationElementList = ({ listKey, elementsModel, allModels }) => {
+  useNavigate();
+  const modelWithDisplayNames = useMemo(() => ({
+    ...elementsModel,
+    fields: elementsModel.fields.map((field) => field.key !== "models" ? field : {
+      ...field,
+      options: allModels.map((model) => ({ value: model.name, label: labelOfModel(model.name, allModels) }))
+    })
+  }), [elementsModel, allModels]);
+  const rowActions = [
+    {
+      key: "open-personalization",
+      label: "Open",
+      icon: /* @__PURE__ */ jsx(ExportOutlined, {}),
+      isVisible: (element) => Boolean(element.open_url),
+      onExecute: async (element) => openInNewTab(element.open_url)
+    },
+    {
+      key: "edit-personalization",
+      label: "Edit",
+      icon: /* @__PURE__ */ jsx(EditOutlined, {}),
+      isVisible: (element) => Boolean(element.edit_url),
+      onExecute: async (element) => openInNewTab(element.edit_url)
+    }
+  ];
+  return /* @__PURE__ */ jsx(
+    DynamicList,
+    {
+      model: modelWithDisplayNames,
+      allModels,
+      isEmbedded: true,
+      title: "",
+      listViewType: "table",
+      showCreate: false,
+      showActions: false,
+      filter: { field: "type_scopes", operator: "eq", value: listKey },
+      rowActions,
+      onRowClick: (element) => {
+        if (element.open_url) openInNewTab(element.open_url);
+      }
+    },
+    listKey
+  );
+};
+var PersonalizationElementGroups = ({
+  groups,
+  elementsModel,
+  allModels,
+  openGroupKeys,
+  onOpenGroupKeysChange
+}) => {
+  const navigate = useNavigate();
+  const lanes = Array.from(new Set(groups.map((group) => group.lane)));
+  const listOf = (group, scope, count) => {
+    if (!count) return /* @__PURE__ */ jsx(Empty, { image: Empty.PRESENTED_IMAGE_SIMPLE });
+    const listKey = `${group.element_type_key}|${scope}`;
+    return /* @__PURE__ */ jsx(PersonalizationElementList, { listKey, elementsModel, allModels });
+  };
+  return /* @__PURE__ */ jsx(Fragment, { children: lanes.map((lane) => {
+    const laneGroups = groups.filter((group) => group.lane === lane);
+    return /* @__PURE__ */ jsxs("section", { style: { marginBottom: 6 }, children: [
+      /* @__PURE__ */ jsx(Title9, { level: 5, style: { margin: "0 0 2px" }, children: laneGroups[0].lane_label }),
+      laneGroups.map((group) => /* @__PURE__ */ jsx(
+        Collapse,
+        {
+          className: "jm-panel-box",
+          style: { marginBottom: 6 },
+          size: "small",
+          destroyOnHidden: true,
+          activeKey: openGroupKeys.includes(group.element_type_key) ? [group.element_type_key] : [],
+          onChange: (keys) => {
+            const isOpen = (Array.isArray(keys) ? keys : [keys]).length > 0;
+            const otherKeys = openGroupKeys.filter((key) => key !== group.element_type_key);
+            onOpenGroupKeysChange(isOpen ? [...otherKeys, group.element_type_key] : otherKeys);
+          },
+          items: [{
+            key: group.element_type_key,
+            classNames: { header: "jm-panel-header" },
+            label: /* @__PURE__ */ jsxs(Space, { size: 6, children: [
+              /* @__PURE__ */ jsx(Text16, { strong: true, className: "jm-panel-title", children: group.label }),
+              /* @__PURE__ */ jsx(Tag, { children: group.lists.reduce((total, list) => total + list.count, 0) })
+            ] }),
+            // spec: add-personalizations-from-the-console :: Add button on each group
+            extra: group.add_url ? /* @__PURE__ */ jsx(Button, { size: "small", icon: /* @__PURE__ */ jsx(PlusOutlined, {}), onClick: (event) => {
+              event.stopPropagation();
+              navigate(group.add_url);
+            }, children: translate("Add") }) : null,
+            children: group.could_not_be_listed ? /* @__PURE__ */ jsx(Alert, { type: "error", showIcon: true, message: translate("These personalizations could not be listed.") }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+              (group.lists[0].count > 0 || !group.lists[1]?.count) && listOf(group, group.lists[0].scope, group.lists[0].count),
+              group.lists[1] && group.lists[1].count > 0 && /* @__PURE__ */ jsxs(Fragment, { children: [
+                /* @__PURE__ */ jsx(Text16, { type: "secondary", children: translate("In its models") }),
+                listOf(group, group.lists[1].scope, group.lists[1].count)
+              ] })
+            ] })
+          }]
+        },
+        group.element_type_key
+      ))
+    ] }, lane);
+  }) });
+};
+var CHART_LOOKUP_INTERVAL_MS = 200;
+var CHART_LOOKUP_ATTEMPTS = 50;
+var NODE_TRACE_NUMBER = 1;
+var PersonalizationMapView = ({ choice, title }) => {
+  const apiUrl = useApiUrl();
+  const [expandedTypeKeys, setExpandedTypeKeys] = useState([]);
+  const [chart, setChart] = useState(null);
+  const containerRef = useRef(null);
+  const hasSubject = Boolean(choice.model || choice.module);
+  useEffect(() => {
+    setExpandedTypeKeys([]);
+  }, [choice.model, choice.module]);
+  useEffect(() => {
+    if (!hasSubject) return;
+    const params = { title, expanded: expandedTypeKeys.join(",") };
+    if (choice.model) params.model = choice.model;
+    else if (choice.module) params.module = choice.module;
+    void httpClient.get(`${apiUrl}/veloiq/personalization-console/map`, { params }).then((response) => setChart(response.data)).catch(() => setChart({ html: "", nodes: [] }));
+  }, [apiUrl, hasSubject, choice.model, choice.module, title, expandedTypeKeys]);
+  useEffect(() => {
+    if (!chart?.html) return;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      const graph = containerRef.current?.querySelector(".js-plotly-plot");
+      attempts += 1;
+      if (!graph?.on) {
+        if (attempts >= CHART_LOOKUP_ATTEMPTS) window.clearInterval(timer);
+        return;
+      }
+      window.clearInterval(timer);
+      graph.on("plotly_click", (event) => {
+        const point = event?.points?.[0];
+        if (point?.curveNumber !== NODE_TRACE_NUMBER) return;
+        const typeKey = chart.nodes[point.pointNumber]?.element_type_key;
+        if (!typeKey) return;
+        setExpandedTypeKeys((current2) => current2.includes(typeKey) ? current2.filter((key) => key !== typeKey) : [...current2, typeKey]);
+      });
+    }, CHART_LOOKUP_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [chart]);
+  if (!hasSubject) return /* @__PURE__ */ jsx(Empty, { description: translate("Choose a model or a module to see its map.") });
+  if (!chart) return /* @__PURE__ */ jsx(Spin, {});
+  return /* @__PURE__ */ jsx("div", { ref: containerRef, children: /* @__PURE__ */ jsx(InlinePlotlyHtml, { html: chart.html, scaleToFit: false }) });
+};
+var APPLICATION_KEY = "application";
+var PersonalizationScopePanel = ({ modules, allModels, choice, onChoose }) => {
+  const selectedKey = choice.model ? `model:${choice.model}` : choice.module ? `module:${choice.module}` : APPLICATION_KEY;
+  const moduleOfChoice = modules.find((module) => choice.model && module.models.includes(choice.model))?.key;
+  const [expandedKeys, setExpandedKeys] = useState([]);
+  useEffect(() => {
+    if (!moduleOfChoice) return;
+    const key = `module:${moduleOfChoice}`;
+    setExpandedKeys((current2) => current2.includes(key) ? current2 : [...current2, key]);
+  }, [moduleOfChoice]);
+  const treeData = [
+    { key: APPLICATION_KEY, title: translate("Whole application") },
+    ...modules.map((module) => ({
+      key: `module:${module.key}`,
+      title: module.label,
+      children: module.models.filter((model) => hasModelDefinition(model, allModels)).map((model) => ({ key: `model:${model}`, title: labelOfModel(model, allModels) }))
+    }))
+  ];
+  return /* @__PURE__ */ jsx(
+    Tree,
+    {
+      blockNode: true,
+      expandedKeys,
+      onExpand: setExpandedKeys,
+      selectedKeys: [selectedKey],
+      treeData,
+      onSelect: (keys) => {
+        const key = String(keys[0] ?? "");
+        if (key.startsWith("model:")) onChoose({ model: key.slice("model:".length), module: null });
+        else if (key.startsWith("module:")) onChoose({ model: null, module: key.slice("module:".length) });
+        else if (key === APPLICATION_KEY) onChoose({ model: null, module: null });
+      }
+    }
+  );
+};
+var { Title: Title10 } = Typography;
+var PersonalizationConsolePage = () => {
+  const { token } = theme.useToken();
+  const navigate = useNavigate();
+  const allModels = useAllModelsIncludingNonModelData();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = searchParams.get("view") ?? "explore";
+  const choice = { model: searchParams.get("model"), module: searchParams.get("module") };
+  const linkedGroup = searchParams.get("group");
+  const [openGroupKeys, setOpenGroupKeys] = useState([]);
+  const [scopePanelCollapsed, setScopePanelCollapsed] = useRememberedFlag("personalizationConsole.scopePanelCollapsed");
+  useEffect(() => {
+    if (linkedGroup && !openGroupKeys.includes(linkedGroup)) setOpenGroupKeys([...openGroupKeys, linkedGroup]);
+  }, [linkedGroup]);
+  const show = (nextView, nextChoice, group) => {
+    const next = { view: nextView };
+    if (nextChoice.model) next.model = nextChoice.model;
+    if (nextChoice.module) next.module = nextChoice.module;
+    if (group) next.group = group;
+    setSearchParams(next);
+  };
+  const { content, failed } = usePersonalizationScope(choice);
+  const { content: applicationContent } = usePersonalizationScope({ model: null, module: null });
+  const elementsModel = allModels.find((model) => model.resource === PERSONALIZATION_ELEMENTS_RESOURCE_NAME);
+  const coverageModel = allModels.find((model) => model.resource === PERSONALIZATION_COVERAGE_RESOURCE_NAME);
+  if (failed) return /* @__PURE__ */ jsx(Alert, { type: "error", showIcon: true, message: translate("The Personalization Console could not be loaded.") });
+  if (!content || !elementsModel || !coverageModel) return /* @__PURE__ */ jsx(Spin, {});
+  const chosenModule = content.modules.find((module) => module.key === choice.module);
+  const scopeTitle = choice.model ? labelOfModel(choice.model, allModels) : chosenModule?.label ?? translate("Whole application");
+  const badges = content.badges.filter((badge) => badge.model === choice.model);
+  const isWholeApplication = !choice.model && !choice.module;
+  const scopePanel = /* @__PURE__ */ jsx(
+    CollapsibleSidePanel,
+    {
+      title: translate("Models and modules"),
+      side: "left",
+      token,
+      width: 240,
+      resizable: true,
+      widthStorageKey: "personalizationConsole.scopePanelWidth",
+      collapsed: scopePanelCollapsed,
+      onCollapsedChange: setScopePanelCollapsed,
+      children: /* @__PURE__ */ jsx(
+        PersonalizationScopePanel,
+        {
+          modules: content.modules,
+          allModels,
+          choice,
+          onChoose: (nextChoice) => show(view === "coverage" ? "explore" : view, nextChoice)
+        }
+      )
+    }
+  );
+  const explore = /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "stretch", height: "calc(100vh - 160px)" }, children: [
+    scopePanel,
+    /* @__PURE__ */ jsxs("main", { style: { flex: 1, minWidth: 0, overflow: "auto", padding: "0 8px" }, children: [
+      /* @__PURE__ */ jsxs(Space, { size: 6, wrap: true, style: { marginBottom: 6 }, children: [
+        /* @__PURE__ */ jsx(Title10, { level: 4, style: { margin: 0 }, children: scopeTitle }),
+        badges.map((badge) => /* @__PURE__ */ jsx(Tag, { children: badge.label }, badge.label)),
+        isWholeApplication && content.is_administrator && // spec: register-veloiq-personalization-element-types :: Platform settings
+        /* @__PURE__ */ jsx(Button, { size: "small", icon: /* @__PURE__ */ jsx(SettingOutlined, {}), onClick: () => navigate("/system-config"), children: translate("System Configuration") })
+      ] }),
+      /* @__PURE__ */ jsx(
+        PersonalizationElementGroups,
+        {
+          groups: content.groups,
+          elementsModel,
+          allModels,
+          openGroupKeys,
+          onOpenGroupKeysChange: setOpenGroupKeys
+        }
+      ),
+      content.needs_attention_groups.length > 0 && /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx(Title10, { level: 5, style: { margin: "6px 0 2px" }, children: translate("Needs attention") }),
+        /* @__PURE__ */ jsx(
+          PersonalizationElementGroups,
+          {
+            groups: content.needs_attention_groups,
+            elementsModel,
+            allModels,
+            openGroupKeys,
+            onOpenGroupKeysChange: setOpenGroupKeys
+          }
+        )
+      ] })
+    ] })
+  ] });
+  return /* @__PURE__ */ jsx(TonedPage, { seed: "module:personalization_console", children: /* @__PURE__ */ jsxs("div", { style: { padding: "0 8px 8px" }, children: [
+    /* @__PURE__ */ jsx(Title10, { level: 3, style: { margin: "0 0 2px" }, children: translate("Personalization Console") }),
+    /* @__PURE__ */ jsx(
+      Tabs,
+      {
+        size: "small",
+        destroyOnHidden: true,
+        activeKey: view,
+        onChange: (nextView) => show(nextView, choice),
+        items: [
+          { key: "explore", label: translate("Explore"), children: explore },
+          {
+            key: "coverage",
+            label: translate("Coverage"),
+            children: /* @__PURE__ */ jsx(
+              PersonalizationCoverageView,
+              {
+                coverageModel,
+                allModels,
+                groups: applicationContent?.groups ?? [],
+                onOpenElements: (model, elementTypeKey) => show("explore", { model, module: null }, elementTypeKey)
+              }
+            )
+          },
+          {
+            key: "map",
+            label: translate("Map"),
+            children: /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "stretch", height: "calc(100vh - 160px)" }, children: [
+              scopePanel,
+              /* @__PURE__ */ jsx("div", { style: { flex: 1, minWidth: 0, overflow: "auto" }, children: /* @__PURE__ */ jsx(PersonalizationMapView, { choice, title: scopeTitle }) })
+            ] })
+          }
+        ]
+      }
+    )
+  ] }) });
+};
 
-export { ACCESS_ACTIONS, API_URL2 as API_URL, AdvancedFilterBuilder, AllModelsProvider, AppBannerHost, AuthenticatedImage, BANNER_EDGE_MARGIN, BANNER_STACK_GAP, BOTTOM_OVERLAY_ATTR, BannerHost, CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD, COLLAPSED_SPINE_WIDTH, COMPACT_GROUP_PADDING, CarouselPositionBadge, CategoricalCardBody, CollapsedSpine, CollapsibleBanner, CollapsibleSidePanel, ColorModeContext, ColorModeContextProvider, ColumnFilterValuesEditor, CommandCenterPortal, ConnectionTestButton, CustomSider, DEFAULT_CONTENT_SELECTOR, DEFAULT_HEADER_SELECTOR, DashboardPage, DataDetailSlider, DynamicCreate, DynamicEdit, DynamicList, DynamicShow, ExecutableHtml, FieldSequenceEditor, FrameworkUiFeaturesOverride, GlobalSearch, HelpButton, HelpContext, HelpDrawer, HierarchyView, HorizontalMenu, IN_PAGE_ROWS_RESOURCE_PREFIX, InlinePlotlyHtml, LandingRedirect, LayoutWrapper, LicenseGate, LoginPage, ModelBanner, ModelHeading, MultiPaneLayout, MultiSortControl, NON_MODEL_DATA_RESOURCE_ROUTE_PARAMETER, NavConfigContext, NoAccessResult, NonModelDataResourcePages, OperationImportCard, OperationTestButton, OperationTestWindow, PORTAL_REQUEST_HEADER, PaneNavigationContext, PinnedRecordsPanel, PrimaryCarouselLayout, PrimaryShowContext, REFINE_TO_ACTION, RecentActivityPanel, ReferenceField, ResourceAccessGate, ResourceContext, SampleRowsTable, SectionBar, SectionsGrid, ShowFooterButtons, SingleItemCarousel, StandardList, StandardShow, TemporaryPageLayoutControls, TonedPage, TotalsDetailsCard, VIEW_TYPE_CATALOG, VeloIQPortalApp, ViewConfigurationToggleButton, ViewsGrid, accessControlProvider, anchorGroupStyle, anchorKey, applyTemporaryPageSetup, authProvider, authSystemModels, authenticatedFetch, bannerIcon, bannerMoves, bannersUrl, buildCategoricalBreakdown, buildColumnFilterOptions, buildListFilterParams, buildServerFiltersFromRules, buildShowTabFormOptions, buildViewTypeLabels, callFromFormValues, clearAccess, clearTemporaryPageSetup, clipToViewport, connectionTestResultFromRegistry, createInPageRowsStore, createRegistryOperationInterfaceClient, discoveredFromRegistryOperation, evaluateAccess, fetchAllListRows, fillFormFromOperation, filterMenuItemsByAccess, generateResources, getAccessSnapshot, getActiveLocale, getAllViewTypes, getListViewFields, getModelTone, getNavEntry, getSelectableViewTypes, getViewTypeCapabilitiesForPage, getViewTypeLabel, getViewTypesForContext, groupBannersByAnchor, guessIcon, helpSystemModels, httpClient, isCurrentPosition, isModuleLicensedIn, isModuleWriteAllowedIn, isViewTypeApplicable, jsonTextValue, matchesColumnFilterValue, mergeUiModelSchemas, moduleKeyForName, normalizeToneKey, operationParameters, orderAfterMove, orderAfterSelection, pageContextFromPath, percentSize, portalSiteOfRequests, readAccessToken, refreshAccess, registerPageTemplateProvider, registerPrimaryCarouselFooter, registerResourceRowActions, registryOperationFromDiscovered, removeInPageRowsStore, renderRelationBlock, resetFrameworkUiFeatures, resolveFallbackLandingPath, resolveIcon, resolveNavKey, resolveRelativeDate, resolveViewTypeToken, setColorSchemas, setPortalRequestContext, setSignInStorageNamespace, signInStorageKeys, signedOutVisitorsAllowed, siteScopedStorageKey, sortItemsByNavConfig, testRegistryConnection, useAccess, useAccessQueryInvalidation, useAllModels, useAuthenticatedFileUrl, useBeforeEditSave, useBottomOverlayInset, useCategoricalCardTone, useContentRect, useDataDetailLevel, useFrameworkUiFeatures, useInPageRowsStore, useKeyboardShortcuts, useLayoutMenuItems, useLicensePool, useMetadataModal, useNavConfig, useNavModules, usePageTone, usePaneNavigation, usePortalPublicSettings, useRecordSearch, useRefineResourcesIncludingNavigationPages, useRefineResourcesIncludingNonModelData, useRememberedFlag, useSetHelpPageKey, useShowActionsPreferences, useShowEditableForm, useStandardEditTabs, useStandardShowTabs, valuesFromOperation };
+export { ACCESS_ACTIONS, API_URL2 as API_URL, AdvancedFilterBuilder, AllModelsProvider, AppBannerHost, AuthenticatedImage, BANNER_EDGE_MARGIN, BANNER_STACK_GAP, BOTTOM_OVERLAY_ATTR, BannerHost, CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD, COLLAPSED_SPINE_WIDTH, COMPACT_GROUP_PADDING, CarouselPositionBadge, CategoricalCardBody, CollapsedSpine, CollapsibleBanner, CollapsibleSidePanel, ColorModeContext, ColorModeContextProvider, ColumnFilterValuesEditor, CommandCenterPortal, ConnectionTestButton, CustomSider, DEFAULT_CONTENT_SELECTOR, DEFAULT_HEADER_SELECTOR, DashboardPage, DataDetailSlider, DynamicCreate, DynamicEdit, DynamicList, DynamicShow, ExecutableHtml, FieldSequenceEditor, FrameworkUiFeaturesOverride, GlobalSearch, HelpButton, HelpContext, HelpDrawer, HierarchyView, HorizontalMenu, IN_PAGE_ROWS_RESOURCE_PREFIX, InlinePlotlyHtml, LandingRedirect, LayoutWrapper, LicenseGate, LoginPage, ModelBanner, ModelHeading, MultiPaneLayout, MultiSortControl, NON_MODEL_DATA_RESOURCE_ROUTE_PARAMETER, NavConfigContext, NoAccessResult, NonModelDataResourcePages, OperationImportCard, OperationTestButton, OperationTestWindow, PORTAL_REQUEST_HEADER, PaneNavigationContext, PersonalizationConsolePage, PinnedRecordsPanel, PrimaryCarouselLayout, PrimaryShowContext, REFINE_TO_ACTION, RecentActivityPanel, ReferenceField, ResourceAccessGate, ResourceContext, SampleRowsTable, SectionBar, SectionsGrid, ShowFooterButtons, SingleItemCarousel, StandardList, StandardShow, TemporaryPageLayoutControls, TonedPage, TotalsDetailsCard, VIEW_TYPE_CATALOG, VeloIQPortalApp, ViewConfigurationToggleButton, ViewsGrid, accessControlProvider, anchorGroupStyle, anchorKey, applyTemporaryPageSetup, authProvider, authSystemModels, authenticatedFetch, bannerIcon, bannerMoves, bannersUrl, buildCategoricalBreakdown, buildColumnFilterOptions, buildListFilterParams, buildServerFiltersFromRules, buildShowTabFormOptions, buildViewTypeLabels, callFromFormValues, clearAccess, clearTemporaryPageSetup, clipToViewport, connectionTestResultFromRegistry, createInPageRowsStore, createRegistryOperationInterfaceClient, discoveredFromRegistryOperation, evaluateAccess, fetchAllListRows, fillFormFromOperation, filterMenuItemsByAccess, generateResources, getAccessSnapshot, getActiveLocale, getAllViewTypes, getListViewFields, getModelTone, getNavEntry, getSelectableViewTypes, getViewTypeCapabilitiesForPage, getViewTypeLabel, getViewTypesForContext, groupBannersByAnchor, guessIcon, helpSystemModels, httpClient, isCurrentPosition, isModuleLicensedIn, isModuleWriteAllowedIn, isViewTypeApplicable, jsonTextValue, matchesColumnFilterValue, mergeUiModelSchemas, moduleKeyForName, normalizeToneKey, operationParameters, orderAfterMove, orderAfterSelection, pageContextFromPath, percentSize, portalSiteOfRequests, readAccessToken, refreshAccess, registerPageTemplateProvider, registerPrimaryCarouselFooter, registerResourceRowActions, registryOperationFromDiscovered, removeInPageRowsStore, renderRelationBlock, resetFrameworkUiFeatures, resolveFallbackLandingPath, resolveIcon, resolveNavKey, resolveRelativeDate, resolveViewTypeToken, setColorSchemas, setPortalRequestContext, setSignInStorageNamespace, signInStorageKeys, signedOutVisitorsAllowed, siteScopedStorageKey, sortItemsByNavConfig, testRegistryConnection, useAccess, useAccessQueryInvalidation, useAllModels, useAuthenticatedFileUrl, useBeforeEditSave, useBottomOverlayInset, useCategoricalCardTone, useContentRect, useDataDetailLevel, useFrameworkUiFeatures, useInPageRowsStore, useKeyboardShortcuts, useLayoutMenuItems, useLicensePool, useMetadataModal, useNavConfig, useNavModules, usePageTone, usePaneNavigation, usePortalPublicSettings, useRecordSearch, useRefineResourcesIncludingNavigationPages, useRefineResourcesIncludingNonModelData, useRememberedFlag, useSetHelpPageKey, useShowActionsPreferences, useShowEditableForm, useStandardEditTabs, useStandardShowTabs, valuesFromOperation };
 //# sourceMappingURL=index.mjs.map
 //# sourceMappingURL=index.mjs.map

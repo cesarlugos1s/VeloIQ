@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button, Divider, Modal, Popover, Switch, Tooltip, message } from "antd";
 import { AppstoreOutlined, ApartmentOutlined, PushpinFilled, PushpinOutlined, SaveFilled, SaveOutlined, SettingOutlined } from "@ant-design/icons";
 import { useApiUrl } from "@refinedev/core";
@@ -149,6 +149,8 @@ export const useShowActionsPreferences = (
     const { pinned, loading: pinLoading, toggle: togglePin } = usePinRecord(resource, recordId);
 
     const { metadataButton, metadataModal } = useMetadataModal(model, allModels);
+    // spec: open-the-console-from-a-record-page :: Link in Explore
+    const navigate = useNavigate();
     const [exploreOpen, setExploreOpen] = useState(initialExploreOpen);
     // Covers a Help action clicked while already on this Show page (URL
     // changes via history push, no remount) — the useState initializer above
@@ -187,6 +189,13 @@ export const useShowActionsPreferences = (
                 styles={{ body: { height: "80vh", overflowY: "auto" } }}
                 destroyOnClose
             >
+                {/* External portals have no console. */}
+                {!window.location.pathname.startsWith("/portals/") && (
+                    <Button size="small" icon={<SettingOutlined />} style={{ marginBottom: 6 }}
+                        onClick={() => { setExploreOpen(false); navigate(`/personalization-console?model=${encodeURIComponent(model.resource || model.name)}`); }}>
+                        {_("Personalization Console")}
+                    </Button>
+                )}
                 {exploreOpen && effectiveRecord && (
                     <RelationsExplorer model={model} record={effectiveRecord} allModels={allModels || []} isActive={true} />
                 )}

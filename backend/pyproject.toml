@@ -147,6 +147,7 @@ include = ["veloiq_framework*"]
     "documentation_workflow/assistant_commands/*",
     "help/frontend/components/*.tsx",
     "system_config/frontend/components/*.tsx",
+    "personalization_console/frontend/components/*.tsx",
 ]
 
 # ── Ruff (linting) ────────────────────────────────────────────────────────────

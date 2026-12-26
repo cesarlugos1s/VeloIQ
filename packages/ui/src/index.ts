@@ -206,3 +206,6 @@ export { authSystemModels } from "./models/authModels";
 export { helpSystemModels } from "./models/helpModels";
 export { mergeUiModelSchemas } from "./models/mergeUiModelSchemas";
 export type { FieldOverride, RelationOverride, ModelOverride } from "./models/mergeUiModelSchemas";
+
+// Personalization Console
+export { PersonalizationConsolePage } from "./pages/personalization/PersonalizationConsolePage";

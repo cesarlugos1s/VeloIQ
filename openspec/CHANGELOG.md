@@ -2,6 +2,14 @@
 
 ## unreleased
 
+- show-each-module-once-and-in-the-language-of-the-screen (2026-12-26): modified features/explore-personalizations-by-model-module-and-application
+- remove-the-element-panel-from-the-explore-view (2026-12-26): modified features/explore-personalizations-by-model-module-and-application
+- collect-only-the-element-type-a-list-asks-for (2026-12-26): modified features/list-personalization-elements-by-access-and-licence
+- fold-every-element-group-when-the-console-loads (2026-12-26): modified features/explore-personalizations-by-model-module-and-application
+- show-element-types-as-cards-in-the-color-scheme (2026-12-26): modified features/explore-personalizations-by-model-module-and-application
+- show-no-empty-state-above-the-lists-of-the-models (2026-12-26): modified features/explore-personalizations-by-model-module-and-application
+- open-console-elements-in-a-new-tab (2026-12-26): modified features/explore-personalizations-by-model-module-and-application
+- add-personalization-console (2026-12-25): added business-rules/only-administrators-add-personalizations, business-rules/personalization-elements-follow-read-access-and-licence, capabilities/personalization-console, features/add-personalizations-from-the-console, features/drill-down-and-act-on-crosstab-cells, features/explore-personalizations-by-model-module-and-application, features/list-personalization-elements-by-access-and-licence, features/map-personalizations-of-a-model-or-module, features/open-the-console-from-a-record-page, features/register-personalization-element-providers, features/register-veloiq-personalization-element-types, features/resize-collapsible-side-panels, features/show-personalization-coverage-in-a-crosstab
 - list-all-values-of-categorical-columns-in-pages (2026-12-25): modified features/count-values-of-categorical-columns-in-analyze-statistics
 - count-values-of-categorical-columns-with-many-values (2026-12-24): added capabilities/analyze-records-of-a-view, features/count-values-of-categorical-columns-in-analyze-statistics
 - show-pending-elements-first-on-the-status-page (2026-12-22): modified features/list-unfinished-elements-apart

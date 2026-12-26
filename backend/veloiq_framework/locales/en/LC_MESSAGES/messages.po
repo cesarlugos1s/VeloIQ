@@ -3060,3 +3060,115 @@ msgstr "Choose a vendor"
 
 msgid "Reading the description. A large one can take a minute."
 msgstr "Reading the description. A large one can take a minute."
+
+# Personalization Console
+msgid "Behaviour"
+msgstr "Behaviour"
+
+msgid "User Interface"
+msgstr "User Interface"
+
+msgid "Answers and data"
+msgstr "Answers and data"
+
+msgid "Access"
+msgstr "Access"
+
+msgid "Personalizations"
+msgstr "Personalizations"
+
+msgid "Personalization coverage"
+msgstr "Personalization coverage"
+
+msgid "Lane"
+msgstr "Lane"
+
+msgid "Models"
+msgstr "Models"
+
+msgid "Modules"
+msgstr "Modules"
+
+msgid "Scopes"
+msgstr "Scopes"
+
+msgid "Type key"
+msgstr "Type key"
+
+msgid "Edit page"
+msgstr "Edit page"
+
+msgid "Module"
+msgstr "Module"
+
+msgid "Module key"
+msgstr "Module key"
+
+msgid "Number"
+msgstr "Number"
+
+msgid "Dashboard cells"
+msgstr "Dashboard cells"
+
+msgid "Global search"
+msgstr "Global search"
+
+msgid "Saved views"
+msgstr "Saved views"
+
+msgid "Named queries"
+msgstr "Named queries"
+
+msgid "Banners"
+msgstr "Banners"
+
+msgid "Help pages"
+msgstr "Help pages"
+
+msgid "Role access policies"
+msgstr "Role access policies"
+
+msgid "Enabled"
+msgstr "Enabled"
+
+msgid "Disabled"
+msgstr "Disabled"
+
+msgid "Personalization map"
+msgstr "Personalization map"
+
+msgid "Show all"
+msgstr "Show all"
+
+msgid "Personalization Console"
+msgstr "Personalization Console"
+
+msgid "Whole application"
+msgstr "Whole application"
+
+msgid "These personalizations could not be listed."
+msgstr "These personalizations could not be listed."
+
+msgid "In its models"
+msgstr "In its models"
+
+msgid "Add"
+msgstr "Add"
+
+msgid "Choose a model or a module to see its map."
+msgstr "Choose a model or a module to see its map."
+
+msgid "The Personalization Console could not be loaded."
+msgstr "The Personalization Console could not be loaded."
+
+msgid "Models and modules"
+msgstr "Models and modules"
+
+msgid "Needs attention"
+msgstr "Needs attention"
+
+msgid "Coverage"
+msgstr "Coverage"
+
+msgid "Resize"
+msgstr "Resize"

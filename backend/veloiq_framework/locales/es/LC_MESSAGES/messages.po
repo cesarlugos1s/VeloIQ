@@ -3059,3 +3059,115 @@ msgstr "Elija un proveedor"
 
 msgid "Reading the description. A large one can take a minute."
 msgstr "Leyendo la descripción. Una grande puede tardar un minuto."
+
+# Personalization Console
+msgid "Behaviour"
+msgstr "Comportamiento"
+
+msgid "User Interface"
+msgstr "Interfaz de usuario"
+
+msgid "Answers and data"
+msgstr "Respuestas y datos"
+
+msgid "Access"
+msgstr "Acceso"
+
+msgid "Personalizations"
+msgstr "Personalizaciones"
+
+msgid "Personalization coverage"
+msgstr "Cobertura de personalizaciones"
+
+msgid "Lane"
+msgstr "Carril"
+
+msgid "Models"
+msgstr "Modelos"
+
+msgid "Modules"
+msgstr "Módulos"
+
+msgid "Scopes"
+msgstr "Ámbitos"
+
+msgid "Type key"
+msgstr "Clave del tipo"
+
+msgid "Edit page"
+msgstr "Página de edición"
+
+msgid "Module"
+msgstr "Módulo"
+
+msgid "Module key"
+msgstr "Clave del módulo"
+
+msgid "Number"
+msgstr "Número"
+
+msgid "Dashboard cells"
+msgstr "Celdas del panel"
+
+msgid "Global search"
+msgstr "Búsqueda global"
+
+msgid "Saved views"
+msgstr "Vistas guardadas"
+
+msgid "Named queries"
+msgstr "Consultas con nombre"
+
+msgid "Banners"
+msgstr "Avisos"
+
+msgid "Help pages"
+msgstr "Páginas de ayuda"
+
+msgid "Role access policies"
+msgstr "Políticas de acceso por rol"
+
+msgid "Enabled"
+msgstr "Habilitado"
+
+msgid "Disabled"
+msgstr "Deshabilitado"
+
+msgid "Personalization map"
+msgstr "Mapa de personalizaciones"
+
+msgid "Show all"
+msgstr "Mostrar todo"
+
+msgid "Personalization Console"
+msgstr "Consola de personalización"
+
+msgid "Whole application"
+msgstr "Toda la aplicación"
+
+msgid "These personalizations could not be listed."
+msgstr "No se pudieron listar estas personalizaciones."
+
+msgid "In its models"
+msgstr "En sus modelos"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Choose a model or a module to see its map."
+msgstr "Elija un modelo o un módulo para ver su mapa."
+
+msgid "The Personalization Console could not be loaded."
+msgstr "No se pudo cargar la Consola de personalización."
+
+msgid "Models and modules"
+msgstr "Modelos y módulos"
+
+msgid "Needs attention"
+msgstr "Requiere atención"
+
+msgid "Coverage"
+msgstr "Cobertura"
+
+msgid "Resize"
+msgstr "Cambiar tamaño"

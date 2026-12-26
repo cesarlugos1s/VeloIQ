@@ -33,6 +33,7 @@
         var lang = "";
         try { lang = (localStorage.getItem("locale") || "").split("-")[0].toLowerCase(); } catch (e) { /* ignore */ }
         if (!lang) lang = (navigator.language || "en").split("-")[0].toLowerCase();
+        window.__appLocale = lang; // the language server-built text is asked for in
         var urls = lang !== "en" ? ["/i18n/" + lang + ".json", "/i18n/en.json"] : ["/i18n/en.json"];
         for (var i = 0; i < urls.length; i++) {
           try {
