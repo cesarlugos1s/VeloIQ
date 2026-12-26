@@ -2,8 +2,8 @@
 name: describe-a-personalization-in-the-personalization-console
 type: feature
 capability: personalization-console
-data-not-applicable: the stored plan and drafts are described in the low-level design;
-  their entity definitions are added when the change is approved own page
+data-not-applicable: drafts are not stored; a personalization is stored only by its
+  own page
 created: '2026-12-26'
 created-in-version: unreleased
 last-changed: '2026-12-26'
@@ -11,12 +11,24 @@ last-changed-in-version: unreleased
 origin:
   changes:
   - describe-a-personalization-in-the-personalization-console
+  - describe-screen-personalizations-in-the-personalization-console
+  - describe-connection-and-access-personalizations-in-the-personalization-console
   epics:
   - administrators-personalize-by-describing-it
+  - administrators-describe-screen-personalizations
+  - administrators-describe-connections-and-access
   stories:
   - administrator-describes-a-personalization
+  - administrator-describes-a-screen
+  - administrator-describes-access-and-connections
 implemented-by:
   functions:
+  - backend/veloiq_framework/personalization_console/draft_veloiq_personalizations.py::draft_dashboard_cell
+  - backend/veloiq_framework/personalization_console/draft_veloiq_personalizations.py::draft_help_page
+  - backend/veloiq_framework/personalization_console/draft_veloiq_personalizations.py::draft_portal
+  - backend/veloiq_framework/personalization_console/draft_veloiq_personalizations.py::draft_role_access_policy
+  - backend/veloiq_framework/personalization_console/draft_veloiq_personalizations.py::draft_saved_view
+  - backend/veloiq_framework/personalization_console/manage_personalization_plans.py::_ask_for_a_plan
   - backend/veloiq_framework/personalization_console/manage_personalization_plans.py::change_item
   - backend/veloiq_framework/personalization_console/manage_personalization_plans.py::describe_application_for_the_language_model
   - backend/veloiq_framework/personalization_console/manage_personalization_plans.py::discard_plan
@@ -36,6 +48,7 @@ implemented-by:
   - packages/ui/src/pages/personalization/DescribeWhatYouWantPanel.tsx::discard
   - packages/ui/src/pages/personalization/DescribeWhatYouWantPanel.tsx::incompleteRef
   - packages/ui/src/pages/personalization/DescribeWhatYouWantPanel.tsx::propose
+  - packages/ui/src/pages/personalization/DraftedElementBanner.tsx::DraftedElementBanner
   - packages/ui/src/pages/personalization/personalizationPlanData.ts::usePersonalizationDraft
 implementation-status: implemented
 implemented-in-version: unreleased
@@ -221,3 +234,25 @@ While no element of a plan is saved, the Personalization Console SHALL offer to 
 #### Scenario: Something saved
 - **WHEN** an element of the plan is saved
 - **THEN** discarding is not offered and Keep as it is and Roll back apply
+
+### Requirement: Screen types drafted from a description
+Describe what you want in the Personalization Console SHALL also draft, with the plan, draft and approval steps of its first phase, Page Configurations, Page Configuration Templates, dashboard cells, saved views, help pages and Journey steps. These drafts change only what pages show.
+
+UI sample with example data; the text above decides:
+
+<div style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0;font-size:.75rem"><b>Personalization Console › Describe what you want</b><div style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0">Show overdue orders on the dashboard</div><div style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0">1. Dashboard cell: orders past their due date</div><span style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0;display:inline-block;padding:1px 8px">Propose</span> <span style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0;display:inline-block;padding:1px 8px">Review draft 1</span></div>
+
+#### Scenario: Drafted type
+- **WHEN** a sentence needs one of these element types and it is licensed
+- **THEN** it is proposed and opens drafted, and nothing is stored until it is saved in its page
+
+### Requirement: Connection and access types drafted from a description
+Describe what you want in the Personalization Console SHALL also draft, with the plan, draft and approval steps of its first phase, integration flows, API tools, portals, role access policies and sign-in providers. A draft SHALL hold no secret, and SHALL state what access or connection it would open before it is saved.
+
+UI sample with example data; the text above decides:
+
+<div style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0;font-size:.75rem"><b>Personalization Console › Describe what you want</b><div style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0">Let auditors read orders but change nothing</div><div style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0">1. Role access policy: Auditor, read only on orders</div><span style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0;display:inline-block;padding:1px 8px">Propose</span> <span style="border:1px solid var(--md-default-fg-color--lighter);border-radius:6px;padding:8px;margin:6px 0;display:inline-block;padding:1px 8px">Review draft 1</span></div>
+
+#### Scenario: Drafted type
+- **WHEN** a sentence needs one of these element types and it is licensed
+- **THEN** it is proposed and opens drafted, and nothing is stored until it is saved in its page

@@ -23,3 +23,12 @@ While nothing from the plan is saved, **Discard plan** removes it and leaves you
 ## Finish or undo a partly saved plan
 
 The console shows it as **Incomplete plan**. Choose **Continue**, **Keep as it is** or **Roll back**. Rolling back deletes what the plan created, except elements changed since or used elsewhere.
+
+## What can be drafted
+
+- **What pages show:** page configurations and their templates, dashboard cells, saved views, help pages and journey steps.
+- **Connections and access:** integration flows, API tools, portals, role access policies and sign-in providers.
+- **Behaviour:** business rules, journeys, exception definitions, actions, mechanisms and deterministic plans.
+
+Which of these you see depends on the installed and licensed modules. A draft holds no password, key or secret: enter those in
+the page. Before saving access or a connection, check what it opens.

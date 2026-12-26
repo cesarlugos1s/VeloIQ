@@ -3327,3 +3327,54 @@ msgstr "No se guardó nada de él, así que no cambia nada más."
 
 msgid "Something was already saved from this plan."
 msgstr "Ya se guardó algo de este plan."
+
+msgid "The draft names a role the application does not have."
+msgstr "El borrador nombra un rol que la aplicación no tiene."
+
+msgid "The role's access policy already names this module or model. Change it on the role's page."
+msgstr "La política de acceso del rol ya nombra este módulo o modelo. Cámbielo en la página del rol."
+
+msgid "This application cannot import this element type."
+msgstr "Esta aplicación no puede importar este tipo de elemento."
+
+msgid "This application does not have: {names}"
+msgstr "Esta aplicación no tiene: {names}"
+
+msgid "This is not a file exported from the Personalization Console."
+msgstr "Este archivo no se exportó desde la Consola de personalización."
+
+msgid "The element could not be read."
+msgstr "No se pudo leer el elemento."
+
+msgid "The element could not be stored."
+msgstr "No se pudo guardar el elemento."
+
+msgid "The role has the other kind of access policy here."
+msgstr "Aquí el rol tiene el otro tipo de política de acceso."
+
+msgid "Move between environments"
+msgstr "Mover entre entornos"
+
+msgid "Choose elements"
+msgstr "Elegir elementos"
+
+msgid "Export"
+msgstr "Exportar"
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Not exported"
+msgstr "No exportados"
+
+msgid "Changed"
+msgstr "Se cambia"
+
+msgid "Unchanged"
+msgstr "Sin cambios"
+
+msgid "Refused"
+msgstr "Rechazado"
+
+msgid "Imported"
+msgstr "Importado"

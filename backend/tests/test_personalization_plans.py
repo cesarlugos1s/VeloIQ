@@ -177,3 +177,18 @@ def test_only_its_administrator_reads_a_plan(described):
     plan = _propose(session)
     with pytest.raises(HTTPException):
         plans.read_plan_of_user(session, plan.id, "someone else")
+
+
+def test_a_plan_with_unknown_names_is_asked_for_once_more():
+    answers = [plans.ProposedPlan(items=[plans.ProposedPlanItem(
+        key="one", element_type_key="rules", title="One", instruction="Do it",
+        uses=[plans.ModelFieldsNamed(model="nowhere")])]), plans.ProposedPlan()]
+    asked = []
+
+    class _Model:
+        def answer_structured(self, instructions, request_text, answer_schema):
+            asked.append(instructions)
+            return answers[len(asked) - 1]
+
+    assert plans._ask_for_a_plan(_Model(), "Plan it", "request", {}) is answers[1]
+    assert "nowhere" in asked[1]

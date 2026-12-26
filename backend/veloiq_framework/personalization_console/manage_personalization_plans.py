@@ -134,6 +134,26 @@ def unknown_names(referenced_fields: list, models: dict[str, list[str]]) -> list
     return list(dict.fromkeys(unknown))
 
 
+def _unknown_names_of_answer(answer: ProposedPlan, models: dict[str, list[str]]) -> list[str]:
+    """Return the models and fields the items of *answer* use that the application does not have."""
+    return unknown_names([(used.model, name) for item in answer.items for used in item.uses
+                          for name in (used.fields or [""])], models)
+
+
+# spec: describe-a-personalization-in-the-personalization-console :: Only real types and fields
+def _ask_for_a_plan(language_model: PersonalizationLanguageModel, instructions: str, sentence: str,
+                    models: dict[str, list[str]]) -> ProposedPlan:
+    """Return the model's plan, asking it once more when the plan uses names the application does not have."""
+    answer = language_model.answer_structured(instructions, sentence, ProposedPlan)
+    unknown = _unknown_names_of_answer(answer, models)
+    if not unknown:
+        return answer
+    corrected = language_model.answer_structured(
+        f"{instructions}\n\nYour previous plan used names that do not exist: {', '.join(unknown)}. "
+        "Propose it again using only the listed models and fields.", sentence, ProposedPlan)
+    return corrected if len(_unknown_names_of_answer(corrected, models)) < len(unknown) else answer
+
+
 # spec: describe-a-personalization-in-the-personalization-console :: What the language model is told
 def describe_application_for_the_language_model(listing_context: PersonalizationListingContext,
                                                 access: PersonalizationReadAccess, providers: dict,
@@ -155,8 +175,10 @@ def describe_application_for_the_language_model(listing_context: Personalization
     return ("You plan the configuration of a business application without code. Propose the smallest set of elements "
             "that does what the request asks, using only these element types, models and fields. An element that "
             "another one runs or refers to must be listed in that other element's 'needs'. When no type fits, propose "
-            "nothing and say why in the language of the request. Write titles and instructions in the language of the "
-            f"request.\n\nElement types:\n{types}\n\nModels and fields:\n{model_lines}{chosen}{saved}")
+            "nothing and say why in the language of the request. A request that only asks a question configures nothing. "
+            "Write titles and instructions in the language of the request, and in them never write item keys: name an "
+            "element by what it does."
+            f"\n\nElement types:\n{types}\n\nModels and fields:\n{model_lines}{chosen}{saved}")
 
 
 # ── Reading plans ────────────────────────────────────────────────────────────
@@ -286,7 +308,7 @@ def propose_plan(session: Session, listing_context: PersonalizationListingContex
     instructions = describe_application_for_the_language_model(
         listing_context, access, providers, models, model_name, saved_names)
     try:
-        answer = language_model.answer_structured(instructions, sentence, ProposedPlan)
+        answer = _ask_for_a_plan(language_model, instructions, sentence, models)
     except Exception as model_error:
         jm_log(3, "describe what you want: the language model did not answer:", model_error)
         raise HTTPException(status_code=502, detail=_("The language model did not answer.")) from model_error
@@ -415,7 +437,8 @@ def draft_item(session: Session, listing_context: PersonalizationListingContext,
         session.add(item)
         session.commit()
     build_url = provider.drafting.build_draft_url or (lambda model: provider.build_creation_url(model, None))
-    address = build_url(plan.model_name)
+    # A draft that belongs to one existing element, such as a role, names its own page.
+    address = json.loads(item.draft_content_json).get("page_url") or build_url(plan.model_name)
     return f"{address}{'&' if '?' in address else '?'}personalizationDraft={item.id}"
 
 

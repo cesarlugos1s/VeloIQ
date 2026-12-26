@@ -3328,3 +3328,54 @@ msgstr "Nothing was saved from it, so nothing else changes."
 
 msgid "Something was already saved from this plan."
 msgstr "Something was already saved from this plan."
+
+msgid "The draft names a role the application does not have."
+msgstr "The draft names a role the application does not have."
+
+msgid "The role's access policy already names this module or model. Change it on the role's page."
+msgstr "The role's access policy already names this module or model. Change it on the role's page."
+
+msgid "This application cannot import this element type."
+msgstr "This application cannot import this element type."
+
+msgid "This application does not have: {names}"
+msgstr "This application does not have: {names}"
+
+msgid "This is not a file exported from the Personalization Console."
+msgstr "This is not a file exported from the Personalization Console."
+
+msgid "The element could not be read."
+msgstr "The element could not be read."
+
+msgid "The element could not be stored."
+msgstr "The element could not be stored."
+
+msgid "The role has the other kind of access policy here."
+msgstr "The role has the other kind of access policy here."
+
+msgid "Move between environments"
+msgstr "Move between environments"
+
+msgid "Choose elements"
+msgstr "Choose elements"
+
+msgid "Export"
+msgstr "Export"
+
+msgid "Import"
+msgstr "Import"
+
+msgid "Not exported"
+msgstr "Not exported"
+
+msgid "Changed"
+msgstr "Changed"
+
+msgid "Unchanged"
+msgstr "Unchanged"
+
+msgid "Refused"
+msgstr "Refused"
+
+msgid "Imported"
+msgstr "Imported"

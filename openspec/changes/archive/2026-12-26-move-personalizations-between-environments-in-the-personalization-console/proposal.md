@@ -1,4 +1,4 @@
-**Status: proposed on 2026-12-26, not approved. Nothing is implemented.**
+**Status: approved and implemented on 2026-12-26.**
 
 Phase 3 of 4 of the Personalization Console plan.
 
@@ -20,7 +20,6 @@ None.
 ### Modified Capabilities
 
 - `capabilities/personalization_console/personalization-console`: its requirement 'No own change of personalizations' is modified and it gains the feature `features/move-personalizations-between-environments-in-the-personalization-console`.
-- `capabilities/personalization-console`: 
 
 ## Impact
 

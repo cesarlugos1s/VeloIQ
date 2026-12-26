@@ -12,6 +12,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAllModelsIncludingNonModelData } from "../../contexts/AllModelsContext";
 import { CollapsibleSidePanel, TonedPage, useRememberedFlag } from "../../components/PageStyling";
 import { DescribeWhatYouWantPanel } from "./DescribeWhatYouWantPanel";
+import { PersonalizationTransferPanel } from "./PersonalizationTransferPanel";
 import { PersonalizationCoverageView } from "./PersonalizationCoverageView";
 import { PersonalizationElementGroups } from "./PersonalizationElementGroups";
 import { PersonalizationMapView } from "./PersonalizationMapView";
@@ -103,6 +104,10 @@ export const PersonalizationConsolePage: React.FC = () => {
                         </Button>
                     )}
                 </Space>
+                {content.is_administrator && (
+                    <PersonalizationTransferPanel key={`${choice.model ?? ""}/${chosenModule?.name ?? ""}`}
+                        modelName={choice.model ?? null} moduleName={chosenModule?.name ?? null} />
+                )}
                 {content.is_administrator && (
                     <DescribeWhatYouWantPanel modelName={choice.model} moduleName={chosenModule?.name ?? null}
                         onElementsChanged={() => void reload()} />

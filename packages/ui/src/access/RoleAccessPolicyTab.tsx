@@ -31,6 +31,7 @@ import {
 import { CheckOutlined, DeleteOutlined } from "@ant-design/icons";
 import { authenticatedFetch } from "../utils/authenticatedFetch";
 import { refreshAccess } from "./accessStore";
+import { usePersonalizationDraft } from "../pages/personalization/personalizationPlanData";
 import { useBeforeEditSave } from "../components/DynamicResource/hooks/useBeforeEditSave";
 import type { ModelExtraTab } from "../components/DynamicResource/types";
 
@@ -318,6 +319,17 @@ export const RoleAccessPolicyEditor: React.FC<{ record: any }> = ({ record }) =>
     // Start the editor from the saved policy whenever it (re)loads.
     useEffect(() => { resetToSaved(); }, [resetToSaved]);
 
+    // Describe what you want opens the role with a drafted entry, unsaved until the page is saved.
+    const personalizationDraft = usePersonalizationDraft<{
+        role_id?: number; mode?: Mode; entries?: Entry[]; added?: { module_key: string; model_key: string | null };
+    }>();
+    const drafted = personalizationDraft.content;
+    useEffect(() => {
+        if (!drafted?.entries || !row || row.role_id !== drafted.role_id) return;
+        setMode(drafted.mode ?? "none");
+        setEntries(drafted.entries);
+    }, [drafted, row]);
+
     const dirty = row !== null && policyKey(mode, entries) !== policyKey(row.policy?.mode ?? "none", row.policy?.entries ?? []);
 
     useBeforeEditSave(async () => {
@@ -335,6 +347,11 @@ export const RoleAccessPolicyEditor: React.FC<{ record: any }> = ({ record }) =>
             throw new Error("access policy not saved");
         }
         message.success(mode === "none" ? _("Access policy removed.") : _("Access policy saved."));
+        const added = drafted?.added;
+        if (added && entries.some((e) => e.module_key === added.module_key && (e.model_key || null) === added.model_key)) {
+            await personalizationDraft.reportSaved(`${row.role_id}/${added.module_key}/${added.model_key ?? ""}`)
+                .catch(() => message.warning(_("The plan could not be told that the element was saved.")));
+        }
         await reload();
         void refreshAccess();
     });

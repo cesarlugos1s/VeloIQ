@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { Tabs, Spin, Empty, Typography, theme } from "antd";
 import { DashboardOutlined } from "@ant-design/icons";
 import { useAllModels } from "../../contexts/AllModelsContext";
-import { useDashboardConfig } from "./hooks/useDashboardConfig";
+import { useDashboardConfig, type DashboardCell } from "./hooks/useDashboardConfig";
+import { DraftedElementBanner } from "../personalization/DraftedElementBanner";
+import { usePersonalizationDraft } from "../personalization/personalizationPlanData";
 import { ViewsGrid } from "./ViewsGrid";
 import { RecentActivityPanel } from "./RecentActivityPanel";
 import { PinnedRecordsPanel } from "./PinnedRecordsPanel";
@@ -34,6 +36,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ cellExtraActions, 
     const { token } = theme.useToken();
     const allModels = useAllModels();
     const { config, enabled, loading, save } = useDashboardConfig();
+    // Describe what you want opens the dashboard with a drafted cell, added only when asked.
+    const personalizationDraft = usePersonalizationDraft<{ cell?: DashboardCell; tab_name?: string }>();
+    const draftedCell = personalizationDraft.content?.cell;
+    const addDraftedCell = async () => {
+        if (!draftedCell) return;
+        const tabs = config?.tabs?.length ? config.tabs : [{ id: "tab-1", name: personalizationDraft.content?.tab_name || "Dashboard", cells: [] }];
+        const target = Math.max(0, tabs.findIndex((tab) => tab.name === personalizationDraft.content?.tab_name));
+        const cell = { ...draftedCell, row: tabs[target].cells.reduce((last, existing) => Math.max(last, existing.row), 0) + 1 };
+        await save({ ...config, tabs: tabs.map((tab, index) => (index === target ? { ...tab, cells: [...tab.cells, cell] } : tab)) });
+        await personalizationDraft.reportSaved(cell.id);
+    };
 
     // Each sub-tab's content area used to be pinned to a hardcoded
     // calc(100vh - 140px), which assumes a fixed height for everything
@@ -182,6 +195,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ cellExtraActions, 
         // easier for cell content (long chart labels, wide table columns) to
         // need its own horizontal scroll.
         <div style={{ height: "100%" }}>
+            {draftedCell && (
+                <DraftedElementBanner description={`${draftedCell.chart_title} (${draftedCell.model})`} onAdd={addDraftedCell} />
+            )}
             <Tabs
                 items={tabs}
                 tabBarStyle={{ marginBottom: 0 }}

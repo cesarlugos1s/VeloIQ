@@ -49,9 +49,34 @@ deletes what the plan created, except elements changed since or used elsewhere, 
 The language model is the one an installed extension has configured (`personalization_language_model` on its
 manifest). It receives names of models, fields, element types and elements, never records or secrets.
 
+The console drafts the types whose page can show a draft. In VeloIQ these are dashboard cells, saved views, help pages, portals
+and role access policies; extension packages add their own. Global search, named queries, banners, webhooks, access relations and
+tenant schemas are listed but not drafted.
+
 ### Making a type draftable
 
 Give its provider a `PersonalizationDraftingSupport`
 (`personalization_console/personalization_drafting_contracts.py`): a description for the model, the drafting,
 content, use and deletion functions. Its page loads the draft with `usePersonalizationDraft()` from
 `@juicemantics/veloiq-ui` and calls `reportSaved(key)` after saving. The standard create page already does this.
+
+## Move between environments
+
+Administrators export the personalizations of a model, a module or the whole application into one JSON file, and import it in
+another application. The preview shows each element as added, changed, unchanged or refused, and nothing changes before the
+administrator confirms. Existing elements are overwritten only when selected. The file holds no secret.
+
+In VeloIQ, help pages, saved views, dashboard cells, portals and role access policy entries can move. Elements are matched by a
+key that is the same everywhere (a page key, a role name), never by a database identifier.
+
+### Making a type movable
+
+Give its provider a `PersonalizationTransferSupport`
+(`personalization_console/personalization_transfer_contracts.py`):
+
+- `export_personalization(element_key)` returns `(transfer_key, definition, model_names)`, or `None` when the element cannot move.
+- `find_personalization(transfer_key)` returns the definition stored here, or `None`.
+- `import_personalization(transfer_key, definition, context)` creates or overwrites it, with the validation of the type's page.
+
+A definition holds no secret and no database identifier.
+

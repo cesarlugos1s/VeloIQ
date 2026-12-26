@@ -706,6 +706,8 @@ def _register_core_endpoints(app: FastAPI, engine, cfg: VeloIQConfig, *, extensi
     core_api.include_router(_personalization_console_router)
     from veloiq_framework.personalization_console.personalization_plan_api_router import router as _personalization_plan_router
     core_api.include_router(_personalization_plan_router)
+    from veloiq_framework.personalization_console.personalization_transfer_api_router import router as _personalization_transfer_router
+    core_api.include_router(_personalization_transfer_router)
     from veloiq_framework.personalization_console.personalization_console_non_model_data_resources import (
         build_personalization_console_non_model_data_resources,
     )

@@ -10,6 +10,20 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import quote
 
+from veloiq_framework.personalization_console.draft_veloiq_personalizations import (
+    DASHBOARD_CELL_DRAFTING,
+    HELP_PAGE_DRAFTING,
+    SAVED_VIEW_DRAFTING,
+    PORTAL_DRAFTING,
+    ROLE_ACCESS_POLICY_DRAFTING,
+)
+from veloiq_framework.personalization_console.transfer_veloiq_personalizations import (
+    DASHBOARD_CELL_TRANSFER,
+    HELP_PAGE_TRANSFER,
+    PORTAL_TRANSFER,
+    ROLE_ACCESS_POLICY_TRANSFER,
+    SAVED_VIEW_TRANSFER,
+)
 from veloiq_framework.personalization_console.personalization_element_provider import (
     PersonalizationElement,
     PersonalizationElementProvider,
@@ -272,7 +286,7 @@ VELOIQ_PERSONALIZATION_ELEMENT_PROVIDERS: tuple[PersonalizationElementProvider, 
     PersonalizationElementProvider(
         "veloiq_dashboard_cells", "Dashboard cells", PersonalizationLane.USER_INTERFACE, _list_dashboard_cells,
         build_creation_url=lambda model_name, module_name: _with_query("/dashboard", model=model_name, module=module_name),
-        module_group=PAGES_AND_NAVIGATION_GROUP,
+        module_group=PAGES_AND_NAVIGATION_GROUP, drafting=DASHBOARD_CELL_DRAFTING, transfer=DASHBOARD_CELL_TRANSFER,
     ),
     PersonalizationElementProvider(
         "veloiq_global_search_entries", "Global search", PersonalizationLane.USER_INTERFACE,
@@ -282,6 +296,7 @@ VELOIQ_PERSONALIZATION_ELEMENT_PROVIDERS: tuple[PersonalizationElementProvider, 
     PersonalizationElementProvider(
         "veloiq_saved_views", "Saved views", PersonalizationLane.USER_INTERFACE, _list_saved_views,
         build_creation_url=lambda model_name, module_name: f"/{model_name}" if model_name else None,
+        drafting=SAVED_VIEW_DRAFTING, transfer=SAVED_VIEW_TRANSFER,
         module_group=PAGES_AND_NAVIGATION_GROUP,
     ),
     PersonalizationElementProvider(
@@ -294,17 +309,18 @@ VELOIQ_PERSONALIZATION_ELEMENT_PROVIDERS: tuple[PersonalizationElementProvider, 
     ),
     PersonalizationElementProvider(
         "veloiq_help_pages", "Help pages", PersonalizationLane.USER_INTERFACE, _list_help_pages,
-        build_creation_url=_help_page_creation_url,
+        build_creation_url=_help_page_creation_url, drafting=HELP_PAGE_DRAFTING, transfer=HELP_PAGE_TRANSFER,
         module_group=PAGES_AND_NAVIGATION_GROUP,
     ),
     PersonalizationElementProvider(
         "veloiq_role_access_policies", "Role access policies", PersonalizationLane.ACCESS, _list_role_access_policies,
         build_creation_url=_role_access_policy_creation_url, administrators_only=True,
+        drafting=ROLE_ACCESS_POLICY_DRAFTING, transfer=ROLE_ACCESS_POLICY_TRANSFER,
         module_group=DATA_AND_ACCESS_GROUP,
     ),
     PersonalizationElementProvider(
         "veloiq_portals", "Portals", PersonalizationLane.USER_INTERFACE, _list_portals,
-        build_creation_url=_portal_creation_url, administrators_only=True,
+        build_creation_url=_portal_creation_url, administrators_only=True, drafting=PORTAL_DRAFTING, transfer=PORTAL_TRANSFER,
         module_group=PAGES_AND_NAVIGATION_GROUP,
     ),
 )

@@ -2,6 +2,9 @@
 
 ## unreleased
 
+- move-personalizations-between-environments-in-the-personalization-console (2026-12-26): added features/move-personalizations-between-environments-in-the-personalization-console; modified capabilities/personalization-console
+- describe-connection-and-access-personalizations-in-the-personalization-console (2026-12-26): modified features/describe-a-personalization-in-the-personalization-console
+- describe-screen-personalizations-in-the-personalization-console (2026-12-26): modified features/describe-a-personalization-in-the-personalization-console
 - show-the-personalization-map-in-the-explore-view (2026-12-26): modified features/group-personalization-element-types-by-module-group, features/map-personalizations-of-a-model-or-module
 - group-personalization-element-types-by-module-group (2026-12-26): added features/group-personalization-element-types-by-module-group; modified features/explore-personalizations-by-model-module-and-application, features/map-personalizations-of-a-model-or-module
 - describe-a-personalization-in-the-personalization-console (2026-12-26): added features/describe-a-personalization-in-the-personalization-console; modified capabilities/personalization-console

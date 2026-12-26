@@ -9,10 +9,13 @@ origin:
   changes:
   - add-personalization-console
   - describe-a-personalization-in-the-personalization-console
+  - move-personalizations-between-environments-in-the-personalization-console
   epics:
   - administrators-personalize-by-describing-it
+  - administrators-carry-personalizations-to-production
   stories:
   - administrator-describes-a-personalization
+  - administrator-moves-personalizations-to-production
 implemented-by:
   components:
   - packages/ui/src/pages/personalization/PersonalizationConsolePage.tsx::PersonalizationConsolePage

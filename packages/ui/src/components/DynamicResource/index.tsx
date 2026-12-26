@@ -66,6 +66,8 @@ import { sortRecordsBySortList } from "./viewState/sortRecords";
 import { PrimaryFieldSequenceContext } from "./viewState/PrimaryFieldSequenceContext";
 import { AnalyzeToggleButton } from "./viewState/AnalyzeToggleButton";
 import { ViewManagementControls } from "./viewState/ViewManagementControls";
+import { DraftedElementBanner } from "../../pages/personalization/DraftedElementBanner";
+import { usePersonalizationDraft } from "../../pages/personalization/personalizationPlanData";
 import { PAGE_SIZE_OPTIONS, buildPaginationProps } from "./viewState/pagination";
 import { TemplateListDefaultsContext } from "./viewState/TemplateListDefaultsContext";
 import { buildSequenceCaptionLines } from "./viewState/sequenceCaptions";
@@ -373,6 +375,10 @@ const DynamicListPage: React.FC<{
     // Separate key used exclusively for preferences load/save, allowing dashboard cells
     // to maintain independent preferences from the standalone list page.
     const prefsKey = preferencesResourceOverride ?? resourceIdentifier;
+    // Describe what you want opens the list with a drafted view, saved only when asked.
+    const personalizationDraft = usePersonalizationDraft<{ resource?: string; view_name?: string; preferences?: Record<string, unknown> }>();
+    const draftedView = !preferencesResourceOverride && personalizationDraft.content?.resource === prefsKey
+        ? personalizationDraft.content : null;
     const { data: canDeleteData } = useCan({ resource: resourceIdentifier, action: "delete" });
     const { data: canEditData } = useCan({ resource: resourceIdentifier, action: "edit" });
     const { data: canCreateData } = useCan({ resource: resourceIdentifier, action: "create" });
@@ -3582,6 +3588,21 @@ const DynamicListPage: React.FC<{
                         </div>
                     ))}
             </Card>
+            )}
+            {draftedView && (
+                <DraftedElementBanner description={draftedView.view_name ?? ""} onAdd={async () => {
+                    const response = await authenticatedFetch(`${apiUrl}/views/preferences`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            resource: prefsKey, preferenceType: resolvedLayoutPreferenceType,
+                            preferences: draftedView.preferences,
+                        }),
+                    });
+                    if (!response.ok) throw new Error(`Save failed (${response.status})`);
+                    await personalizationDraft.reportSaved(`${prefsKey}:${draftedView.view_name}`);
+                    await loadViewNames();
+                }} />
             )}
             {columnsSelectorOpen && (
                 <Card

@@ -10,8 +10,8 @@ var jsxRuntime = require('react/jsx-runtime');
 var reactRouterDom = require('react-router-dom');
 var reactDom = require('react-dom');
 var dayjs14 = require('dayjs');
-var relativeTime2 = require('dayjs/plugin/relativeTime');
 var axios = require('axios');
+var relativeTime2 = require('dayjs/plugin/relativeTime');
 var routerProvider = require('@refinedev/react-router-v6');
 
 function _interopDefault (e) { return e && e.__esModule ? e : { default: e }; }
@@ -37,8 +37,8 @@ function _interopNamespace(e) {
 var React6__default = /*#__PURE__*/_interopDefault(React6);
 var AntDIcons2__namespace = /*#__PURE__*/_interopNamespace(AntDIcons2);
 var dayjs14__default = /*#__PURE__*/_interopDefault(dayjs14);
-var relativeTime2__default = /*#__PURE__*/_interopDefault(relativeTime2);
 var axios__default = /*#__PURE__*/_interopDefault(axios);
+var relativeTime2__default = /*#__PURE__*/_interopDefault(relativeTime2);
 var routerProvider__default = /*#__PURE__*/_interopDefault(routerProvider);
 
 var __typeError = (msg) => {
@@ -6363,6 +6363,129 @@ var ViewManagementControls = ({
     ] })
   ] });
 };
+var DraftedElementBanner = ({ description, onAdd }) => {
+  const [state, setState] = React6.useState("waiting");
+  const add = async () => {
+    setState("saving");
+    try {
+      await onAdd();
+      setState("added");
+    } catch {
+      antd.message.error(translateText("Save failed"));
+      setState("waiting");
+    }
+  };
+  return /* @__PURE__ */ jsxRuntime.jsx(
+    antd.Alert,
+    {
+      type: state === "added" ? "success" : "info",
+      showIcon: true,
+      style: { marginBottom: 6, padding: "2px 8px" },
+      message: `${translateText(state === "added" ? "Added" : "Drafted, not saved yet")}: ${description}`,
+      action: state === "added" ? void 0 : /* @__PURE__ */ jsxRuntime.jsx(antd.Button, { size: "small", type: "primary", loading: state === "saving", onClick: add, children: translateText("Add") })
+    }
+  );
+};
+var httpClient = axios__default.default.create();
+var networkAdapter = axios__default.default.getAdapter(httpClient.defaults.adapter);
+httpClient.defaults.adapter = (config) => {
+  const requestUrl = config.url ? `${config.baseURL ?? ""}${config.url}` : "";
+  const query = config.params ? new URLSearchParams(config.params).toString() : "";
+  const inPageAnswer = requestUrl ? answerInPageRowsRequest(query ? `${requestUrl}${requestUrl.includes("?") ? "&" : "?"}${query}` : requestUrl, config.method, config.data) : null;
+  if (!inPageAnswer) return networkAdapter(config);
+  const response = {
+    data: inPageAnswer.body,
+    status: inPageAnswer.status,
+    statusText: String(inPageAnswer.status),
+    headers: inPageAnswer.headers,
+    config,
+    request: {}
+  };
+  if (inPageAnswer.status >= 400) {
+    return Promise.reject(new axios__default.default.AxiosError(
+      typeof inPageAnswer.body?.detail === "string" ? inPageAnswer.body.detail : `HTTP ${inPageAnswer.status}`,
+      String(inPageAnswer.status),
+      config,
+      {},
+      response
+    ));
+  }
+  return Promise.resolve(response);
+};
+httpClient.interceptors.request.use((config) => {
+  const token = readAccessToken();
+  if (token && config.headers) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  const portalSite = portalSiteOfRequests();
+  if (portalSite && config.headers && !config.headers[PORTAL_REQUEST_HEADER]) {
+    config.headers[PORTAL_REQUEST_HEADER] = portalSite;
+  }
+  if (config.headers && !config.headers["Accept-Language"]) {
+    config.headers["Accept-Language"] = getActiveLocale();
+  }
+  const revision = config.url ? rowRevisionFor(config.url, config.method) : void 0;
+  if (revision && config.headers && !config.headers["If-Match"]) {
+    config.headers["If-Match"] = revision;
+  }
+  return config;
+});
+httpClient.interceptors.response.use(
+  (response) => {
+    if (response.headers?.[ROW_REVISIONS_RESPONSE_HEADER] && response.config?.url) {
+      rememberRowRevisions(response.config.url, response.data);
+    }
+    return response;
+  },
+  (error) => {
+    const detail = error?.response?.data?.detail;
+    if (detail) {
+      error.message = typeof detail === "string" ? detail : JSON.stringify(detail);
+    }
+    return Promise.reject(error);
+  }
+);
+
+// src/pages/personalization/personalizationPlanData.ts
+var PERSONALIZATION_DRAFT_PARAMETER = "personalizationDraft";
+var usePersonalizationPlansUrl = () => `${core.useApiUrl()}/veloiq/personalization-plans`;
+function usePersonalizationPlans() {
+  const plansUrl = usePersonalizationPlansUrl();
+  const [available, setAvailable] = React6.useState(null);
+  const [plans, setPlans] = React6.useState([]);
+  const [loadingFailed, setLoadingFailed] = React6.useState(false);
+  const reload = React6.useCallback(async () => {
+    try {
+      const response = await httpClient.get(plansUrl);
+      setLoadingFailed(false);
+      setAvailable(response.data.language_model_available);
+      setPlans(response.data.plans);
+    } catch {
+      setLoadingFailed(true);
+    }
+  }, [plansUrl]);
+  React6.useEffect(() => {
+    void reload();
+    window.addEventListener("focus", reload);
+    return () => window.removeEventListener("focus", reload);
+  }, [reload]);
+  return { available, plans, reload, plansUrl, loadingFailed };
+}
+function usePersonalizationDraft() {
+  const plansUrl = usePersonalizationPlansUrl();
+  const [searchParams] = reactRouterDom.useSearchParams();
+  const itemId = searchParams.get(PERSONALIZATION_DRAFT_PARAMETER);
+  const [draft, setDraft] = React6.useState(null);
+  React6.useEffect(() => {
+    if (!itemId) return;
+    httpClient.get(`${plansUrl}/items/${encodeURIComponent(itemId)}/draft`).then((response) => setDraft(response.data)).catch(() => setDraft(null));
+  }, [plansUrl, itemId]);
+  const reportSaved = React6.useCallback(async (elementKey) => {
+    if (!itemId) return;
+    await httpClient.post(`${plansUrl}/items/${encodeURIComponent(itemId)}/saved`, { element_key: String(elementKey) });
+  }, [plansUrl, itemId]);
+  return { isDraft: Boolean(itemId), title: draft?.title ?? "", content: draft?.content ?? null, reportSaved };
+}
 
 // src/components/DynamicResource/viewState/pagination.ts
 var PAGE_SIZE_OPTIONS = ["10", "20", "50", "100"];
@@ -13379,106 +13502,6 @@ var InlineCellEditor = ({ field, record, rowId, model, allModels, inlineRowEdits
     }
   );
 };
-var httpClient = axios__default.default.create();
-var networkAdapter = axios__default.default.getAdapter(httpClient.defaults.adapter);
-httpClient.defaults.adapter = (config) => {
-  const requestUrl = config.url ? `${config.baseURL ?? ""}${config.url}` : "";
-  const query = config.params ? new URLSearchParams(config.params).toString() : "";
-  const inPageAnswer = requestUrl ? answerInPageRowsRequest(query ? `${requestUrl}${requestUrl.includes("?") ? "&" : "?"}${query}` : requestUrl, config.method, config.data) : null;
-  if (!inPageAnswer) return networkAdapter(config);
-  const response = {
-    data: inPageAnswer.body,
-    status: inPageAnswer.status,
-    statusText: String(inPageAnswer.status),
-    headers: inPageAnswer.headers,
-    config,
-    request: {}
-  };
-  if (inPageAnswer.status >= 400) {
-    return Promise.reject(new axios__default.default.AxiosError(
-      typeof inPageAnswer.body?.detail === "string" ? inPageAnswer.body.detail : `HTTP ${inPageAnswer.status}`,
-      String(inPageAnswer.status),
-      config,
-      {},
-      response
-    ));
-  }
-  return Promise.resolve(response);
-};
-httpClient.interceptors.request.use((config) => {
-  const token = readAccessToken();
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  const portalSite = portalSiteOfRequests();
-  if (portalSite && config.headers && !config.headers[PORTAL_REQUEST_HEADER]) {
-    config.headers[PORTAL_REQUEST_HEADER] = portalSite;
-  }
-  if (config.headers && !config.headers["Accept-Language"]) {
-    config.headers["Accept-Language"] = getActiveLocale();
-  }
-  const revision = config.url ? rowRevisionFor(config.url, config.method) : void 0;
-  if (revision && config.headers && !config.headers["If-Match"]) {
-    config.headers["If-Match"] = revision;
-  }
-  return config;
-});
-httpClient.interceptors.response.use(
-  (response) => {
-    if (response.headers?.[ROW_REVISIONS_RESPONSE_HEADER] && response.config?.url) {
-      rememberRowRevisions(response.config.url, response.data);
-    }
-    return response;
-  },
-  (error) => {
-    const detail = error?.response?.data?.detail;
-    if (detail) {
-      error.message = typeof detail === "string" ? detail : JSON.stringify(detail);
-    }
-    return Promise.reject(error);
-  }
-);
-
-// src/pages/personalization/personalizationPlanData.ts
-var PERSONALIZATION_DRAFT_PARAMETER = "personalizationDraft";
-var usePersonalizationPlansUrl = () => `${core.useApiUrl()}/veloiq/personalization-plans`;
-function usePersonalizationPlans() {
-  const plansUrl = usePersonalizationPlansUrl();
-  const [available, setAvailable] = React6.useState(null);
-  const [plans, setPlans] = React6.useState([]);
-  const [loadingFailed, setLoadingFailed] = React6.useState(false);
-  const reload = React6.useCallback(async () => {
-    try {
-      const response = await httpClient.get(plansUrl);
-      setLoadingFailed(false);
-      setAvailable(response.data.language_model_available);
-      setPlans(response.data.plans);
-    } catch {
-      setLoadingFailed(true);
-    }
-  }, [plansUrl]);
-  React6.useEffect(() => {
-    void reload();
-    window.addEventListener("focus", reload);
-    return () => window.removeEventListener("focus", reload);
-  }, [reload]);
-  return { available, plans, reload, plansUrl, loadingFailed };
-}
-function usePersonalizationDraft() {
-  const plansUrl = usePersonalizationPlansUrl();
-  const [searchParams] = reactRouterDom.useSearchParams();
-  const itemId = searchParams.get(PERSONALIZATION_DRAFT_PARAMETER);
-  const [draft, setDraft] = React6.useState(null);
-  React6.useEffect(() => {
-    if (!itemId) return;
-    httpClient.get(`${plansUrl}/items/${encodeURIComponent(itemId)}/draft`).then((response) => setDraft(response.data)).catch(() => setDraft(null));
-  }, [plansUrl, itemId]);
-  const reportSaved = React6.useCallback(async (elementKey) => {
-    if (!itemId) return;
-    await httpClient.post(`${plansUrl}/items/${encodeURIComponent(itemId)}/saved`, { element_key: String(elementKey) });
-  }, [plansUrl, itemId]);
-  return { isDraft: Boolean(itemId), title: draft?.title ?? "", content: draft?.content ?? null, reportSaved };
-}
 var _56 = window._ || ((text) => text);
 var { Title: Title2 } = antd.Typography;
 var requiredMark = (field) => field.required ? /* @__PURE__ */ jsxRuntime.jsx("span", { style: { color: "#ff4d4f", marginLeft: 3 }, children: "*" }) : null;
@@ -16114,7 +16137,7 @@ var DynamicEditPage = ({ model: modelProp, allModels: allModelsProp, topContent,
     () => [...items, ...extraEditTabs.map((tab) => ({ key: tab.key, label: _65(tab.label), children: null }))],
     [items, extraEditTabs]
   );
-  const [activeTabKey, setActiveTabKey] = React6.useState("main_data");
+  const [activeTabKey, setActiveTabKey] = React6.useState(() => searchParams.get("tab") || "main_data");
   React6.useEffect(() => {
     if (!allItems.find((item) => item.key === activeTabKey)) {
       setActiveTabKey(allItems[0]?.key || "main_data");
@@ -20681,6 +20704,8 @@ var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, rel
   const temporaryLayout = useTemporaryPageLayoutFor(temporaryLayoutPageKey);
   useSetHelpPageKey(isEmbedded ? null : `${resourceIdentifier}:list`);
   const prefsKey = preferencesResourceOverride ?? resourceIdentifier;
+  const personalizationDraft = usePersonalizationDraft();
+  const draftedView = !preferencesResourceOverride && personalizationDraft.content?.resource === prefsKey ? personalizationDraft.content : null;
   const { data: canDeleteData } = core.useCan({ resource: resourceIdentifier, action: "delete" });
   const { data: canEditData } = core.useCan({ resource: resourceIdentifier, action: "edit" });
   const { data: canCreateData } = core.useCan({ resource: resourceIdentifier, action: "create" });
@@ -20935,9 +20960,9 @@ var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, rel
         const body = await response.json().catch(() => null);
         rejections.push(typeof body?.detail === "string" ? body.detail : `${response.status}`);
       };
-      for (const rowKey of bulkSelectedRowKeys) {
+      for (const rowKey2 of bulkSelectedRowKeys) {
         if (selectModeFk) {
-          const patched = await authenticatedFetch(`${apiUrl}/${selectModeRelateResource}/${rowKey}`, {
+          const patched = await authenticatedFetch(`${apiUrl}/${selectModeRelateResource}/${rowKey2}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -20951,7 +20976,7 @@ var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, rel
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               [selectModeRelateTargetKey]: selectModeRelateTargetId,
-              [selectModeRelateOtherKey]: rowKey
+              [selectModeRelateOtherKey]: rowKey2
             })
           });
           await noteRejection(posted);
@@ -22236,10 +22261,10 @@ var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, rel
     }
     const isMulti = rowContextMenuIsMulti && bulkSelectedRowKeys.length > 1;
     if (!isMulti) {
-      const rowKey = getRowKey(record);
+      const rowKey2 = getRowKey(record);
       bulkSelectedRowsMapRef.current.clear();
-      bulkSelectedRowsMapRef.current.set(rowKey, record);
-      setBulkSelectedRowKeys([rowKey]);
+      bulkSelectedRowsMapRef.current.set(rowKey2, record);
+      setBulkSelectedRowKeys([rowKey2]);
     }
     setBulkActionsToApply([key]);
     if (key === "__navigate_to_related__") {
@@ -23468,6 +23493,20 @@ var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, rel
         ] }, quickFilterField.key))
       }
     ),
+    draftedView && /* @__PURE__ */ jsxRuntime.jsx(DraftedElementBanner, { description: draftedView.view_name ?? "", onAdd: async () => {
+      const response = await authenticatedFetch(`${apiUrl}/views/preferences`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resource: prefsKey,
+          preferenceType: resolvedLayoutPreferenceType,
+          preferences: draftedView.preferences
+        })
+      });
+      if (!response.ok) throw new Error(`Save failed (${response.status})`);
+      await personalizationDraft.reportSaved(`${prefsKey}:${draftedView.view_name}`);
+      await loadViewNames();
+    } }),
     columnsSelectorOpen && /* @__PURE__ */ jsxRuntime.jsxs(
       antd.Card,
       {
@@ -23687,9 +23726,9 @@ var DynamicListPage = ({ model: modelProp, allModels: allModelsProp, filter, rel
             rowKey: getRowKey,
             rowSelection: internalRowSelection,
             rowClassName: (record) => {
-              const rowKey = getRowKey(record);
-              if (activeRowKey !== null && rowKey === activeRowKey) return "jm-row-active";
-              return highlightedRowKeys?.includes(String(rowKey)) ? "jm-row-highlighted" : "";
+              const rowKey2 = getRowKey(record);
+              if (activeRowKey !== null && rowKey2 === activeRowKey) return "jm-row-active";
+              return highlightedRowKeys?.includes(String(rowKey2)) ? "jm-row-highlighted" : "";
             },
             onRow: (record) => {
               const { resource, id } = getTargetInfo(record);
@@ -28930,6 +28969,16 @@ var DashboardPage = ({ cellExtraActions, tabExtraActions }) => {
   const { token } = antd.theme.useToken();
   const allModels = useAllModels();
   const { config, enabled, loading, save } = useDashboardConfig();
+  const personalizationDraft = usePersonalizationDraft();
+  const draftedCell = personalizationDraft.content?.cell;
+  const addDraftedCell = async () => {
+    if (!draftedCell) return;
+    const tabs2 = config?.tabs?.length ? config.tabs : [{ id: "tab-1", name: personalizationDraft.content?.tab_name || "Dashboard", cells: [] }];
+    const target = Math.max(0, tabs2.findIndex((tab) => tab.name === personalizationDraft.content?.tab_name));
+    const cell = { ...draftedCell, row: tabs2[target].cells.reduce((last, existing) => Math.max(last, existing.row), 0) + 1 };
+    await save({ ...config, tabs: tabs2.map((tab, index) => index === target ? { ...tab, cells: [...tab.cells, cell] } : tab) });
+    await personalizationDraft.reportSaved(cell.id);
+  };
   const contentRef = React6.useRef(null);
   const [contentHeight, setContentHeight] = React6.useState(null);
   React6.useEffect(() => {
@@ -29012,13 +29061,16 @@ var DashboardPage = ({ cellExtraActions, tabExtraActions }) => {
     // usable width by 32px total for no reason, making it that much
     // easier for cell content (long chart labels, wide table columns) to
     // need its own horizontal scroll.
-    /* @__PURE__ */ jsxRuntime.jsx("div", { style: { height: "100%" }, children: /* @__PURE__ */ jsxRuntime.jsx(
-      antd.Tabs,
-      {
-        items: tabs,
-        tabBarStyle: { marginBottom: 0 }
-      }
-    ) })
+    /* @__PURE__ */ jsxRuntime.jsxs("div", { style: { height: "100%" }, children: [
+      draftedCell && /* @__PURE__ */ jsxRuntime.jsx(DraftedElementBanner, { description: `${draftedCell.chart_title} (${draftedCell.model})`, onAdd: addDraftedCell }),
+      /* @__PURE__ */ jsxRuntime.jsx(
+        antd.Tabs,
+        {
+          items: tabs,
+          tabBarStyle: { marginBottom: 0 }
+        }
+      )
+    ] })
   );
 };
 var LandingRedirect = ({ fallbackPath }) => {
@@ -29508,8 +29560,8 @@ function withDetails(listed, details) {
   const found = details.find((operation) => operationKey(operation) === operationKey(listed));
   if (!found) {
     const translate2 = typeof window !== "undefined" ? window._ : void 0;
-    const message21 = "This operation could not be read from the description.";
-    throw new Error(`${typeof translate2 === "function" ? translate2(message21) : message21} ${operationKey(listed)}`);
+    const message23 = "This operation could not be read from the description.";
+    throw new Error(`${typeof translate2 === "function" ? translate2(message23) : message23} ${operationKey(listed)}`);
   }
   return { ...listed, ...found, base_url: listed.base_url };
 }
@@ -30331,6 +30383,13 @@ var RoleAccessPolicyEditor = ({ record }) => {
   React6.useEffect(() => {
     resetToSaved();
   }, [resetToSaved]);
+  const personalizationDraft = usePersonalizationDraft();
+  const drafted = personalizationDraft.content;
+  React6.useEffect(() => {
+    if (!drafted?.entries || !row || row.role_id !== drafted.role_id) return;
+    setMode(drafted.mode ?? "none");
+    setEntries(drafted.entries);
+  }, [drafted, row]);
   const dirty = row !== null && policyKey(mode, entries) !== policyKey(row.policy?.mode ?? "none", row.policy?.entries ?? []);
   useBeforeEditSave(async () => {
     if (!row || row.is_admin || !dirty) return;
@@ -30345,6 +30404,10 @@ var RoleAccessPolicyEditor = ({ record }) => {
       throw new Error("access policy not saved");
     }
     antd.message.success(mode === "none" ? _97("Access policy removed.") : _97("Access policy saved."));
+    const added = drafted?.added;
+    if (added && entries.some((e) => e.module_key === added.module_key && (e.model_key || null) === added.model_key)) {
+      await personalizationDraft.reportSaved(`${row.role_id}/${added.module_key}/${added.model_key ?? ""}`).catch(() => antd.message.warning(_97("The plan could not be told that the element was saved.")));
+    }
     await reload();
     void refreshAccess();
   });
@@ -31142,6 +31205,121 @@ var DescribeWhatYouWantPanel = ({ modelName, moduleName, onElementsChanged }) =>
     }
   );
 };
+var STATUS_COLORS = { add: "green", change: "orange", unchanged: "default", refused: "red" };
+var STATUS_LABELS = { add: "Added", change: "Changed", unchanged: "Unchanged", refused: "Refused" };
+var rowKey = (element) => `${element.element_type_key}/${element.element_key}`;
+var failureText = (error) => error?.response?.data?.detail ?? translateText("Save failed");
+var PersonalizationTransferPanel = ({ modelName, moduleName }) => {
+  const url = `${core.useApiUrl()}/veloiq/personalization-transfer`;
+  const [elements, setElements] = React6.useState(null);
+  const [notExportable, setNotExportable] = React6.useState([]);
+  const [chosen, setChosen] = React6.useState([]);
+  const [file, setFile] = React6.useState(null);
+  const [preview, setPreview] = React6.useState(null);
+  const [selected, setSelected] = React6.useState([]);
+  const listElements = async () => {
+    const params = modelName ? { model: modelName } : moduleName ? { module: moduleName } : {};
+    try {
+      const { data } = await httpClient.get(`${url}/exportable`, { params });
+      setElements(data.elements);
+      setNotExportable(data.not_exportable);
+      setChosen(data.elements.map(rowKey));
+    } catch (error) {
+      antd.message.error(failureText(error));
+    }
+  };
+  const download = async () => {
+    try {
+      const { data } = await httpClient.post(`${url}/export`, {
+        elements: (elements ?? []).filter((element) => chosen.includes(rowKey(element)))
+      });
+      if (data.not_exported.length) antd.message.warning(`${translateText("Not exported")}: ${data.not_exported.join(", ")}`);
+      const address = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = address;
+      link.download = `personalizations-${modelName ?? moduleName ?? "application"}.json`;
+      link.click();
+      URL.revokeObjectURL(address);
+    } catch (error) {
+      antd.message.error(failureText(error));
+    }
+  };
+  const readFile = async (picked) => {
+    if (!picked) return;
+    try {
+      const content = JSON.parse(await picked.text());
+      const { data } = await httpClient.post(`${url}/preview`, { file: content });
+      setFile(content);
+      setPreview(data);
+      setSelected(data.filter((row) => row.status === "add").map((row) => row.index));
+    } catch (error) {
+      antd.message.error(failureText(error));
+    }
+  };
+  const importSelected = async () => {
+    try {
+      const { data } = await httpClient.post(`${url}/import`, { file, selected });
+      setPreview(data);
+      setSelected([]);
+      setFile(null);
+    } catch (error) {
+      antd.message.error(failureText(error));
+    }
+  };
+  const columns = [{ title: translateText("Type"), dataIndex: "type_label" }, { title: translateText("Name"), dataIndex: "name" }];
+  return /* @__PURE__ */ jsxRuntime.jsx(antd.Collapse, { size: "small", style: { marginBottom: 6 }, items: [{
+    key: "transfer",
+    label: /* @__PURE__ */ jsxRuntime.jsx("span", { className: "jm-panel-title", children: translateText("Move between environments") }),
+    children: /* @__PURE__ */ jsxRuntime.jsxs(antd.Space, { direction: "vertical", size: 6, style: { width: "100%" }, children: [
+      /* @__PURE__ */ jsxRuntime.jsxs(antd.Card, { size: "small", title: translateText("Export"), styles: { header: { minHeight: 28, padding: "0 8px" }, body: { padding: "4px 8px" } }, children: [
+        /* @__PURE__ */ jsxRuntime.jsxs(antd.Space, { size: 6, children: [
+          /* @__PURE__ */ jsxRuntime.jsx(antd.Button, { size: "small", onClick: listElements, children: translateText("Choose elements") }),
+          /* @__PURE__ */ jsxRuntime.jsx(antd.Button, { size: "small", type: "primary", disabled: !chosen.length, onClick: download, children: translateText("Export") })
+        ] }),
+        notExportable.length > 0 && /* @__PURE__ */ jsxRuntime.jsx(antd.Alert, { type: "info", showIcon: true, style: { marginTop: 6 }, message: `${translateText("Not exported")}: ${notExportable.join(", ")}` }),
+        elements && /* @__PURE__ */ jsxRuntime.jsx(
+          antd.Table,
+          {
+            size: "small",
+            rowKey,
+            dataSource: elements,
+            columns,
+            pagination: { pageSize: 10 },
+            rowSelection: { selectedRowKeys: chosen, onChange: setChosen, preserveSelectedRowKeys: true }
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntime.jsxs(antd.Card, { size: "small", title: translateText("Import"), styles: { header: { minHeight: 28, padding: "0 8px" }, body: { padding: "4px 8px" } }, children: [
+        /* @__PURE__ */ jsxRuntime.jsxs(antd.Space, { size: 6, children: [
+          /* @__PURE__ */ jsxRuntime.jsx("input", { type: "file", accept: "application/json,.json", onChange: (event) => {
+            void readFile(event.target.files?.[0]);
+            event.target.value = "";
+          } }),
+          /* @__PURE__ */ jsxRuntime.jsx(antd.Button, { size: "small", type: "primary", disabled: !file || !selected.length, onClick: importSelected, children: translateText("Import") })
+        ] }),
+        preview && /* @__PURE__ */ jsxRuntime.jsx(
+          antd.Table,
+          {
+            size: "small",
+            rowKey: "index",
+            dataSource: preview,
+            pagination: { pageSize: 10 },
+            columns: [...columns, {
+              title: translateText("Result"),
+              render: (_value, row) => /* @__PURE__ */ jsxRuntime.jsx(antd.Tag, { color: row.imported === false ? "red" : STATUS_COLORS[row.status], children: row.imported === true ? translateText("Imported") : row.imported === false ? row.reason : `${translateText(STATUS_LABELS[row.status])}${row.reason ? `: ${row.reason}` : ""}` })
+            }],
+            rowSelection: file ? {
+              selectedRowKeys: selected,
+              onChange: setSelected,
+              preserveSelectedRowKeys: true,
+              getCheckboxProps: (row) => ({ disabled: row.status !== "add" && row.status !== "change" })
+            } : void 0
+          }
+        )
+      ] })
+    ] })
+  }] });
+};
 var ALL_COVERAGE_ROWS = 1e5;
 var PersonalizationCoverageView = ({ coverageModel, allModels, groups, onOpenElements }) => {
   const apiUrl = core.useApiUrl();
@@ -31479,6 +31657,14 @@ var PersonalizationConsolePage = () => {
         isWholeApplication && content.is_administrator && // spec: register-veloiq-personalization-element-types :: Platform settings
         /* @__PURE__ */ jsxRuntime.jsx(antd.Button, { size: "small", icon: /* @__PURE__ */ jsxRuntime.jsx(AntDIcons2.SettingOutlined, {}), onClick: () => navigate("/system-config"), children: translate("System Configuration") })
       ] }),
+      content.is_administrator && /* @__PURE__ */ jsxRuntime.jsx(
+        PersonalizationTransferPanel,
+        {
+          modelName: choice.model ?? null,
+          moduleName: chosenModule?.name ?? null
+        },
+        `${choice.model ?? ""}/${chosenModule?.name ?? ""}`
+      ),
       content.is_administrator && /* @__PURE__ */ jsxRuntime.jsx(
         DescribeWhatYouWantPanel,
         {

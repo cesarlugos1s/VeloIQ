@@ -1,4 +1,4 @@
-**Status: proposed on 2026-12-26, not approved. Nothing is implemented.**
+**Status: approved and implemented on 2026-12-26.**
 
 Phase 3 of 4 of the Personalization Console plan.
 

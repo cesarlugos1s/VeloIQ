@@ -360,7 +360,7 @@ const DynamicEditPage: React.FC<{
         () => [...items, ...extraEditTabs.map((tab) => ({ key: tab.key, label: _(tab.label), children: null }))],
         [items, extraEditTabs]
     );
-    const [activeTabKey, setActiveTabKey] = useState("main_data");
+    const [activeTabKey, setActiveTabKey] = useState(() => searchParams.get("tab") || "main_data");
     useEffect(() => {
         if (!allItems.find((item) => item.key === activeTabKey)) {
             setActiveTabKey(allItems[0]?.key || "main_data");

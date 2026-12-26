@@ -82,6 +82,8 @@ class PersonalizationElementProvider:
     :param drafting: A :class:`~veloiq_framework.personalization_console.personalization_drafting_contracts.PersonalizationDraftingSupport`
         when Describe what you want can draft the type.
     :param module_group: Msgid of the licence module group of the type's module, as its package names it.
+    :param transfer: A :class:`~veloiq_framework.personalization_console.personalization_transfer_contracts.PersonalizationTransferSupport`
+        when the type can move between environments.
     """
 
     element_type_key: str
@@ -94,6 +96,7 @@ class PersonalizationElementProvider:
     list_all_in_whole_application: bool = False
     drafting: Any = None
     module_group: str = ""
+    transfer: Any = None
 
 
 @dataclass(frozen=True)
