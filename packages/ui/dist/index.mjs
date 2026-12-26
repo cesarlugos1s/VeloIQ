@@ -2,7 +2,7 @@ import { onlineManager, QueryClient, useQueryClient, QueryClientProvider } from 
 import React6, { createContext, lazy, useState, useImperativeHandle, useRef, useCallback, useEffect, useMemo, useLayoutEffect, useSyncExternalStore, useContext, Suspense, createElement, useId } from 'react';
 import { ThemedLayoutV2, useForm, DeleteButton, RefineThemes, List as List$1, Show, Breadcrumb as Breadcrumb$1, useTable, notificationProvider, Create, useSelect, ListButton, EditButton, RefreshButton, Edit } from '@refinedev/antd';
 import { useMenu, useGo, useApiUrl, useCan, useGetIdentity, useLogout, useInvalidate, useOne, useCustom, useLogin, useResource, Refine, Authenticated, useNavigation, useTranslate, useUserFriendlyName, useRefineContext, useLink, matchResourceFromRoute, pickNotDeprecated, useWarnAboutChange } from '@refinedev/core';
-import { Typography, Carousel, theme, Empty, Button, Form, Drawer, Divider, AutoComplete, Space, InputNumber, Select, Input, Tooltip, ConfigProvider, Menu, Layout, Spin, Row, Col, Card, Grid, Skeleton, Modal, Result, Switch, Segmented, Dropdown, Popover, Checkbox, Tag, Table, message, Slider, Alert, Breadcrumb, Tree, Tabs, List, Descriptions, Badge, Collapse, Upload, Radio, TreeSelect, DatePicker, Avatar, TimePicker, Pagination, Rate, Progress, Popconfirm } from 'antd';
+import { Typography, Carousel, theme, Empty, Button, Form, Drawer, Divider, AutoComplete, Space, InputNumber, Select, Input, Tooltip, ConfigProvider, Menu, Layout, Spin, Row, Col, Card, Grid, Skeleton, Modal, Result, Switch, Segmented, Dropdown, Popover, Checkbox, Tag, Table, message, Slider, Alert, Breadcrumb, Tree, Tabs, List, Descriptions, Badge, Collapse, Upload, Radio, TreeSelect, DatePicker, Avatar, TimePicker, Pagination, notification, Rate, Progress, Popconfirm } from 'antd';
 import * as AntDIcons2 from '@ant-design/icons';
 import { ArrowLeftOutlined, ArrowRightOutlined, ArrowUpOutlined, VerticalAlignTopOutlined, VerticalAlignBottomOutlined, ArrowDownOutlined, SettingOutlined, FullscreenOutlined, MinusSquareOutlined, SearchOutlined, CloseOutlined, PushpinFilled, ClockCircleOutlined, AppstoreOutlined, ThunderboltOutlined, RightOutlined, DatabaseOutlined, QuestionCircleOutlined, LockOutlined, LogoutOutlined, LayoutOutlined, TableOutlined, FileTextOutlined, FilterOutlined, PlusOutlined, InfoCircleOutlined, SaveOutlined, SlidersOutlined, DownOutlined, UserOutlined, ReloadOutlined, PushpinOutlined, DashboardOutlined, ApiOutlined, PlayCircleOutlined, ImportOutlined, UploadOutlined, LoadingOutlined, DoubleRightOutlined, DoubleLeftOutlined, UpOutlined, CheckOutlined, DeleteOutlined, MenuOutlined, MenuUnfoldOutlined, MenuFoldOutlined, BorderInnerOutlined, ApartmentOutlined, SaveFilled, VerticalAlignMiddleOutlined, ColumnWidthOutlined, EyeOutlined, CheckCircleOutlined, CloseCircleOutlined, UnorderedListOutlined, DownloadOutlined, CameraOutlined, LinkOutlined, ShareAltOutlined, ColumnHeightOutlined, SwapOutlined, BugOutlined, EditOutlined, HomeOutlined, CopyOutlined, BarChartOutlined, CalendarOutlined, FilePdfOutlined, InboxOutlined, PlusSquareOutlined, CommentOutlined, FullscreenExitOutlined, FolderOutlined, FileOutlined, StockOutlined, RiseOutlined, RadarChartOutlined, PieChartOutlined, LineChartOutlined, HeatMapOutlined, FundOutlined, FallOutlined, DotChartOutlined, DeploymentUnitOutlined, BuildOutlined, BoxPlotOutlined, AreaChartOutlined, ExportOutlined } from '@ant-design/icons';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -13351,6 +13351,106 @@ var InlineCellEditor = ({ field, record, rowId, model, allModels, inlineRowEdits
     }
   );
 };
+var httpClient = axios.create();
+var networkAdapter = axios.getAdapter(httpClient.defaults.adapter);
+httpClient.defaults.adapter = (config) => {
+  const requestUrl = config.url ? `${config.baseURL ?? ""}${config.url}` : "";
+  const query = config.params ? new URLSearchParams(config.params).toString() : "";
+  const inPageAnswer = requestUrl ? answerInPageRowsRequest(query ? `${requestUrl}${requestUrl.includes("?") ? "&" : "?"}${query}` : requestUrl, config.method, config.data) : null;
+  if (!inPageAnswer) return networkAdapter(config);
+  const response = {
+    data: inPageAnswer.body,
+    status: inPageAnswer.status,
+    statusText: String(inPageAnswer.status),
+    headers: inPageAnswer.headers,
+    config,
+    request: {}
+  };
+  if (inPageAnswer.status >= 400) {
+    return Promise.reject(new axios.AxiosError(
+      typeof inPageAnswer.body?.detail === "string" ? inPageAnswer.body.detail : `HTTP ${inPageAnswer.status}`,
+      String(inPageAnswer.status),
+      config,
+      {},
+      response
+    ));
+  }
+  return Promise.resolve(response);
+};
+httpClient.interceptors.request.use((config) => {
+  const token = readAccessToken();
+  if (token && config.headers) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  const portalSite = portalSiteOfRequests();
+  if (portalSite && config.headers && !config.headers[PORTAL_REQUEST_HEADER]) {
+    config.headers[PORTAL_REQUEST_HEADER] = portalSite;
+  }
+  if (config.headers && !config.headers["Accept-Language"]) {
+    config.headers["Accept-Language"] = getActiveLocale();
+  }
+  const revision = config.url ? rowRevisionFor(config.url, config.method) : void 0;
+  if (revision && config.headers && !config.headers["If-Match"]) {
+    config.headers["If-Match"] = revision;
+  }
+  return config;
+});
+httpClient.interceptors.response.use(
+  (response) => {
+    if (response.headers?.[ROW_REVISIONS_RESPONSE_HEADER] && response.config?.url) {
+      rememberRowRevisions(response.config.url, response.data);
+    }
+    return response;
+  },
+  (error) => {
+    const detail = error?.response?.data?.detail;
+    if (detail) {
+      error.message = typeof detail === "string" ? detail : JSON.stringify(detail);
+    }
+    return Promise.reject(error);
+  }
+);
+
+// src/pages/personalization/personalizationPlanData.ts
+var PERSONALIZATION_DRAFT_PARAMETER = "personalizationDraft";
+var usePersonalizationPlansUrl = () => `${useApiUrl()}/veloiq/personalization-plans`;
+function usePersonalizationPlans() {
+  const plansUrl = usePersonalizationPlansUrl();
+  const [available, setAvailable] = useState(null);
+  const [plans, setPlans] = useState([]);
+  const [loadingFailed, setLoadingFailed] = useState(false);
+  const reload = useCallback(async () => {
+    try {
+      const response = await httpClient.get(plansUrl);
+      setLoadingFailed(false);
+      setAvailable(response.data.language_model_available);
+      setPlans(response.data.plans);
+    } catch {
+      setLoadingFailed(true);
+    }
+  }, [plansUrl]);
+  useEffect(() => {
+    void reload();
+    window.addEventListener("focus", reload);
+    return () => window.removeEventListener("focus", reload);
+  }, [reload]);
+  return { available, plans, reload, plansUrl, loadingFailed };
+}
+function usePersonalizationDraft() {
+  const plansUrl = usePersonalizationPlansUrl();
+  const [searchParams] = useSearchParams();
+  const itemId = searchParams.get(PERSONALIZATION_DRAFT_PARAMETER);
+  const [draft, setDraft] = useState(null);
+  useEffect(() => {
+    if (!itemId) return;
+    httpClient.get(`${plansUrl}/items/${encodeURIComponent(itemId)}/draft`).then((response) => setDraft(response.data)).catch(() => setDraft(null));
+  }, [plansUrl, itemId]);
+  const reportSaved = useCallback(async (elementKey) => {
+    if (!itemId) return;
+    await httpClient.post(`${plansUrl}/items/${encodeURIComponent(itemId)}/saved`, { element_key: String(elementKey) });
+  }, [plansUrl, itemId]);
+  return { isDraft: Boolean(itemId), title: draft?.title ?? "", content: draft?.content ?? null, reportSaved };
+}
 var _56 = window._ || ((text) => text);
 var { Title: Title2 } = Typography;
 var requiredMark = (field) => field.required ? /* @__PURE__ */ jsx("span", { style: { color: "#ff4d4f", marginLeft: 3 }, children: "*" }) : null;
@@ -13398,6 +13498,7 @@ var DynamicCreatePage = ({ model: modelProp, allModels: allModelsProp, journeyCa
     const fieldKeys = model.fields.map((f) => f.key);
     return fieldKeys.includes("eid_from") && fieldKeys.includes("eid_to") && searchParams.has("eid_from");
   }, [model.fields, searchParams]);
+  const personalizationDraft = usePersonalizationDraft();
   const [serverDefaults, setServerDefaults] = useState({});
   const { formProps, saveButtonProps } = useForm({
     resource: formResource,
@@ -13405,6 +13506,13 @@ var DynamicCreatePage = ({ model: modelProp, allModels: allModelsProp, journeyCa
     onMutationSuccess: async (response) => {
       const freshRecord = response?.data?.data || response?.data || response;
       const createdId = getRecordId(freshRecord, model.fields);
+      if (personalizationDraft.isDraft && createdId != null) {
+        try {
+          await personalizationDraft.reportSaved(createdId);
+        } catch {
+          message.warning(_56("The plan could not be told that the element was saved."));
+        }
+      }
       if (journeyCallbacks?.onSave) {
         journeyCallbacks.onSave(freshRecord);
         return;
@@ -13523,10 +13631,11 @@ var DynamicCreatePage = ({ model: modelProp, allModels: allModelsProp, journeyCa
         ...defaults,
         ...serverDefaults,
         ...injectedValues || {},
+        ...personalizationDraft.content?.values || {},
         ...fromQuery
       }
     };
-  }, [effectiveFields, formProps, normalizeFieldValue, searchParams, serverDefaults, injectedValues]);
+  }, [effectiveFields, formProps, normalizeFieldValue, searchParams, serverDefaults, injectedValues, personalizationDraft.content]);
   const labelStyle = {
     fontSize: token.fontSize,
     fontWeight: 400,
@@ -27684,65 +27793,6 @@ var accessControlProvider = {
     }
   }
 };
-var httpClient = axios.create();
-var networkAdapter = axios.getAdapter(httpClient.defaults.adapter);
-httpClient.defaults.adapter = (config) => {
-  const requestUrl = config.url ? `${config.baseURL ?? ""}${config.url}` : "";
-  const query = config.params ? new URLSearchParams(config.params).toString() : "";
-  const inPageAnswer = requestUrl ? answerInPageRowsRequest(query ? `${requestUrl}${requestUrl.includes("?") ? "&" : "?"}${query}` : requestUrl, config.method, config.data) : null;
-  if (!inPageAnswer) return networkAdapter(config);
-  const response = {
-    data: inPageAnswer.body,
-    status: inPageAnswer.status,
-    statusText: String(inPageAnswer.status),
-    headers: inPageAnswer.headers,
-    config,
-    request: {}
-  };
-  if (inPageAnswer.status >= 400) {
-    return Promise.reject(new axios.AxiosError(
-      typeof inPageAnswer.body?.detail === "string" ? inPageAnswer.body.detail : `HTTP ${inPageAnswer.status}`,
-      String(inPageAnswer.status),
-      config,
-      {},
-      response
-    ));
-  }
-  return Promise.resolve(response);
-};
-httpClient.interceptors.request.use((config) => {
-  const token = readAccessToken();
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  const portalSite = portalSiteOfRequests();
-  if (portalSite && config.headers && !config.headers[PORTAL_REQUEST_HEADER]) {
-    config.headers[PORTAL_REQUEST_HEADER] = portalSite;
-  }
-  if (config.headers && !config.headers["Accept-Language"]) {
-    config.headers["Accept-Language"] = getActiveLocale();
-  }
-  const revision = config.url ? rowRevisionFor(config.url, config.method) : void 0;
-  if (revision && config.headers && !config.headers["If-Match"]) {
-    config.headers["If-Match"] = revision;
-  }
-  return config;
-});
-httpClient.interceptors.response.use(
-  (response) => {
-    if (response.headers?.[ROW_REVISIONS_RESPONSE_HEADER] && response.config?.url) {
-      rememberRowRevisions(response.config.url, response.data);
-    }
-    return response;
-  },
-  (error) => {
-    const detail = error?.response?.data?.detail;
-    if (detail) {
-      error.message = typeof detail === "string" ? detail : JSON.stringify(detail);
-    }
-    return Promise.reject(error);
-  }
-);
 var API_BASE_URL = "/api";
 var ColorModeContextProvider = ({
   children
@@ -29430,8 +29480,8 @@ function withDetails(listed, details) {
   const found = details.find((operation) => operationKey(operation) === operationKey(listed));
   if (!found) {
     const translate2 = typeof window !== "undefined" ? window._ : void 0;
-    const message20 = "This operation could not be read from the description.";
-    throw new Error(`${typeof translate2 === "function" ? translate2(message20) : message20} ${operationKey(listed)}`);
+    const message21 = "This operation could not be read from the description.";
+    throw new Error(`${typeof translate2 === "function" ? translate2(message21) : message21} ${operationKey(listed)}`);
   }
   return { ...listed, ...found, base_url: listed.base_url };
 }
@@ -30776,10 +30826,293 @@ function usePersonalizationScope(choice) {
   useEffect(() => {
     void reload();
   }, [reload]);
-  return { content, failed };
+  return { content, failed, reload };
 }
 var openInNewTab = (address) => {
   window.open(address, "_blank", "noopener");
+};
+var { Text: Text16 } = Typography;
+var errorText = (error) => error?.response?.data?.detail ?? translate("The request could not be completed.");
+var stateLabel = (item) => {
+  if (item.state === "saved") return translate("Saved");
+  if (item.state === "removed") return translate("Removed");
+  if (item.problems.length) return translate("Needs correction");
+  if (item.waiting) return translate("Waiting");
+  return item.state === "drafted" ? translate("Draft ready") : translate("Proposed");
+};
+var RollBackList = ({ elements, done }) => /* @__PURE__ */ jsx("ul", { style: { margin: 0, paddingLeft: 18 }, children: elements.map((element) => /* @__PURE__ */ jsxs("li", { children: [
+  element.title,
+  ": ",
+  element.reason ? `${translate("Left")} \u2014 ${element.reason}` : translate(done ? "Deleted" : "Will be deleted")
+] }, element.title)) });
+var DescribeWhatYouWantPanel = ({ modelName, moduleName, onElementsChanged }) => {
+  const { available, plans, reload, plansUrl, loadingFailed } = usePersonalizationPlans();
+  const [sentence, setSentence] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [editedItem, setEditedItem] = useState(null);
+  const plan = plans[0];
+  const incompletePlans = plans.filter((candidate) => candidate.incomplete);
+  useEffect(() => {
+    if (plan) setSentence(plan.sentence);
+  }, [plan?.id]);
+  const incompleteRef = useRef([]);
+  incompleteRef.current = incompletePlans;
+  useEffect(() => () => {
+    incompleteRef.current.forEach((left) => notification.warning({
+      key: `personalization-plan-${left.id}`,
+      duration: 0,
+      message: `${translate("Incomplete plan")} (${left.saved_count}/${left.total_count})`,
+      description: `${left.sentence} \u2014 ${translate("Open the Personalization Console to continue, keep or roll back the plan.")}`
+    }));
+  }, []);
+  const run = async (action) => {
+    setBusy(true);
+    try {
+      await action();
+      await reload();
+    } catch (error) {
+      message.error(errorText(error));
+      await reload();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const propose = () => {
+    const send = () => run(() => httpClient.post(plansUrl, {
+      sentence,
+      model_name: modelName,
+      module_name: moduleName,
+      replaced_plan_id: plan?.id ?? null
+    }));
+    if (plan?.was_changed) {
+      Modal.confirm({
+        title: translate("The changes made to the plan are lost."),
+        cancelText: translate("Cancel"),
+        onOk: send
+      });
+    } else void send();
+  };
+  const openDraft = (item) => {
+    const tab = window.open("", "_blank");
+    void run(async () => {
+      try {
+        const response = await httpClient.post(`${plansUrl}/items/${item.id}/draft`);
+        if (tab) tab.location.href = response.data.url;
+      } catch (error) {
+        tab?.close();
+        throw error;
+      }
+    });
+  };
+  const discard = (discarded) => Modal.confirm({
+    title: translate("Discard this plan?"),
+    content: translate("Nothing was saved from it, so nothing else changes."),
+    okText: translate("Discard plan"),
+    cancelText: translate("Cancel"),
+    okButtonProps: { danger: true },
+    // The request stays in the box, to be changed and proposed again.
+    onOk: () => run(() => httpClient.delete(`${plansUrl}/${discarded.id}`))
+  });
+  const rollBack = async (rolledBack) => {
+    const address = `${plansUrl}/${rolledBack.id}/roll-back`;
+    const preview = await httpClient.get(address);
+    Modal.confirm({
+      title: translate("Roll back this plan?"),
+      content: /* @__PURE__ */ jsx(RollBackList, { elements: preview.data.elements }),
+      okText: translate("Roll back"),
+      cancelText: translate("Cancel"),
+      okButtonProps: { danger: true },
+      onOk: () => run(async () => {
+        const response = await httpClient.post(address);
+        setSentence(response.data.sentence);
+        if (response.data.elements.some((element) => !element.deleted)) {
+          Modal.info({
+            title: translate("Some elements were left."),
+            content: /* @__PURE__ */ jsx(RollBackList, { elements: response.data.elements, done: true })
+          });
+        }
+        onElementsChanged();
+      })
+    });
+  };
+  if (loadingFailed && available === null) {
+    return /* @__PURE__ */ jsx(
+      Alert,
+      {
+        type: "error",
+        showIcon: true,
+        style: { marginBottom: 6 },
+        message: translate("Describe what you want could not be loaded.")
+      }
+    );
+  }
+  if (available === null) return null;
+  return /* @__PURE__ */ jsxs(
+    Card,
+    {
+      size: "small",
+      title: /* @__PURE__ */ jsx("span", { className: "jm-panel-title", children: translate("Describe what you want") }),
+      style: { marginBottom: 6 },
+      styles: { header: { minHeight: 28, padding: "0 8px" }, body: { padding: "4px 8px" } },
+      children: [
+        !available && /* @__PURE__ */ jsx(Alert, { type: "info", showIcon: true, message: translate("A language model is required.") }),
+        /* @__PURE__ */ jsxs(Space.Compact, { style: { width: "100%" }, children: [
+          /* @__PURE__ */ jsx(
+            Input.TextArea,
+            {
+              autoSize: { minRows: 1, maxRows: 4 },
+              value: sentence,
+              disabled: !available,
+              onChange: (event) => setSentence(event.target.value)
+            }
+          ),
+          /* @__PURE__ */ jsx(Button, { type: "primary", loading: busy, disabled: !available || !sentence.trim(), onClick: propose, children: plan ? translate("Propose again") : translate("Propose") })
+        ] }),
+        plan && /* @__PURE__ */ jsxs(Fragment, { children: [
+          plan.incomplete && /* @__PURE__ */ jsx(
+            Alert,
+            {
+              type: "warning",
+              showIcon: true,
+              style: { marginTop: 6 },
+              message: `${translate("Incomplete plan")} (${plan.saved_count}/${plan.total_count})`,
+              description: plan.without_effect.map((pair) => /* @__PURE__ */ jsxs("div", { children: [
+                pair.saved,
+                ": ",
+                translate("has no effect from this plan without"),
+                " ",
+                pair.missing
+              ] }, `${pair.saved}-${pair.missing}`)),
+              action: /* @__PURE__ */ jsxs(Space, { size: 4, wrap: true, children: [
+                /* @__PURE__ */ jsx(
+                  Button,
+                  {
+                    size: "small",
+                    type: "primary",
+                    onClick: () => {
+                      const next = plan.items.find((item) => item.state !== "saved" && item.state !== "removed" && !item.waiting && !item.problems.length);
+                      if (next) openDraft(next);
+                    },
+                    children: translate("Continue")
+                  }
+                ),
+                /* @__PURE__ */ jsx(Button, { size: "small", onClick: () => run(() => httpClient.post(`${plansUrl}/${plan.id}/keep`)), children: translate("Keep as it is") }),
+                /* @__PURE__ */ jsx(Button, { size: "small", danger: true, onClick: () => void rollBack(plan), children: translate("Roll back") })
+              ] })
+            }
+          ),
+          plan.nothing_fits_reason && !plan.items.length && /* @__PURE__ */ jsx(Alert, { type: "info", showIcon: true, style: { marginTop: 6 }, message: plan.nothing_fits_reason }),
+          plan.missing_types.length > 0 && /* @__PURE__ */ jsx(
+            Alert,
+            {
+              type: "info",
+              showIcon: true,
+              style: { marginTop: 6 },
+              message: `${translate("Needed but cannot be drafted yet:")} ${plan.missing_types.join(", ")}`
+            }
+          ),
+          /* @__PURE__ */ jsx(
+            List,
+            {
+              size: "small",
+              dataSource: plan.items,
+              locale: { emptyText: translate("Nothing was proposed.") },
+              renderItem: (item) => /* @__PURE__ */ jsx(
+                List.Item,
+                {
+                  actions: item.state === "saved" || item.state === "removed" ? [] : [
+                    /* @__PURE__ */ jsx(
+                      Button,
+                      {
+                        size: "small",
+                        type: "link",
+                        onClick: () => setEditedItem({ id: item.id, instruction: item.instruction }),
+                        children: translate("Edit")
+                      },
+                      "edit"
+                    ),
+                    /* @__PURE__ */ jsx(
+                      Button,
+                      {
+                        size: "small",
+                        type: "link",
+                        danger: true,
+                        onClick: () => run(() => httpClient.patch(`${plansUrl}/items/${item.id}`, { remove: true })),
+                        children: translate("Remove")
+                      },
+                      "remove"
+                    ),
+                    ...plan.state === "accepted" ? [
+                      /* @__PURE__ */ jsx(
+                        Button,
+                        {
+                          size: "small",
+                          loading: busy,
+                          disabled: item.waiting || item.problems.length > 0,
+                          onClick: () => openDraft(item),
+                          children: translate("Open draft")
+                        },
+                        "draft"
+                      )
+                    ] : []
+                  ],
+                  children: /* @__PURE__ */ jsxs("div", { style: { flex: 1, minWidth: 0 }, children: [
+                    /* @__PURE__ */ jsxs(Space, { size: 6, wrap: true, children: [
+                      /* @__PURE__ */ jsxs(Text16, { strong: true, children: [
+                        item.number,
+                        "."
+                      ] }),
+                      /* @__PURE__ */ jsx(Tag, { children: item.element_type_label }),
+                      /* @__PURE__ */ jsx(Text16, { delete: item.state === "removed", children: item.title }),
+                      /* @__PURE__ */ jsx(Tag, { children: stateLabel(item) }),
+                      item.needs.length > 0 && /* @__PURE__ */ jsxs(Text16, { type: "secondary", children: [
+                        translate("Needs"),
+                        " ",
+                        item.needs.join(", ")
+                      ] })
+                    ] }),
+                    editedItem?.id === item.id ? /* @__PURE__ */ jsxs(Space.Compact, { style: { width: "100%" }, children: [
+                      /* @__PURE__ */ jsx(
+                        Input.TextArea,
+                        {
+                          autoSize: true,
+                          value: editedItem.instruction,
+                          onChange: (event) => setEditedItem({ id: item.id, instruction: event.target.value })
+                        }
+                      ),
+                      /* @__PURE__ */ jsx(Button, { onClick: () => {
+                        const { instruction } = editedItem;
+                        setEditedItem(null);
+                        void run(() => httpClient.patch(`${plansUrl}/items/${item.id}`, { instruction }));
+                      }, children: translate("Save") })
+                    ] }) : /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(Text16, { type: "secondary", children: item.instruction }) }),
+                    item.problems.length > 0 && /* @__PURE__ */ jsxs(Text16, { type: "danger", children: [
+                      translate("Unknown or missing:"),
+                      " ",
+                      item.problems.join(", ")
+                    ] })
+                  ] })
+                }
+              )
+            }
+          ),
+          /* @__PURE__ */ jsxs(Space, { size: 4, wrap: true, children: [
+            plan.state === "proposed" && plan.items.length > 0 && /* @__PURE__ */ jsx(
+              Button,
+              {
+                size: "small",
+                type: "primary",
+                loading: busy,
+                onClick: () => run(() => httpClient.post(`${plansUrl}/${plan.id}/accept`)),
+                children: translate("Accept plan")
+              }
+            ),
+            plan.saved_count === 0 && /* @__PURE__ */ jsx(Button, { size: "small", danger: true, disabled: busy, onClick: () => discard(plan), children: translate("Discard plan") })
+          ] })
+        ] })
+      ]
+    }
+  );
 };
 var ALL_COVERAGE_ROWS = 1e5;
 var PersonalizationCoverageView = ({ coverageModel, allModels, groups, onOpenElements }) => {
@@ -30871,7 +31204,7 @@ var PersonalizationCoverageView = ({ coverageModel, allModels, groups, onOpenEle
     )
   ] });
 };
-var { Text: Text16, Title: Title9 } = Typography;
+var { Text: Text17, Title: Title9 } = Typography;
 var PersonalizationElementList = ({ listKey, elementsModel, allModels }) => {
   useNavigate();
   const modelWithDisplayNames = useMemo(() => ({
@@ -30924,74 +31257,72 @@ var PersonalizationElementGroups = ({
   onOpenGroupKeysChange
 }) => {
   const navigate = useNavigate();
-  const lanes = Array.from(new Set(groups.map((group) => group.lane)));
+  const moduleGroups = Array.from(new Set(groups.map((group) => group.module_group)));
   const listOf = (group, scope, count) => {
     if (!count) return /* @__PURE__ */ jsx(Empty, { image: Empty.PRESENTED_IMAGE_SIMPLE });
     const listKey = `${group.element_type_key}|${scope}`;
     return /* @__PURE__ */ jsx(PersonalizationElementList, { listKey, elementsModel, allModels });
   };
-  return /* @__PURE__ */ jsx(Fragment, { children: lanes.map((lane) => {
-    const laneGroups = groups.filter((group) => group.lane === lane);
+  return /* @__PURE__ */ jsx(Fragment, { children: moduleGroups.map((moduleGroup) => {
+    const typesOfGroup = groups.filter((group) => group.module_group === moduleGroup);
     return /* @__PURE__ */ jsxs("section", { style: { marginBottom: 6 }, children: [
-      /* @__PURE__ */ jsx(Title9, { level: 5, style: { margin: "0 0 2px" }, children: laneGroups[0].lane_label }),
-      laneGroups.map((group) => /* @__PURE__ */ jsx(
-        Collapse,
-        {
-          className: "jm-panel-box",
-          style: { marginBottom: 6 },
-          size: "small",
-          destroyOnHidden: true,
-          activeKey: openGroupKeys.includes(group.element_type_key) ? [group.element_type_key] : [],
-          onChange: (keys) => {
-            const isOpen = (Array.isArray(keys) ? keys : [keys]).length > 0;
-            const otherKeys = openGroupKeys.filter((key) => key !== group.element_type_key);
-            onOpenGroupKeysChange(isOpen ? [...otherKeys, group.element_type_key] : otherKeys);
-          },
-          items: [{
-            key: group.element_type_key,
-            classNames: { header: "jm-panel-header" },
-            label: /* @__PURE__ */ jsxs(Space, { size: 6, children: [
-              /* @__PURE__ */ jsx(Text16, { strong: true, className: "jm-panel-title", children: group.label }),
-              /* @__PURE__ */ jsx(Tag, { children: group.lists.reduce((total, list) => total + list.count, 0) })
-            ] }),
-            // spec: add-personalizations-from-the-console :: Add button on each group
-            extra: group.add_url ? /* @__PURE__ */ jsx(Button, { size: "small", icon: /* @__PURE__ */ jsx(PlusOutlined, {}), onClick: (event) => {
-              event.stopPropagation();
-              navigate(group.add_url);
-            }, children: translate("Add") }) : null,
-            children: group.could_not_be_listed ? /* @__PURE__ */ jsx(Alert, { type: "error", showIcon: true, message: translate("These personalizations could not be listed.") }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-              (group.lists[0].count > 0 || !group.lists[1]?.count) && listOf(group, group.lists[0].scope, group.lists[0].count),
-              group.lists[1] && group.lists[1].count > 0 && /* @__PURE__ */ jsxs(Fragment, { children: [
-                /* @__PURE__ */ jsx(Text16, { type: "secondary", children: translate("In its models") }),
-                listOf(group, group.lists[1].scope, group.lists[1].count)
+      /* @__PURE__ */ jsx(Title9, { level: 5, style: { margin: "0 0 2px" }, children: typesOfGroup[0].module_group_label }),
+      typesOfGroup.map((group) => (
+        // The id is where the map scrolls to.
+        /* @__PURE__ */ jsx("div", { id: `personalization-type-${group.element_type_key}`, children: /* @__PURE__ */ jsx(
+          Collapse,
+          {
+            className: "jm-panel-box",
+            style: { marginBottom: 6 },
+            size: "small",
+            destroyOnHidden: true,
+            activeKey: openGroupKeys.includes(group.element_type_key) ? [group.element_type_key] : [],
+            onChange: (keys) => {
+              const isOpen = (Array.isArray(keys) ? keys : [keys]).length > 0;
+              const otherKeys = openGroupKeys.filter((key) => key !== group.element_type_key);
+              onOpenGroupKeysChange(isOpen ? [...otherKeys, group.element_type_key] : otherKeys);
+            },
+            items: [{
+              key: group.element_type_key,
+              classNames: { header: "jm-panel-header" },
+              label: /* @__PURE__ */ jsxs(Space, { size: 6, children: [
+                /* @__PURE__ */ jsx(Text17, { strong: true, className: "jm-panel-title", children: group.label }),
+                /* @__PURE__ */ jsx(Tag, { children: group.lists.reduce((total, list) => total + list.count, 0) })
+              ] }),
+              // spec: add-personalizations-from-the-console :: Add button on each group
+              extra: group.add_url ? /* @__PURE__ */ jsx(Button, { size: "small", icon: /* @__PURE__ */ jsx(PlusOutlined, {}), onClick: (event) => {
+                event.stopPropagation();
+                navigate(group.add_url);
+              }, children: translate("Add") }) : null,
+              children: group.could_not_be_listed ? /* @__PURE__ */ jsx(Alert, { type: "error", showIcon: true, message: translate("These personalizations could not be listed.") }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+                (group.lists[0].count > 0 || !group.lists[1]?.count) && listOf(group, group.lists[0].scope, group.lists[0].count),
+                group.lists[1] && group.lists[1].count > 0 && /* @__PURE__ */ jsxs(Fragment, { children: [
+                  /* @__PURE__ */ jsx(Text17, { type: "secondary", children: translate("In its models") }),
+                  listOf(group, group.lists[1].scope, group.lists[1].count)
+                ] })
               ] })
-            ] })
-          }]
-        },
-        group.element_type_key
+            }]
+          }
+        ) }, group.element_type_key)
       ))
-    ] }, lane);
+    ] }, moduleGroup);
   }) });
 };
 var CHART_LOOKUP_INTERVAL_MS = 200;
 var CHART_LOOKUP_ATTEMPTS = 50;
 var NODE_TRACE_NUMBER = 1;
-var PersonalizationMapView = ({ choice, title }) => {
+var PersonalizationMapView = ({ choice, title, onOpenType }) => {
   const apiUrl = useApiUrl();
-  const [expandedTypeKeys, setExpandedTypeKeys] = useState([]);
   const [chart, setChart] = useState(null);
   const containerRef = useRef(null);
-  const hasSubject = Boolean(choice.model || choice.module);
+  const openType = useRef(onOpenType);
+  openType.current = onOpenType;
   useEffect(() => {
-    setExpandedTypeKeys([]);
-  }, [choice.model, choice.module]);
-  useEffect(() => {
-    if (!hasSubject) return;
-    const params = { title, expanded: expandedTypeKeys.join(",") };
+    const params = { title };
     if (choice.model) params.model = choice.model;
     else if (choice.module) params.module = choice.module;
     void httpClient.get(`${apiUrl}/veloiq/personalization-console/map`, { params }).then((response) => setChart(response.data)).catch(() => setChart({ html: "", nodes: [] }));
-  }, [apiUrl, hasSubject, choice.model, choice.module, title, expandedTypeKeys]);
+  }, [apiUrl, choice.model, choice.module, title]);
   useEffect(() => {
     if (!chart?.html) return;
     let attempts = 0;
@@ -31007,13 +31338,11 @@ var PersonalizationMapView = ({ choice, title }) => {
         const point = event?.points?.[0];
         if (point?.curveNumber !== NODE_TRACE_NUMBER) return;
         const typeKey = chart.nodes[point.pointNumber]?.element_type_key;
-        if (!typeKey) return;
-        setExpandedTypeKeys((current2) => current2.includes(typeKey) ? current2.filter((key) => key !== typeKey) : [...current2, typeKey]);
+        if (typeKey) openType.current(typeKey);
       });
     }, CHART_LOOKUP_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [chart]);
-  if (!hasSubject) return /* @__PURE__ */ jsx(Empty, { description: translate("Choose a model or a module to see its map.") });
   if (!chart) return /* @__PURE__ */ jsx(Spin, {});
   return /* @__PURE__ */ jsx("div", { ref: containerRef, children: /* @__PURE__ */ jsx(InlinePlotlyHtml, { html: chart.html, scaleToFit: false }) });
 };
@@ -31063,6 +31392,10 @@ var PersonalizationConsolePage = () => {
   const linkedGroup = searchParams.get("group");
   const [openGroupKeys, setOpenGroupKeys] = useState([]);
   const [scopePanelCollapsed, setScopePanelCollapsed] = useRememberedFlag("personalizationConsole.scopePanelCollapsed");
+  const [mapOpen, setMapOpen] = useRememberedFlag("personalizationConsole.mapOpen");
+  useEffect(() => {
+    if (view === "map") setMapOpen(true);
+  }, [view]);
   useEffect(() => {
     if (linkedGroup && !openGroupKeys.includes(linkedGroup)) setOpenGroupKeys([...openGroupKeys, linkedGroup]);
   }, [linkedGroup]);
@@ -31073,7 +31406,7 @@ var PersonalizationConsolePage = () => {
     if (group) next.group = group;
     setSearchParams(next);
   };
-  const { content, failed } = usePersonalizationScope(choice);
+  const { content, failed, reload } = usePersonalizationScope(choice);
   const { content: applicationContent } = usePersonalizationScope({ model: null, module: null });
   const elementsModel = allModels.find((model) => model.resource === PERSONALIZATION_ELEMENTS_RESOURCE_NAME);
   const coverageModel = allModels.find((model) => model.resource === PERSONALIZATION_COVERAGE_RESOURCE_NAME);
@@ -31083,6 +31416,10 @@ var PersonalizationConsolePage = () => {
   const scopeTitle = choice.model ? labelOfModel(choice.model, allModels) : chosenModule?.label ?? translate("Whole application");
   const badges = content.badges.filter((badge) => badge.model === choice.model);
   const isWholeApplication = !choice.model && !choice.module;
+  const openListOfType = (elementTypeKey) => {
+    setOpenGroupKeys((current2) => current2.includes(elementTypeKey) ? current2 : [...current2, elementTypeKey]);
+    window.requestAnimationFrame(() => document.getElementById(`personalization-type-${elementTypeKey}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
   const scopePanel = /* @__PURE__ */ jsx(
     CollapsibleSidePanel,
     {
@@ -31100,7 +31437,7 @@ var PersonalizationConsolePage = () => {
           modules: content.modules,
           allModels,
           choice,
-          onChoose: (nextChoice) => show(view === "coverage" ? "explore" : view, nextChoice)
+          onChoose: (nextChoice) => show("explore", nextChoice)
         }
       )
     }
@@ -31114,6 +31451,39 @@ var PersonalizationConsolePage = () => {
         isWholeApplication && content.is_administrator && // spec: register-veloiq-personalization-element-types :: Platform settings
         /* @__PURE__ */ jsx(Button, { size: "small", icon: /* @__PURE__ */ jsx(SettingOutlined, {}), onClick: () => navigate("/system-config"), children: translate("System Configuration") })
       ] }),
+      content.is_administrator && /* @__PURE__ */ jsx(
+        DescribeWhatYouWantPanel,
+        {
+          modelName: choice.model,
+          moduleName: chosenModule?.name ?? null,
+          onElementsChanged: () => void reload()
+        }
+      ),
+      !isWholeApplication && /* @__PURE__ */ jsx(
+        Collapse,
+        {
+          size: "small",
+          className: "jm-panel-box",
+          style: { marginBottom: 6 },
+          destroyOnHidden: true,
+          activeKey: mapOpen ? ["map"] : [],
+          onChange: (keys) => setMapOpen((Array.isArray(keys) ? keys : [keys]).length > 0),
+          items: [{
+            key: "map",
+            classNames: { header: "jm-panel-header" },
+            label: /* @__PURE__ */ jsx("span", { className: "jm-panel-title", children: translate("Map") }),
+            children: /* @__PURE__ */ jsx(
+              PersonalizationMapView,
+              {
+                choice,
+                title: scopeTitle,
+                onOpenType: openListOfType
+              },
+              `${choice.model}|${choice.module}`
+            )
+          }]
+        }
+      ),
       /* @__PURE__ */ jsx(
         PersonalizationElementGroups,
         {
@@ -31146,7 +31516,7 @@ var PersonalizationConsolePage = () => {
       {
         size: "small",
         destroyOnHidden: true,
-        activeKey: view,
+        activeKey: view === "map" ? "explore" : view,
         onChange: (nextView) => show(nextView, choice),
         items: [
           { key: "explore", label: translate("Explore"), children: explore },
@@ -31162,14 +31532,6 @@ var PersonalizationConsolePage = () => {
                 onOpenElements: (model, elementTypeKey) => show("explore", { model, module: null }, elementTypeKey)
               }
             )
-          },
-          {
-            key: "map",
-            label: translate("Map"),
-            children: /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "stretch", height: "calc(100vh - 160px)" }, children: [
-              scopePanel,
-              /* @__PURE__ */ jsx("div", { style: { flex: 1, minWidth: 0, overflow: "auto" }, children: /* @__PURE__ */ jsx(PersonalizationMapView, { choice, title: scopeTitle }) })
-            ] })
           }
         ]
       }
@@ -31177,6 +31539,6 @@ var PersonalizationConsolePage = () => {
   ] }) });
 };
 
-export { ACCESS_ACTIONS, API_URL2 as API_URL, AdvancedFilterBuilder, AllModelsProvider, AppBannerHost, AuthenticatedImage, BANNER_EDGE_MARGIN, BANNER_STACK_GAP, BOTTOM_OVERLAY_ATTR, BannerHost, CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD, COLLAPSED_SPINE_WIDTH, COMPACT_GROUP_PADDING, CarouselPositionBadge, CategoricalCardBody, CollapsedSpine, CollapsibleBanner, CollapsibleSidePanel, ColorModeContext, ColorModeContextProvider, ColumnFilterValuesEditor, CommandCenterPortal, ConnectionTestButton, CustomSider, DEFAULT_CONTENT_SELECTOR, DEFAULT_HEADER_SELECTOR, DashboardPage, DataDetailSlider, DynamicCreate, DynamicEdit, DynamicList, DynamicShow, ExecutableHtml, FieldSequenceEditor, FrameworkUiFeaturesOverride, GlobalSearch, HelpButton, HelpContext, HelpDrawer, HierarchyView, HorizontalMenu, IN_PAGE_ROWS_RESOURCE_PREFIX, InlinePlotlyHtml, LandingRedirect, LayoutWrapper, LicenseGate, LoginPage, ModelBanner, ModelHeading, MultiPaneLayout, MultiSortControl, NON_MODEL_DATA_RESOURCE_ROUTE_PARAMETER, NavConfigContext, NoAccessResult, NonModelDataResourcePages, OperationImportCard, OperationTestButton, OperationTestWindow, PORTAL_REQUEST_HEADER, PaneNavigationContext, PersonalizationConsolePage, PinnedRecordsPanel, PrimaryCarouselLayout, PrimaryShowContext, REFINE_TO_ACTION, RecentActivityPanel, ReferenceField, ResourceAccessGate, ResourceContext, SampleRowsTable, SectionBar, SectionsGrid, ShowFooterButtons, SingleItemCarousel, StandardList, StandardShow, TemporaryPageLayoutControls, TonedPage, TotalsDetailsCard, VIEW_TYPE_CATALOG, VeloIQPortalApp, ViewConfigurationToggleButton, ViewsGrid, accessControlProvider, anchorGroupStyle, anchorKey, applyTemporaryPageSetup, authProvider, authSystemModels, authenticatedFetch, bannerIcon, bannerMoves, bannersUrl, buildCategoricalBreakdown, buildColumnFilterOptions, buildListFilterParams, buildServerFiltersFromRules, buildShowTabFormOptions, buildViewTypeLabels, callFromFormValues, clearAccess, clearTemporaryPageSetup, clipToViewport, connectionTestResultFromRegistry, createInPageRowsStore, createRegistryOperationInterfaceClient, discoveredFromRegistryOperation, evaluateAccess, fetchAllListRows, fillFormFromOperation, filterMenuItemsByAccess, generateResources, getAccessSnapshot, getActiveLocale, getAllViewTypes, getListViewFields, getModelTone, getNavEntry, getSelectableViewTypes, getViewTypeCapabilitiesForPage, getViewTypeLabel, getViewTypesForContext, groupBannersByAnchor, guessIcon, helpSystemModels, httpClient, isCurrentPosition, isModuleLicensedIn, isModuleWriteAllowedIn, isViewTypeApplicable, jsonTextValue, matchesColumnFilterValue, mergeUiModelSchemas, moduleKeyForName, normalizeToneKey, operationParameters, orderAfterMove, orderAfterSelection, pageContextFromPath, percentSize, portalSiteOfRequests, readAccessToken, refreshAccess, registerPageTemplateProvider, registerPrimaryCarouselFooter, registerResourceRowActions, registryOperationFromDiscovered, removeInPageRowsStore, renderRelationBlock, resetFrameworkUiFeatures, resolveFallbackLandingPath, resolveIcon, resolveNavKey, resolveRelativeDate, resolveViewTypeToken, setColorSchemas, setPortalRequestContext, setSignInStorageNamespace, signInStorageKeys, signedOutVisitorsAllowed, siteScopedStorageKey, sortItemsByNavConfig, testRegistryConnection, useAccess, useAccessQueryInvalidation, useAllModels, useAuthenticatedFileUrl, useBeforeEditSave, useBottomOverlayInset, useCategoricalCardTone, useContentRect, useDataDetailLevel, useFrameworkUiFeatures, useInPageRowsStore, useKeyboardShortcuts, useLayoutMenuItems, useLicensePool, useMetadataModal, useNavConfig, useNavModules, usePageTone, usePaneNavigation, usePortalPublicSettings, useRecordSearch, useRefineResourcesIncludingNavigationPages, useRefineResourcesIncludingNonModelData, useRememberedFlag, useSetHelpPageKey, useShowActionsPreferences, useShowEditableForm, useStandardEditTabs, useStandardShowTabs, valuesFromOperation };
+export { ACCESS_ACTIONS, API_URL2 as API_URL, AdvancedFilterBuilder, AllModelsProvider, AppBannerHost, AuthenticatedImage, BANNER_EDGE_MARGIN, BANNER_STACK_GAP, BOTTOM_OVERLAY_ATTR, BannerHost, CATEGORICAL_BREAKDOWN_DISTINCT_THRESHOLD, COLLAPSED_SPINE_WIDTH, COMPACT_GROUP_PADDING, CarouselPositionBadge, CategoricalCardBody, CollapsedSpine, CollapsibleBanner, CollapsibleSidePanel, ColorModeContext, ColorModeContextProvider, ColumnFilterValuesEditor, CommandCenterPortal, ConnectionTestButton, CustomSider, DEFAULT_CONTENT_SELECTOR, DEFAULT_HEADER_SELECTOR, DashboardPage, DataDetailSlider, DynamicCreate, DynamicEdit, DynamicList, DynamicShow, ExecutableHtml, FieldSequenceEditor, FrameworkUiFeaturesOverride, GlobalSearch, HelpButton, HelpContext, HelpDrawer, HierarchyView, HorizontalMenu, IN_PAGE_ROWS_RESOURCE_PREFIX, InlinePlotlyHtml, LandingRedirect, LayoutWrapper, LicenseGate, LoginPage, ModelBanner, ModelHeading, MultiPaneLayout, MultiSortControl, NON_MODEL_DATA_RESOURCE_ROUTE_PARAMETER, NavConfigContext, NoAccessResult, NonModelDataResourcePages, OperationImportCard, OperationTestButton, OperationTestWindow, PORTAL_REQUEST_HEADER, PaneNavigationContext, PersonalizationConsolePage, PinnedRecordsPanel, PrimaryCarouselLayout, PrimaryShowContext, REFINE_TO_ACTION, RecentActivityPanel, ReferenceField, ResourceAccessGate, ResourceContext, SampleRowsTable, SectionBar, SectionsGrid, ShowFooterButtons, SingleItemCarousel, StandardList, StandardShow, TemporaryPageLayoutControls, TonedPage, TotalsDetailsCard, VIEW_TYPE_CATALOG, VeloIQPortalApp, ViewConfigurationToggleButton, ViewsGrid, accessControlProvider, anchorGroupStyle, anchorKey, applyTemporaryPageSetup, authProvider, authSystemModels, authenticatedFetch, bannerIcon, bannerMoves, bannersUrl, buildCategoricalBreakdown, buildColumnFilterOptions, buildListFilterParams, buildServerFiltersFromRules, buildShowTabFormOptions, buildViewTypeLabels, callFromFormValues, clearAccess, clearTemporaryPageSetup, clipToViewport, connectionTestResultFromRegistry, createInPageRowsStore, createRegistryOperationInterfaceClient, discoveredFromRegistryOperation, evaluateAccess, fetchAllListRows, fillFormFromOperation, filterMenuItemsByAccess, generateResources, getAccessSnapshot, getActiveLocale, getAllViewTypes, getListViewFields, getModelTone, getNavEntry, getSelectableViewTypes, getViewTypeCapabilitiesForPage, getViewTypeLabel, getViewTypesForContext, groupBannersByAnchor, guessIcon, helpSystemModels, httpClient, isCurrentPosition, isModuleLicensedIn, isModuleWriteAllowedIn, isViewTypeApplicable, jsonTextValue, matchesColumnFilterValue, mergeUiModelSchemas, moduleKeyForName, normalizeToneKey, operationParameters, orderAfterMove, orderAfterSelection, pageContextFromPath, percentSize, portalSiteOfRequests, readAccessToken, refreshAccess, registerPageTemplateProvider, registerPrimaryCarouselFooter, registerResourceRowActions, registryOperationFromDiscovered, removeInPageRowsStore, renderRelationBlock, resetFrameworkUiFeatures, resolveFallbackLandingPath, resolveIcon, resolveNavKey, resolveRelativeDate, resolveViewTypeToken, setColorSchemas, setPortalRequestContext, setSignInStorageNamespace, signInStorageKeys, signedOutVisitorsAllowed, siteScopedStorageKey, sortItemsByNavConfig, testRegistryConnection, useAccess, useAccessQueryInvalidation, useAllModels, useAuthenticatedFileUrl, useBeforeEditSave, useBottomOverlayInset, useCategoricalCardTone, useContentRect, useDataDetailLevel, useFrameworkUiFeatures, useInPageRowsStore, useKeyboardShortcuts, useLayoutMenuItems, useLicensePool, useMetadataModal, useNavConfig, useNavModules, usePageTone, usePaneNavigation, usePersonalizationDraft, usePortalPublicSettings, useRecordSearch, useRefineResourcesIncludingNavigationPages, useRefineResourcesIncludingNonModelData, useRememberedFlag, useSetHelpPageKey, useShowActionsPreferences, useShowEditableForm, useStandardEditTabs, useStandardShowTabs, valuesFromOperation };
 //# sourceMappingURL=index.mjs.map
 //# sourceMappingURL=index.mjs.map

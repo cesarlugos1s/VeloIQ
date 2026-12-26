@@ -2,6 +2,9 @@
 
 ## unreleased
 
+- show-the-personalization-map-in-the-explore-view (2026-12-26): modified features/group-personalization-element-types-by-module-group, features/map-personalizations-of-a-model-or-module
+- group-personalization-element-types-by-module-group (2026-12-26): added features/group-personalization-element-types-by-module-group; modified features/explore-personalizations-by-model-module-and-application, features/map-personalizations-of-a-model-or-module
+- describe-a-personalization-in-the-personalization-console (2026-12-26): added features/describe-a-personalization-in-the-personalization-console; modified capabilities/personalization-console
 - show-each-module-once-and-in-the-language-of-the-screen (2026-12-26): modified features/explore-personalizations-by-model-module-and-application
 - remove-the-element-panel-from-the-explore-view (2026-12-26): modified features/explore-personalizations-by-model-module-and-application
 - collect-only-the-element-type-a-list-asks-for (2026-12-26): modified features/list-personalization-elements-by-access-and-licence

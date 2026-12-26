@@ -269,6 +269,7 @@ def create_veloiq_app(
         from veloiq_framework.auth import models as _auth_models  # noqa: F401
         from veloiq_framework.help import models as _help_models  # noqa: F401
         from veloiq_framework.access import models as _access_models  # noqa: F401
+        from veloiq_framework.personalization_console import personalization_plan_models as _plan_models  # noqa: F401
         from veloiq_framework.shared_connection_registry import connection_registry_models as _registry_models  # noqa: F401
         _create_tables_safe(engine)
         _sync_schema(engine)
@@ -703,6 +704,8 @@ def _register_core_endpoints(app: FastAPI, engine, cfg: VeloIQConfig, *, extensi
     # Personalization Console: its scope and map endpoints, and its two read-only lists.
     from veloiq_framework.personalization_console.personalization_console_api_router import router as _personalization_console_router
     core_api.include_router(_personalization_console_router)
+    from veloiq_framework.personalization_console.personalization_plan_api_router import router as _personalization_plan_router
+    core_api.include_router(_personalization_plan_router)
     from veloiq_framework.personalization_console.personalization_console_non_model_data_resources import (
         build_personalization_console_non_model_data_resources,
     )

@@ -133,9 +133,10 @@ def build_personalization_console_non_model_data_resources() -> list[NonModelDat
             fields=[
                 NonModelDataField(key="element_row_key", label="Key", show_in_list=False),
                 NonModelDataField(key="name", label="Name"),
-                NonModelDataField(key="element_type", label="Type"),
+                # spec: group-personalization-element-types-by-module-group :: Only what differs in the lists
+                NonModelDataField(key="element_type", label="Type", show_in_list=False),
                 NonModelDataField(key="element_type_key", label="Type key", show_in_list=False),
-                NonModelDataField(key="lane", label="Lane"),
+                NonModelDataField(key="lane", label="Lane", show_in_list=False),
                 NonModelDataField(key="models", label="Models", multiple=True),
                 NonModelDataField(key="modules", label="Modules", multiple=True),
                 NonModelDataField(key="type_scopes", label="Scopes", multiple=True, show_in_list=False),

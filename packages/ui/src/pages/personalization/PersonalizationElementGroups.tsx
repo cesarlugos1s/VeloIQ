@@ -1,4 +1,4 @@
-/** The console's centre: the groups of the chosen scope by lane, each listing its elements when open. */
+/** The console's centre: the groups of the chosen scope by module group, each listing its elements when open. */
 import React, { useMemo } from "react";
 import { Alert, Button, Collapse, Empty, Space, Tag, Typography } from "antd";
 import { EditOutlined, ExportOutlined, PlusOutlined } from "@ant-design/icons";
@@ -63,12 +63,13 @@ const PersonalizationElementList: React.FC<{
     );
 };
 
-// spec: explore-personalizations-by-model-module-and-application :: Groups by lane and type
+// spec: explore-personalizations-by-model-module-and-application :: Groups by module group and type
+// spec: group-personalization-element-types-by-module-group :: Grouped by module group
 export const PersonalizationElementGroups: React.FC<GroupsProps> = ({
     groups, elementsModel, allModels, openGroupKeys, onOpenGroupKeysChange,
 }) => {
     const navigate = useNavigate();
-    const lanes = Array.from(new Set(groups.map((group) => group.lane)));
+    const moduleGroups = Array.from(new Set(groups.map((group) => group.module_group)));
     const listOf = (group: PersonalizationGroup, scope: string, count: number) => {
         if (!count) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
         const listKey = `${group.element_type_key}|${scope}`;
@@ -76,18 +77,19 @@ export const PersonalizationElementGroups: React.FC<GroupsProps> = ({
     };
     return (
         <>
-            {lanes.map((lane) => {
-                const laneGroups = groups.filter((group) => group.lane === lane);
+            {moduleGroups.map((moduleGroup) => {
+                const typesOfGroup = groups.filter((group) => group.module_group === moduleGroup);
                 return (
-                    <section key={lane} style={{ marginBottom: 6 }}>
-                        <Title level={5} style={{ margin: "0 0 2px" }}>{laneGroups[0].lane_label}</Title>
+                    <section key={moduleGroup} style={{ marginBottom: 6 }}>
+                        <Title level={5} style={{ margin: "0 0 2px" }}>{typesOfGroup[0].module_group_label}</Title>
                         {/* Each type is its own card, in the page's color scheme, like the sections of the configuration consoles. */}
                         {
                             // spec: explore-personalizations-by-model-module-and-application :: Group cards in the color scheme
                         }
-                        {laneGroups.map((group) => (
+                        {typesOfGroup.map((group) => (
+                            // The id is where the map scrolls to.
+                            <div key={group.element_type_key} id={`personalization-type-${group.element_type_key}`}>
                             <Collapse
-                                key={group.element_type_key}
                                 className="jm-panel-box"
                                 style={{ marginBottom: 6 }}
                                 size="small"
@@ -136,6 +138,7 @@ export const PersonalizationElementGroups: React.FC<GroupsProps> = ({
                                 ),
                                 }]}
                             />
+                            </div>
                         ))}
                     </section>
                 );

@@ -29,6 +29,8 @@ export interface PersonalizationGroup {
     label: string;
     lane: string;
     lane_label: string;
+    module_group: string;
+    module_group_label: string;
     add_url: string | null;
     could_not_be_listed: boolean;
     lists: PersonalizationGroupList[];
@@ -79,7 +81,7 @@ export function usePersonalizationScope(choice: PersonalizationScopeChoice) {
         }
     }, [apiUrl, choice.model, choice.module]);
     useEffect(() => { void reload(); }, [reload]);
-    return { content, failed };
+    return { content, failed, reload };
 }
 
 /** Open a page of the application in a new tab, so the console keeps its place. */

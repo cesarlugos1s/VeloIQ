@@ -17,7 +17,7 @@ origin:
   - administrator-manages-veloiq-personalizations
 implemented-by:
   functions:
-  - backend/veloiq_framework/personalization_console/veloiq_personalization_element_providers.py::VELOIQ_PERSONALIZATION_ELEMENT_PROVIDERS
+  - backend/veloiq_framework/personalization_console/veloiq_personalization_element_providers.py::PAGES_AND_NAVIGATION_GROUP
   - backend/veloiq_framework/personalization_console/veloiq_personalization_element_providers.py::_list_role_access_policies
   components:
   - packages/ui/src/pages/personalization/PersonalizationConsolePage.tsx::explore

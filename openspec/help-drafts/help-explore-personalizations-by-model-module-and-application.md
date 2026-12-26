@@ -4,12 +4,13 @@ source-element: features/explore-personalizations-by-model-module-and-applicatio
 status: draft
 screenshots: []
 ---
+
 # Explore personalizations
 
 The Explore view of the Personalization Console shows what was personalized without code.
 
 1. Choose a model, a module or **Whole application** in the left panel.
-2. Open a type in the centre to see its list. The number next to each type says how many there are. Types are grouped under Behaviour, User Interface, Answers and data, and Access.
+2. Open a type in the centre to see its list. The number next to each type says how many there are. Types are grouped by the module group of the package that provides them.
 3. Click a row to open it in a new tab.
 
 For a module you see what is attached to the module itself and, under **In its models**, what is attached to its models. Entries that name a model or module that no longer exists appear under **Needs attention** of the whole application.

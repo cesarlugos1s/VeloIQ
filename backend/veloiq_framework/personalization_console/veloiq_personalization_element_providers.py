@@ -263,35 +263,48 @@ def _portal_creation_url(model_name: Optional[str], module_name: Optional[str]) 
 
 # spec: register-veloiq-personalization-element-types :: VeloIQ types
 # spec: register-veloiq-personalization-element-types :: Types without an in-application creation page
+# VeloIQ's own types need no licence, so they are grouped by what they are for.
+# spec: group-personalization-element-types-by-module-group :: Grouped by module group
+PAGES_AND_NAVIGATION_GROUP = "Pages and Navigation"
+DATA_AND_ACCESS_GROUP = "Data and Access"
+
 VELOIQ_PERSONALIZATION_ELEMENT_PROVIDERS: tuple[PersonalizationElementProvider, ...] = (
     PersonalizationElementProvider(
         "veloiq_dashboard_cells", "Dashboard cells", PersonalizationLane.USER_INTERFACE, _list_dashboard_cells,
         build_creation_url=lambda model_name, module_name: _with_query("/dashboard", model=model_name, module=module_name),
+        module_group=PAGES_AND_NAVIGATION_GROUP,
     ),
     PersonalizationElementProvider(
         "veloiq_global_search_entries", "Global search", PersonalizationLane.USER_INTERFACE,
         _list_global_search_entries,
+        module_group=PAGES_AND_NAVIGATION_GROUP,
     ),
     PersonalizationElementProvider(
         "veloiq_saved_views", "Saved views", PersonalizationLane.USER_INTERFACE, _list_saved_views,
         build_creation_url=lambda model_name, module_name: f"/{model_name}" if model_name else None,
+        module_group=PAGES_AND_NAVIGATION_GROUP,
     ),
     PersonalizationElementProvider(
         "veloiq_named_queries", "Named queries", PersonalizationLane.ANSWERS_AND_DATA, _list_named_queries,
+        module_group=DATA_AND_ACCESS_GROUP,
     ),
     PersonalizationElementProvider(
         "veloiq_banners", "Banners", PersonalizationLane.USER_INTERFACE, _list_banners,
+        module_group=PAGES_AND_NAVIGATION_GROUP,
     ),
     PersonalizationElementProvider(
         "veloiq_help_pages", "Help pages", PersonalizationLane.USER_INTERFACE, _list_help_pages,
         build_creation_url=_help_page_creation_url,
+        module_group=PAGES_AND_NAVIGATION_GROUP,
     ),
     PersonalizationElementProvider(
         "veloiq_role_access_policies", "Role access policies", PersonalizationLane.ACCESS, _list_role_access_policies,
         build_creation_url=_role_access_policy_creation_url, administrators_only=True,
+        module_group=DATA_AND_ACCESS_GROUP,
     ),
     PersonalizationElementProvider(
         "veloiq_portals", "Portals", PersonalizationLane.USER_INTERFACE, _list_portals,
         build_creation_url=_portal_creation_url, administrators_only=True,
+        module_group=PAGES_AND_NAVIGATION_GROUP,
     ),
 )

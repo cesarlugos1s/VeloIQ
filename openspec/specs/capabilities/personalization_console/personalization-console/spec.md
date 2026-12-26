@@ -3,13 +3,16 @@ name: personalization-console
 type: capability
 created: '2026-12-25'
 created-in-version: unreleased
-last-changed: '2026-12-25'
+last-changed: '2026-12-26'
 last-changed-in-version: unreleased
 origin:
   changes:
   - add-personalization-console
-  epics: []
-  stories: []
+  - describe-a-personalization-in-the-personalization-console
+  epics:
+  - administrators-personalize-by-describing-it
+  stories:
+  - administrator-describes-a-personalization
 implemented-by:
   components:
   - packages/ui/src/pages/personalization/PersonalizationConsolePage.tsx::PersonalizationConsolePage
@@ -36,7 +39,7 @@ UI sample with example data; the text above decides:
 - **THEN** the page opens and offers no control that adds or changes a Personalization Element
 
 ### Requirement: No own change of personalizations
-The Personalization Console SHALL only list Personalization Elements and navigate to them. Creating, changing, copying and deleting a Personalization Element SHALL stay in the configuration page of its Personalization Element Type.
+The Personalization Console SHALL list Personalization Elements and navigate to them. Creating, editing, copying and deleting a Personalization Element SHALL stay in the configuration page of its Personalization Element Type. The console SHALL store or delete an element itself only in an import, a restore or the roll back of a plan that the administrator confirms, with the validation and permissions of that page.
 
 #### Scenario: Deleting a Personalization Element
 - **WHEN** an administrator wants to delete a Personalization Element

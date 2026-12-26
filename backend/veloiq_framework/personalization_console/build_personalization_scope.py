@@ -32,6 +32,9 @@ def translated_module_name(module_name: str) -> str:
     """Return a module folder's name as the application menu shows it, translated."""
     return _(module_name.replace("_", " ").title())
 
+#: Group of a type whose package declares none (a package older than the grouping).
+UNDECLARED_MODULE_GROUP = "Other"
+
 
 # spec: explore-personalizations-by-model-module-and-application :: One entry per module name
 def readable_modules_and_models(access: PersonalizationReadAccess) -> list[dict]:
@@ -61,7 +64,7 @@ def _count_elements(element_type: ReadablePersonalizationElementType, wanted_sco
     return sum(wanted_scope in scopes_of_element(element_type, element) for element in element_type.elements)
 
 
-# spec: explore-personalizations-by-model-module-and-application :: Groups by lane and type
+# spec: explore-personalizations-by-model-module-and-application :: Groups by module group and type
 # spec: add-personalizations-from-the-console :: Preselected model or module
 def build_personalization_scope(context: PersonalizationListingContext, model_name: Optional[str] = None,
                                 module_key: Optional[str] = None) -> dict:
@@ -84,6 +87,8 @@ def build_personalization_scope(context: PersonalizationListingContext, model_na
             "label": _(provider.label),
             "lane": provider.lane,
             "lane_label": _(PERSONALIZATION_LANE_LABELS[provider.lane]),
+            "module_group": provider.module_group or UNDECLARED_MODULE_GROUP,
+            "module_group_label": _(provider.module_group or UNDECLARED_MODULE_GROUP),
             "add_url": add_url,
             "could_not_be_listed": element_type.could_not_be_listed,
             "lists": [
@@ -97,8 +102,9 @@ def build_personalization_scope(context: PersonalizationListingContext, model_na
             if removed_count:
                 needs_attention_groups.append(
                     {**group, "add_url": None, "lists": [{"scope": NEEDS_ATTENTION_SCOPE, "count": removed_count}]})
-    lane_order = list(PERSONALIZATION_LANE_LABELS)
-    groups.sort(key=lambda group: lane_order.index(group["lane"]))
+    # Types of one module group stay together, the groups in the order their first type is registered.
+    group_order = list(dict.fromkeys(group["module_group"] for group in groups))
+    groups.sort(key=lambda group: group_order.index(group["module_group"]))
     return {
         "is_administrator": access.is_administrator,
         "modules": readable_modules_and_models(access),

@@ -4,13 +4,15 @@ source-element: features/map-personalizations-of-a-model-or-module
 status: draft
 screenshots: []
 ---
+
 # Personalization map
 
-The Map view draws the chosen model or module in the centre. What shapes its behaviour, data and access is on the left, and what shapes its User Interface is on the right.
+In the Explore view, open the **Map** section above the module groups to see how the chosen model or module is shaped. It is not shown for the whole application.
 
-- Click a type to show or hide its elements.
-- Click an element to open it in a new tab.
-- When a type has many elements, **Show all** lists them in Explore.
+- What shapes behaviour, data and access is on the left; what shapes the User Interface is on the right.
+- Next to the centre are the module groups, and beyond them their element types, each with its count.
+- Click an element type to open its list below.
+- Types with no element are not drawn. The section stays open or folded as you left it.
 
 ## Actions
 

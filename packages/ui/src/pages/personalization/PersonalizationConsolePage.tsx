@@ -6,11 +6,12 @@
  * The view, the chosen model or module and the opened group are in the URL, so links can point to them.
  */
 import React, { useEffect, useState } from "react";
-import { Alert, Button, Space, Spin, Tabs, Tag, theme, Typography } from "antd";
+import { Alert, Button, Collapse, Space, Spin, Tabs, Tag, theme, Typography } from "antd";
 import { SettingOutlined } from "@ant-design/icons";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAllModelsIncludingNonModelData } from "../../contexts/AllModelsContext";
 import { CollapsibleSidePanel, TonedPage, useRememberedFlag } from "../../components/PageStyling";
+import { DescribeWhatYouWantPanel } from "./DescribeWhatYouWantPanel";
 import { PersonalizationCoverageView } from "./PersonalizationCoverageView";
 import { PersonalizationElementGroups } from "./PersonalizationElementGroups";
 import { PersonalizationMapView } from "./PersonalizationMapView";
@@ -38,6 +39,11 @@ export const PersonalizationConsolePage: React.FC = () => {
     const [openGroupKeys, setOpenGroupKeys] = useState<string[]>([]);
     const [scopePanelCollapsed, setScopePanelCollapsed] = useRememberedFlag("personalizationConsole.scopePanelCollapsed");
 
+    // spec: map-personalizations-of-a-model-or-module :: Map section of the Explore view
+    const [mapOpen, setMapOpen] = useRememberedFlag("personalizationConsole.mapOpen");
+    // A link to the former Map view opens the section that replaced it.
+    useEffect(() => { if (view === "map") setMapOpen(true); }, [view]);
+
     useEffect(() => {
         if (linkedGroup && !openGroupKeys.includes(linkedGroup)) setOpenGroupKeys([...openGroupKeys, linkedGroup]);
     }, [linkedGroup]);
@@ -50,7 +56,7 @@ export const PersonalizationConsolePage: React.FC = () => {
         setSearchParams(next);
     };
 
-    const { content, failed } = usePersonalizationScope(choice);
+    const { content, failed, reload } = usePersonalizationScope(choice);
     // Coverage adds from the whole application's knowledge of what the user may add.
     const { content: applicationContent } = usePersonalizationScope({ model: null, module: null });
     const elementsModel = allModels.find((model) => model.resource === PERSONALIZATION_ELEMENTS_RESOURCE_NAME);
@@ -67,12 +73,19 @@ export const PersonalizationConsolePage: React.FC = () => {
     const badges = content.badges.filter((badge) => badge.model === choice.model);
     const isWholeApplication = !choice.model && !choice.module;
 
+    /** Opens the list of an element type clicked on the map and brings it into view. */
+    const openListOfType = (elementTypeKey: string) => {
+        setOpenGroupKeys((current) => (current.includes(elementTypeKey) ? current : [...current, elementTypeKey]));
+        window.requestAnimationFrame(() => document.getElementById(`personalization-type-${elementTypeKey}`)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    };
+
     const scopePanel = (
         <CollapsibleSidePanel title={translate("Models and modules")} side="left" token={token} width={240}
             resizable widthStorageKey="personalizationConsole.scopePanelWidth"
             collapsed={scopePanelCollapsed} onCollapsedChange={setScopePanelCollapsed}>
             <PersonalizationScopePanel modules={content.modules} allModels={allModels} choice={choice}
-                onChoose={(nextChoice) => show(view === "coverage" ? "explore" : view, nextChoice)} />
+                onChoose={(nextChoice) => show("explore", nextChoice)} />
         </CollapsibleSidePanel>
     );
 
@@ -90,6 +103,21 @@ export const PersonalizationConsolePage: React.FC = () => {
                         </Button>
                     )}
                 </Space>
+                {content.is_administrator && (
+                    <DescribeWhatYouWantPanel modelName={choice.model} moduleName={chosenModule?.name ?? null}
+                        onElementsChanged={() => void reload()} />
+                )}
+                {!isWholeApplication && (
+                    <Collapse size="small" className="jm-panel-box" style={{ marginBottom: 6 }} destroyOnHidden
+                        activeKey={mapOpen ? ["map"] : []}
+                        onChange={(keys) => setMapOpen((Array.isArray(keys) ? keys : [keys]).length > 0)}
+                        items={[{
+                            key: "map", classNames: { header: "jm-panel-header" },
+                            label: <span className="jm-panel-title">{translate("Map")}</span>,
+                            children: <PersonalizationMapView key={`${choice.model}|${choice.module}`} choice={choice}
+                                title={scopeTitle} onOpenType={openListOfType} />,
+                        }]} />
+                )}
                 <PersonalizationElementGroups groups={content.groups} elementsModel={elementsModel} allModels={allModels}
                     openGroupKeys={openGroupKeys} onOpenGroupKeysChange={setOpenGroupKeys} />
                 {content.needs_attention_groups.length > 0 && (
@@ -110,7 +138,7 @@ export const PersonalizationConsolePage: React.FC = () => {
                 <Tabs
                     size="small"
                     destroyOnHidden
-                    activeKey={view}
+                    activeKey={view === "map" ? "explore" : view}
                     onChange={(nextView) => show(nextView, choice)}
                     items={[
                         { key: "explore", label: translate("Explore"), children: explore },
@@ -120,17 +148,6 @@ export const PersonalizationConsolePage: React.FC = () => {
                                 <PersonalizationCoverageView coverageModel={coverageModel} allModels={allModels}
                                     groups={applicationContent?.groups ?? []}
                                     onOpenElements={(model, elementTypeKey) => show("explore", { model, module: null }, elementTypeKey)} />
-                            ),
-                        },
-                        {
-                            key: "map", label: translate("Map"),
-                            children: (
-                                <div style={{ display: "flex", alignItems: "stretch", height: "calc(100vh - 160px)" }}>
-                                    {scopePanel}
-                                    <div style={{ flex: 1, minWidth: 0, overflow: "auto" }}>
-                                        <PersonalizationMapView choice={choice} title={scopeTitle} />
-                                    </div>
-                                </div>
                             ),
                         },
                     ]}

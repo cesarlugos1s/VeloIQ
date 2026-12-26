@@ -3171,3 +3171,159 @@ msgstr "Cobertura"
 
 msgid "Resize"
 msgstr "Cambiar tamaño"
+
+msgid "The plan was not found."
+msgstr "No se encontró el plan."
+
+msgid "A language model is required."
+msgstr "Se necesita un modelo de lenguaje."
+
+msgid "The language model did not answer."
+msgstr "El modelo de lenguaje no respondió."
+
+msgid "The element is already saved."
+msgstr "El elemento ya está guardado."
+
+msgid "The item cannot be drafted."
+msgstr "No se puede preparar el borrador de este elemento."
+
+msgid "The elements this one needs are not saved yet."
+msgstr "Los elementos que este necesita aún no están guardados."
+
+msgid "The draft could not be made."
+msgstr "No se pudo preparar el borrador."
+
+msgid "The draft names something the application does not have."
+msgstr "El borrador menciona algo que la aplicación no tiene."
+
+msgid "The saved element was not found."
+msgstr "No se encontró el elemento guardado."
+
+msgid "Its element type is not available."
+msgstr "Su tipo de elemento no está disponible."
+
+msgid "It no longer exists."
+msgstr "Ya no existe."
+
+msgid "It was changed after it was saved."
+msgstr "Se cambió después de guardarse."
+
+msgid "It is used by: "
+msgstr "Lo utiliza: "
+
+msgid "It could not be deleted."
+msgstr "No se pudo eliminar."
+
+msgid "Administrator access is required."
+msgstr "Se requiere acceso de administrador."
+
+msgid "Describe what you want."
+msgstr "Describa lo que desea."
+
+msgid "Describe what you want"
+msgstr "Describa lo que desea"
+
+msgid "The request could not be completed."
+msgstr "No se pudo completar la solicitud."
+
+msgid "Saved"
+msgstr "Guardado"
+
+msgid "Removed"
+msgstr "Quitado"
+
+msgid "Needs correction"
+msgstr "Requiere corrección"
+
+msgid "Waiting"
+msgstr "En espera"
+
+msgid "Draft ready"
+msgstr "Borrador listo"
+
+msgid "Proposed"
+msgstr "Propuesto"
+
+msgid "Deleted"
+msgstr "Eliminado"
+
+msgid "Will be deleted"
+msgstr "Se eliminará"
+
+msgid "Incomplete plan"
+msgstr "Plan incompleto"
+
+msgid "Open the Personalization Console to continue, keep or roll back the plan."
+msgstr "Abra la Consola de personalización para continuar, conservar o revertir el plan."
+
+msgid "The changes made to the plan are lost."
+msgstr "Los cambios hechos al plan se perderán."
+
+msgid "Roll back this plan?"
+msgstr "¿Revertir este plan?"
+
+msgid "Roll back"
+msgstr "Revertir"
+
+msgid "Some elements were left."
+msgstr "Algunos elementos se conservaron."
+
+msgid "Propose again"
+msgstr "Proponer de nuevo"
+
+msgid "Propose"
+msgstr "Proponer"
+
+msgid "has no effect from this plan without"
+msgstr "no tiene efecto en este plan sin"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Keep as it is"
+msgstr "Dejar como está"
+
+msgid "Needed but cannot be drafted yet:"
+msgstr "Se necesitan, pero aún no se pueden preparar:"
+
+msgid "Nothing was proposed."
+msgstr "No se propuso nada."
+
+msgid "Open draft"
+msgstr "Abrir borrador"
+
+msgid "Needs"
+msgstr "Necesita"
+
+msgid "Unknown or missing:"
+msgstr "Desconocido o faltante:"
+
+msgid "Accept plan"
+msgstr "Aceptar plan"
+
+msgid "The plan could not be told that the element was saved."
+msgstr "No se pudo indicar al plan que el elemento se guardó."
+
+msgid "Pages and Navigation"
+msgstr "Páginas y navegación"
+
+msgid "Data and Access"
+msgstr "Datos y acceso"
+
+msgid "Other"
+msgstr "Otros"
+
+msgid "Describe what you want could not be loaded."
+msgstr "No se pudo cargar «Describa lo que desea»."
+
+msgid "Discard plan"
+msgstr "Descartar plan"
+
+msgid "Discard this plan?"
+msgstr "¿Descartar este plan?"
+
+msgid "Nothing was saved from it, so nothing else changes."
+msgstr "No se guardó nada de él, así que no cambia nada más."
+
+msgid "Something was already saved from this plan."
+msgstr "Ya se guardó algo de este plan."

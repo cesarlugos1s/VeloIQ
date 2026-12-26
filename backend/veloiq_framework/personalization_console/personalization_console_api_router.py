@@ -31,10 +31,9 @@ def get_personalization_scope(request: Request, model: Optional[str] = None, mod
 
 @router.get("/veloiq/personalization-console/map")
 def get_personalization_map(request: Request, title: str = "", model: Optional[str] = None,
-                            module: Optional[str] = None, expanded: str = ""):
+                            module: Optional[str] = None):
     """Return the map of a model or a module as chart HTML and its nodes; empty for one the user may not read.
 
-    :param expanded: Comma-separated element types whose elements are shown.
     """
     context = _listing_context(request)
     access = PersonalizationReadAccess(context)
@@ -44,5 +43,4 @@ def get_personalization_map(request: Request, title: str = "", model: Optional[s
         return {"html": "", "nodes": []}
     if not title:
         title = model or translated_module_name(get_modules()[module].name)
-    return build_personalization_map(context, title, model_name=model, module_key=module,
-                                     expanded_type_keys=[key for key in expanded.split(",") if key])
+    return build_personalization_map(context, title, model_name=model, module_key=module)

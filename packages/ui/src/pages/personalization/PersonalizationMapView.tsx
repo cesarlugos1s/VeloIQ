@@ -1,6 +1,6 @@
-/** The cause-effect map of the chosen model or module; clicking a type node shows its elements. */
+/** The cause-effect map of the chosen model or module; clicking an element type node opens its list. */
 import React, { useEffect, useRef, useState } from "react";
-import { Empty, Spin } from "antd";
+import { Spin } from "antd";
 import { useApiUrl } from "@refinedev/core";
 import { InlinePlotlyHtml } from "../../components/InlinePlotlyHtml";
 import { httpClient } from "../../providers/httpClient";
@@ -13,27 +13,27 @@ const CHART_LOOKUP_ATTEMPTS = 50;
 const NODE_TRACE_NUMBER = 1;
 
 // spec: map-personalizations-of-a-model-or-module :: Personalization map
-export const PersonalizationMapView: React.FC<{ choice: PersonalizationScopeChoice; title: string }> = ({ choice, title }) => {
+export const PersonalizationMapView: React.FC<{
+    choice: PersonalizationScopeChoice; title: string; onOpenType: (elementTypeKey: string) => void;
+}> = ({ choice, title, onOpenType }) => {
     const apiUrl = useApiUrl();
-    const [expandedTypeKeys, setExpandedTypeKeys] = useState<string[]>([]);
     const [chart, setChart] = useState<{ html: string; nodes: { element_type_key: string | null }[] } | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
-    const hasSubject = Boolean(choice.model || choice.module);
-
-    useEffect(() => { setExpandedTypeKeys([]); }, [choice.model, choice.module]);
+    // The click handler is bound once per chart, so it reads the page's latest callback from here.
+    const openType = useRef(onOpenType);
+    openType.current = onOpenType;
 
     useEffect(() => {
-        if (!hasSubject) return;
-        const params: Record<string, string> = { title, expanded: expandedTypeKeys.join(",") };
+        const params: Record<string, string> = { title };
         if (choice.model) params.model = choice.model;
         else if (choice.module) params.module = choice.module;
         void httpClient
             .get(`${apiUrl}/veloiq/personalization-console/map`, { params })
             .then((response) => setChart(response.data))
             .catch(() => setChart({ html: "", nodes: [] }));
-    }, [apiUrl, hasSubject, choice.model, choice.module, title, expandedTypeKeys]);
+    }, [apiUrl, choice.model, choice.module, title]);
 
-    // spec: map-personalizations-of-a-model-or-module :: Individual elements
+    // spec: map-personalizations-of-a-model-or-module :: An element type opens its list
     useEffect(() => {
         if (!chart?.html) return;
         let attempts = 0;
@@ -49,15 +49,12 @@ export const PersonalizationMapView: React.FC<{ choice: PersonalizationScopeChoi
                 const point = event?.points?.[0];
                 if (point?.curveNumber !== NODE_TRACE_NUMBER) return;
                 const typeKey = chart.nodes[point.pointNumber]?.element_type_key;
-                if (!typeKey) return;
-                setExpandedTypeKeys((current) =>
-                    current.includes(typeKey) ? current.filter((key) => key !== typeKey) : [...current, typeKey]);
+                if (typeKey) openType.current(typeKey);
             });
         }, CHART_LOOKUP_INTERVAL_MS);
         return () => window.clearInterval(timer);
     }, [chart]);
 
-    if (!hasSubject) return <Empty description={translate("Choose a model or a module to see its map.")} />;
     if (!chart) return <Spin />;
     return (
         <div ref={containerRef}>

@@ -79,6 +79,9 @@ class PersonalizationElementProvider:
     :param administrators_only: Whether only administrators see the type.
     :param list_all_in_whole_application: Whether the whole application lists every
         element of the type, with its module, and not only the unattached ones.
+    :param drafting: A :class:`~veloiq_framework.personalization_console.personalization_drafting_contracts.PersonalizationDraftingSupport`
+        when Describe what you want can draft the type.
+    :param module_group: Msgid of the licence module group of the type's module, as its package names it.
     """
 
     element_type_key: str
@@ -89,6 +92,8 @@ class PersonalizationElementProvider:
     licensed_module: str = ""
     administrators_only: bool = False
     list_all_in_whole_application: bool = False
+    drafting: Any = None
+    module_group: str = ""
 
 
 @dataclass(frozen=True)

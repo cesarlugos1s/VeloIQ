@@ -209,3 +209,4 @@ export type { FieldOverride, RelationOverride, ModelOverride } from "./models/me
 
 // Personalization Console
 export { PersonalizationConsolePage } from "./pages/personalization/PersonalizationConsolePage";
+export { usePersonalizationDraft } from "./pages/personalization/personalizationPlanData";

@@ -224,6 +224,9 @@ class VeloIQExtension:
     # Personalization Element Types this extension lists in the Personalization
     # Console (PersonalizationElementProvider instances).
     personalization_element_providers: list = []
+    # The language model connection this extension offers to Describe what you want
+    # (a PersonalizationLanguageModel instance), or None.
+    personalization_language_model = None
     # Protections set in code on a model (CodeSetProtectionBadge instances),
     # shown read-only in the Personalization Console.
     code_set_protection_badges: list = []

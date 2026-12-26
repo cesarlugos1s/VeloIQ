@@ -16,6 +16,7 @@ origin:
   - fold-every-element-group-when-the-console-loads
   - remove-the-element-panel-from-the-explore-view
   - show-each-module-once-and-in-the-language-of-the-screen
+  - group-personalization-element-types-by-module-group
   epics:
   - administrators-see-and-grow-personalizations-in-one-console
   - administrators-keep-their-place-in-the-console
@@ -24,6 +25,7 @@ origin:
   - administrators-open-the-console-without-waiting
   - administrators-see-more-of-each-element-list
   - administrators-read-the-console-in-one-language
+  - administrators-browse-personalizations-by-module-group
   stories:
   - administrator-explores-personalizations
   - administrator-keeps-the-console-while-working-on-an-element
@@ -32,6 +34,7 @@ origin:
   - administrator-loads-the-console-with-groups-folded
   - administrator-reads-the-element-lists-at-full-width
   - administrator-reads-module-names-once
+  - user-groups-element-types-by-module-group
 implemented-by:
   functions:
   - backend/veloiq_framework/personalization_console/build_personalization_scope.py::build_personalization_scope
@@ -39,7 +42,6 @@ implemented-by:
   - backend/veloiq_framework/personalization_console/personalization_element_scopes.py::scopes_of_element
   - backend/veloiq_framework/personalization_console/resolve_personalization_attachments.py::canonical_module_key
   components:
-  - packages/ui/src/pages/personalization/PersonalizationConsolePage.tsx::PersonalizationConsolePage
   - packages/ui/src/pages/personalization/PersonalizationConsolePage.tsx::badges
   - packages/ui/src/pages/personalization/PersonalizationElementGroups.tsx::PersonalizationElementGroups
   - packages/ui/src/pages/personalization/PersonalizationElementGroups.tsx::PersonalizationElementList
@@ -69,8 +71,12 @@ UI sample with example data; the text above decides:
 - **WHEN** a user chooses a model in the left panel
 - **THEN** the centre shows its groups with the number of elements of each
 
-### Requirement: Groups by lane and type
-The centre SHALL group by lane and then by Personalization Element Type, using the label User Interface for that lane. A group SHALL open and fold, SHALL be folded each time the page loads, and SHALL load its list only when it is open.
+### Requirement: Groups by module group and type
+For a chosen model, module or the whole application, the Explore view SHALL show each Personalization Element Type as a group with its count, under the module group of its package. A group SHALL open and fold, SHALL be folded each time the page loads, and SHALL load its list only when it is open.
+
+#### Scenario: Choosing a model
+- **WHEN** a user chooses a model
+- **THEN** its element types are shown under their module groups, each with its count
 
 #### Scenario: Folded group
 - **WHEN** a group is folded

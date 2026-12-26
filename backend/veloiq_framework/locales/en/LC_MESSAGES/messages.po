@@ -3172,3 +3172,159 @@ msgstr "Coverage"
 
 msgid "Resize"
 msgstr "Resize"
+
+msgid "The plan was not found."
+msgstr "The plan was not found."
+
+msgid "A language model is required."
+msgstr "A language model is required."
+
+msgid "The language model did not answer."
+msgstr "The language model did not answer."
+
+msgid "The element is already saved."
+msgstr "The element is already saved."
+
+msgid "The item cannot be drafted."
+msgstr "The item cannot be drafted."
+
+msgid "The elements this one needs are not saved yet."
+msgstr "The elements this one needs are not saved yet."
+
+msgid "The draft could not be made."
+msgstr "The draft could not be made."
+
+msgid "The draft names something the application does not have."
+msgstr "The draft names something the application does not have."
+
+msgid "The saved element was not found."
+msgstr "The saved element was not found."
+
+msgid "Its element type is not available."
+msgstr "Its element type is not available."
+
+msgid "It no longer exists."
+msgstr "It no longer exists."
+
+msgid "It was changed after it was saved."
+msgstr "It was changed after it was saved."
+
+msgid "It is used by: "
+msgstr "It is used by: "
+
+msgid "It could not be deleted."
+msgstr "It could not be deleted."
+
+msgid "Administrator access is required."
+msgstr "Administrator access is required."
+
+msgid "Describe what you want."
+msgstr "Describe what you want."
+
+msgid "Describe what you want"
+msgstr "Describe what you want"
+
+msgid "The request could not be completed."
+msgstr "The request could not be completed."
+
+msgid "Saved"
+msgstr "Saved"
+
+msgid "Removed"
+msgstr "Removed"
+
+msgid "Needs correction"
+msgstr "Needs correction"
+
+msgid "Waiting"
+msgstr "Waiting"
+
+msgid "Draft ready"
+msgstr "Draft ready"
+
+msgid "Proposed"
+msgstr "Proposed"
+
+msgid "Deleted"
+msgstr "Deleted"
+
+msgid "Will be deleted"
+msgstr "Will be deleted"
+
+msgid "Incomplete plan"
+msgstr "Incomplete plan"
+
+msgid "Open the Personalization Console to continue, keep or roll back the plan."
+msgstr "Open the Personalization Console to continue, keep or roll back the plan."
+
+msgid "The changes made to the plan are lost."
+msgstr "The changes made to the plan are lost."
+
+msgid "Roll back this plan?"
+msgstr "Roll back this plan?"
+
+msgid "Roll back"
+msgstr "Roll back"
+
+msgid "Some elements were left."
+msgstr "Some elements were left."
+
+msgid "Propose again"
+msgstr "Propose again"
+
+msgid "Propose"
+msgstr "Propose"
+
+msgid "has no effect from this plan without"
+msgstr "has no effect from this plan without"
+
+msgid "Continue"
+msgstr "Continue"
+
+msgid "Keep as it is"
+msgstr "Keep as it is"
+
+msgid "Needed but cannot be drafted yet:"
+msgstr "Needed but cannot be drafted yet:"
+
+msgid "Nothing was proposed."
+msgstr "Nothing was proposed."
+
+msgid "Open draft"
+msgstr "Open draft"
+
+msgid "Needs"
+msgstr "Needs"
+
+msgid "Unknown or missing:"
+msgstr "Unknown or missing:"
+
+msgid "Accept plan"
+msgstr "Accept plan"
+
+msgid "The plan could not be told that the element was saved."
+msgstr "The plan could not be told that the element was saved."
+
+msgid "Pages and Navigation"
+msgstr "Pages and Navigation"
+
+msgid "Data and Access"
+msgstr "Data and Access"
+
+msgid "Other"
+msgstr "Other"
+
+msgid "Describe what you want could not be loaded."
+msgstr "Describe what you want could not be loaded."
+
+msgid "Discard plan"
+msgstr "Discard plan"
+
+msgid "Discard this plan?"
+msgstr "Discard this plan?"
+
+msgid "Nothing was saved from it, so nothing else changes."
+msgstr "Nothing was saved from it, so nothing else changes."
+
+msgid "Something was already saved from this plan."
+msgstr "Something was already saved from this plan."

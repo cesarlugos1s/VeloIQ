@@ -1,3 +1,4 @@
+import { usePersonalizationDraft } from "../../../pages/personalization/personalizationPlanData";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useAllModelsIncludingNonModelData } from "../../../contexts/AllModelsContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -127,6 +128,8 @@ const DynamicCreatePage: React.FC<{
         return fieldKeys.includes("eid_from") && fieldKeys.includes("eid_to") && searchParams.has("eid_from");
     }, [model.fields, searchParams]);
 
+    // Describe what you want: the draft this page fills itself with, and whom to tell once it is saved.
+    const personalizationDraft = usePersonalizationDraft<{ values?: Record<string, any> }>();
     const [serverDefaults, setServerDefaults] = useState<Record<string, any>>({});
     const { formProps, saveButtonProps } = useForm({
         resource: formResource,
@@ -134,6 +137,13 @@ const DynamicCreatePage: React.FC<{
         onMutationSuccess: async (response: any) => {
             const freshRecord = response?.data?.data || response?.data || response;
             const createdId = getRecordId(freshRecord, model.fields);
+            if (personalizationDraft.isDraft && createdId != null) {
+                try {
+                    await personalizationDraft.reportSaved(createdId);
+                } catch {
+                    message.warning(_("The plan could not be told that the element was saved."));
+                }
+            }
             // Journey mode: hand off to the runner instead of navigating
             if (journeyCallbacks?.onSave) {
                 journeyCallbacks.onSave(freshRecord);
@@ -260,10 +270,11 @@ const DynamicCreatePage: React.FC<{
                 ...defaults,
                 ...serverDefaults,
                 ...(injectedValues || {}),
+                ...(personalizationDraft.content?.values || {}),
                 ...fromQuery,
             },
         };
-    }, [effectiveFields, formProps, normalizeFieldValue, searchParams, serverDefaults, injectedValues]);
+    }, [effectiveFields, formProps, normalizeFieldValue, searchParams, serverDefaults, injectedValues, personalizationDraft.content]);
 
     const labelStyle: React.CSSProperties = {
         fontSize: token.fontSize,
