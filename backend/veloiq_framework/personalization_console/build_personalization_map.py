@@ -21,9 +21,15 @@ from veloiq_framework.personalization_console.personalization_element_provider i
 )
 from veloiq_framework.personalization_console.personalization_element_scopes import scopes_of_element
 from veloiq_framework.utils.i18n_utils import _
-from veloiq_framework.utils.views_utils import add_nodes_to_cause_effect_elements, plot_cause_effect_chart
+from veloiq_framework.utils.views_utils import (
+    JM_CHART_COLORWAY,
+    add_nodes_to_cause_effect_elements,
+    plot_cause_effect_chart,
+)
 
 _CENTRE_NODE = "centre"
+#: Colour of the chosen model or module, which belongs to no module group.
+_CENTRE_COLOR = "#8c8c8c"
 #: Columns of the chart, left to right: element types and module groups on each side of the centre.
 _LEFT_TYPES, _LEFT_GROUPS, _CENTRE, _RIGHT_GROUPS, _RIGHT_TYPES = range(1, 6)
 
@@ -85,9 +91,16 @@ class _ChartTitle:
         return self._title
 
 
-def _node(key: str, parent_key: Optional[str], title: str, url: str, symbol: str, size: int) -> dict:
+# spec: group-personalization-element-types-by-module-group :: One color for each module group on the map
+def _colors_of_module_groups(module_groups: list[str]) -> dict[str, str]:
+    """A colour of the chart palette for each module group, repeating when there are more groups than colours."""
+    return {module_group: JM_CHART_COLORWAY[position % len(JM_CHART_COLORWAY)]
+            for position, module_group in enumerate(dict.fromkeys(module_groups))}
+
+
+def _node(key: str, parent_key: Optional[str], title: str, url: str, symbol: str, size: int, color: str) -> dict:
     return {
-        0: key, 1: parent_key, "dc_title": title, "url": url, "progress": 0, "color": 0,
+        0: key, 1: parent_key, "dc_title": title, "url": url, "progress": 0, "color": color,
         "marker_dict": {"marker_symbol": symbol, "marker_size": size, "marker_line_width": 2},
     }
 
@@ -106,9 +119,12 @@ def build_personalization_map(context: PersonalizationListingContext, title: str
     access = PersonalizationReadAccess(context)
     wanted_scopes = set(scope_keys(model_name, module_key if module_key in get_modules() else None))
     columns: dict[int, list[dict]] = {column: [] for column in range(_LEFT_TYPES, _RIGHT_TYPES + 1)}
-    columns[_CENTRE].append(_node(_CENTRE_NODE, None, title, "", "square", 55))
+    columns[_CENTRE].append(_node(_CENTRE_NODE, None, title, "", "square", 55, _CENTRE_COLOR))
     shown = []
-    for element_type in list_readable_personalization_element_types(context, access):
+    readable_types = list_readable_personalization_element_types(context, access)
+    # Taken from every readable type, not only those shown, so a group keeps its colour on every model and module.
+    color_of_group = _colors_of_module_groups([element_type.provider.module_group for element_type in readable_types])
+    for element_type in readable_types:
         elements = [element for element in element_type.elements
                     if wanted_scopes & set(scopes_of_element(element_type, element))]
         # A type with no element says nothing on the map; Explore is where one is added.
@@ -125,14 +141,16 @@ def build_personalization_map(context: PersonalizationListingContext, title: str
     for (on_the_right, module_group), count in elements_of_group_side.items():
         columns[_RIGHT_GROUPS if on_the_right else _LEFT_GROUPS].append(_node(
             _group_node_key(on_the_right, module_group), _CENTRE_NODE,
-            f"{_(module_group or UNDECLARED_MODULE_GROUP)} ({count})", "", "hexagon", 45))
+            f"{_(module_group or UNDECLARED_MODULE_GROUP)} ({count})", "", "hexagon", 45,
+            color_of_group[module_group]))
     for element_type, elements in shown:
         provider = element_type.provider
         on_the_right = provider.lane == PersonalizationLane.USER_INTERFACE
         type_column = _RIGHT_TYPES if on_the_right else _LEFT_TYPES
         columns[type_column].append(_node(
             provider.element_type_key, _group_node_key(on_the_right, provider.module_group),
-            f"{_(provider.label)} ({len(elements)})", "", "circle", 40))
+            f"{_(provider.label)} ({len(elements)})", "", "circle", 40,
+            color_of_group[provider.module_group]))
     graph = networkx.Graph()
     tallest_column = max(len(nodes) for nodes in columns.values())
     # The centre column first, so every other node's parent already exists.

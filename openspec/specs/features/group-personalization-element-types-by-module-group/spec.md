@@ -2,8 +2,7 @@
 name: group-personalization-element-types-by-module-group
 type: feature
 capability: personalization-console
-data-not-applicable: grouping reads the declarations of the providers; nothing is
-  stored
+data-not-applicable: colors follow the declarations of the providers; nothing is stored
 created: '2026-12-26'
 created-in-version: unreleased
 last-changed: '2026-12-26'
@@ -12,14 +11,18 @@ origin:
   changes:
   - group-personalization-element-types-by-module-group
   - show-the-personalization-map-in-the-explore-view
+  - color-code-the-personalization-map-by-module-group
   epics:
   - administrators-browse-personalizations-by-module-group
   - users-see-the-map-beside-the-lists
+  - users-read-the-personalization-map-at-a-glance
   stories:
   - user-groups-element-types-by-module-group
   - user-opens-lists-from-the-map
+  - user-tells-module-groups-apart-on-the-map
 implemented-by:
   functions:
+  - backend/veloiq_framework/personalization_console/build_personalization_map.py::_colors_of_module_groups
   - backend/veloiq_framework/personalization_console/build_personalization_map.py::_spread_out_the_map
   - backend/veloiq_framework/personalization_console/build_personalization_map.py::build_personalization_map
   - backend/veloiq_framework/personalization_console/personalization_console_non_model_data_resources.py::build_personalization_console_non_model_data_resources
@@ -75,3 +78,18 @@ The map SHALL give each node its own room, so that no two nodes are drawn over e
 #### Scenario: Opening a type with many elements
 - **WHEN** a model has an element type with nine elements, among many types
 - **THEN** the map shows one node for that type with its count, and no node covers another
+
+### Requirement: One color for each module group on the map
+The map SHALL draw each module group node in the color of its module group, taken from the framework's chart palette, and each element type node in the color of its module group. A module group SHALL have the same color on both sides of the map and for every chosen model or module. The node of the chosen model or module SHALL be in a neutral color.
+
+#### Scenario: Element types match their module group
+- **WHEN** a model has Actions and Exception Definitions of the module group Exception Management and Business Rules of another module group
+- **THEN** the Exception Management, Actions and Exception Definitions nodes share one color and the Business Rules node has the color of its own module group
+
+#### Scenario: Module group on both sides
+- **WHEN** a module group provides Journeys and Page Configurations
+- **THEN** its nodes on the left and on the right have the same color
+
+#### Scenario: Another choice
+- **WHEN** a user chooses another model that has elements of the same module group
+- **THEN** that module group keeps its color

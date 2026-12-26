@@ -1,5 +1,6 @@
 """The Personalization Console's provider registry, access filtering, scopes, resources and map."""
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -11,10 +12,12 @@ from veloiq_framework.personalization_console import (
     PersonalizationLane,
     PersonalizationListingContext,
 )
+from veloiq_framework.personalization_console import build_personalization_map as map_builder
 from veloiq_framework.personalization_console import filter_personalization_elements_by_access as access_filter
 from veloiq_framework.personalization_console import register_personalization_element_providers as registration
 from veloiq_framework.personalization_console import veloiq_personalization_element_providers as veloiq_providers
 from veloiq_framework.personalization_console.personalization_element_scopes import scopes_of_element
+from veloiq_framework.utils.views_utils import JM_CHART_COLORWAY
 
 
 def _provider(type_key, elements, **options):
@@ -172,3 +175,30 @@ def test_modules_of_the_same_name_are_one_entry(monkeypatch):
     monkeypatch.setattr(scope_builder, "get_modules", lambda: modules)
     [entry] = scope_builder.readable_modules_and_models(_StubAccess(True))
     assert (entry["key"], entry["models"]) == ("two:journey", ["step"])
+
+
+def test_the_map_colours_element_types_like_their_module_group(monkeypatch):
+    def element_type(type_key, module_group, lane, elements):
+        return SimpleNamespace(elements=elements, provider=SimpleNamespace(
+            element_type_key=type_key, label=type_key, module_group=module_group, lane=lane))
+
+    element_types = [
+        element_type("actions", "first", PersonalizationLane.BEHAVIOUR, ["a"]),
+        element_type("unused", "second", PersonalizationLane.BEHAVIOUR, []),
+        element_type("rules", "third", PersonalizationLane.BEHAVIOUR, ["b"]),
+        element_type("views", "first", PersonalizationLane.USER_INTERFACE, ["c"]),
+    ]
+    graphs = []
+    monkeypatch.setattr(map_builder, "list_readable_personalization_element_types", lambda *_: element_types)
+    monkeypatch.setattr(map_builder, "scopes_of_element", lambda *_: map_builder.scope_keys("open", None))
+    monkeypatch.setattr(map_builder, "plot_cause_effect_chart",
+                        lambda _self, _entity, graph, **_options: graphs.append(graph) or "")
+
+    map_builder.build_personalization_map(PersonalizationListingContext(), "Open", model_name="open")
+
+    colors = dict(graphs[0].nodes(data="color"))
+    first, second, third = JM_CHART_COLORWAY[:3]
+    assert colors["actions"] == colors["views"] == colors["group:left:first"] == colors["group:right:first"] == first
+    # A group with nothing to show keeps its place in the palette, so the others do not change between models.
+    assert colors["rules"] == colors["group:left:third"] == third != second
+    assert colors["centre"] not in (first, third)
