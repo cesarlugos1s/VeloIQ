@@ -216,6 +216,10 @@ def test_full_cli_lifecycle_app_boots_in_browser(tmp_path, register_summary_path
         except subprocess.TimeoutExpired:
             proc.kill()
 
+    # Stopping `veloiq run` stops the server: nothing is left listening.
+    with pytest.raises(httpx.TransportError):
+        httpx.get(f"{base_url}/health", timeout=2)
+
     register_summary_path("full-lifecycle CLI app", str(app_dir))
 
 

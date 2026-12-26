@@ -50,8 +50,23 @@ def run(host, port, no_reload, app_path, env_file):
         click.echo(f"  📦 Serving built frontend from {frontend_dist}")
 
     click.echo(f"🚀 Starting VeloIQ server: {app_path} on {host}:{port}")
-    result = subprocess.run(cmd, cwd=cwd, env=env)
-    raise SystemExit(result.returncode)
+    _start_server(cmd, cwd, env)
+
+
+def _start_server(cmd: list[str], cwd, env: dict) -> None:
+    """Run the server so that stopping ``veloiq run`` also stops it.
+
+    On POSIX the server replaces this process: a child process would outlive a
+    ``veloiq run`` that is terminated by its process id. Windows has no such
+    replacement, so the server stays a child process there.
+    """
+    if os.name != "posix":
+        raise SystemExit(subprocess.run(cmd, cwd=cwd, env=env).returncode)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    if cwd is not None:
+        os.chdir(cwd)
+    os.execve(cmd[0], cmd, env)
 
 
 def _load_env(env_file: str) -> None:
