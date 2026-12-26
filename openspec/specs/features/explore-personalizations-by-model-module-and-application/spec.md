@@ -47,12 +47,8 @@ implemented-by:
   - packages/ui/src/pages/personalization/PersonalizationScopePanel.tsx::PersonalizationScopePanel
   - packages/ui/src/pages/personalization/PersonalizationScopePanel.tsx::moduleOfChoice
   - packages/ui/src/pages/personalization/personalizationConsoleData.ts::openInNewTab
-implementation-status: partial
-requirements-implemented: 10
-requirements-total: 12
-requirements-missing:
-- No empty state above the lists of the models
-- Group cards in the color scheme
+implementation-status: implemented
+implemented-in-version: unreleased
 ---
 # features/explore-personalizations-by-model-module-and-application Specification
 

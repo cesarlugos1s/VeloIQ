@@ -13,11 +13,8 @@ origin:
 implemented-by:
   components:
   - packages/ui/src/pages/personalization/PersonalizationConsolePage.tsx::PersonalizationConsolePage
-implementation-status: partial
-features-implemented: 9
-features-total: 10
-features-missing:
-- explore-personalizations-by-model-module-and-application
+implementation-status: implemented
+implemented-in-version: unreleased
 ---
 # capabilities/personalization_console/personalization-console Specification
 

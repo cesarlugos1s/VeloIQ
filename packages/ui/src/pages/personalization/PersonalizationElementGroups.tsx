@@ -82,7 +82,9 @@ export const PersonalizationElementGroups: React.FC<GroupsProps> = ({
                     <section key={lane} style={{ marginBottom: 6 }}>
                         <Title level={5} style={{ margin: "0 0 2px" }}>{laneGroups[0].lane_label}</Title>
                         {/* Each type is its own card, in the page's color scheme, like the sections of the configuration consoles. */}
-                        {/* spec: explore-personalizations-by-model-module-and-application :: Group cards in the color scheme */}
+                        {
+                            // spec: explore-personalizations-by-model-module-and-application :: Group cards in the color scheme
+                        }
                         {laneGroups.map((group) => (
                             <Collapse
                                 key={group.element_type_key}
@@ -119,7 +121,9 @@ export const PersonalizationElementGroups: React.FC<GroupsProps> = ({
                                     <Alert type="error" showIcon message={translate("These personalizations could not be listed.")} />
                                 ) : (
                                     <>
-                                        {/* spec: explore-personalizations-by-model-module-and-application :: No empty state above the lists of the models */}
+                                        {
+                                            // spec: explore-personalizations-by-model-module-and-application :: No empty state above the lists of the models
+                                        }
                                         {(group.lists[0].count > 0 || !group.lists[1]?.count)
                                             && listOf(group, group.lists[0].scope, group.lists[0].count)}
                                         {group.lists[1] && group.lists[1].count > 0 && (
