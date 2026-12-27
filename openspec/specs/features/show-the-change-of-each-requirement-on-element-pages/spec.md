@@ -18,11 +18,8 @@ implemented-by:
   functions:
   - backend/veloiq_framework/documentation_workflow/build_documentation_site.py::_show_changes_of_requirements
   - backend/veloiq_framework/documentation_workflow/list_changes_of_each_requirement.py::list_changes_of_each_requirement
-implementation-status: partial
-requirements-implemented: 1
-requirements-total: 2
-requirements-missing:
-- Stages of one element
+implementation-status: implemented
+implemented-in-version: unreleased
 ---
 # features/show-the-change-of-each-requirement-on-element-pages Specification
 

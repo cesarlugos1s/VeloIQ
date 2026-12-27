@@ -17,11 +17,8 @@ origin:
 implemented-by:
   functions:
   - backend/veloiq_framework/cli/docs.py::_resolve_product_version
-implementation-status: partial
-requirements-implemented: 1
-requirements-total: 2
-requirements-missing:
-- Stamp the named Product Version
+implementation-status: implemented
+implemented-in-version: unreleased
 ---
 # features/stamp-applied-changes-as-unreleased Specification
 

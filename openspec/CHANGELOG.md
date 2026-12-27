@@ -2,6 +2,8 @@
 
 ## unreleased
 
+- describe-veloiq-personalizations-for-questions (2026-12-27): added features/describe-veloiq-elements-for-questions; modified features/describe-a-personalization-in-the-personalization-console
+- ask-about-personalizations-in-the-personalization-console (2026-12-27): added features/ask-questions-about-personalizations-in-the-personalization-console
 - draw-the-personalization-map-from-top-to-bottom (2026-12-27): modified features/group-personalization-element-types-by-module-group
 - color-code-the-personalization-map-by-module-group (2026-12-26): modified features/group-personalization-element-types-by-module-group
 - keep-framework-tables-in-generated-migrations (2026-12-26): added capabilities/database-migrations, features/keep-framework-tables-in-generated-migrations

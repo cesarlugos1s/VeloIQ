@@ -1,11 +1,15 @@
-"""Endpoints of the Personalization Console, mounted under ``/api``. Both only read."""
+"""Endpoints of the Personalization Console, mounted under ``/api``. None of them stores anything."""
 from __future__ import annotations
 
 from typing import Optional
 
 from fastapi import APIRouter, Request
+from pydantic import BaseModel, Field
 
 from veloiq_framework.access.registry import get_modules
+from veloiq_framework.personalization_console.answer_questions_about_personalizations import (
+    answer_question_about_personalizations,
+)
 from veloiq_framework.personalization_console.build_personalization_map import build_personalization_map
 from veloiq_framework.personalization_console.build_personalization_scope import (
     build_personalization_scope,
@@ -44,3 +48,18 @@ def get_personalization_map(request: Request, title: str = "", model: Optional[s
     if not title:
         title = model or translated_module_name(get_modules()[module].name)
     return build_personalization_map(context, title, model_name=model, module_key=module)
+
+
+class PersonalizationQuestion(BaseModel):
+    """A question about a model, a module or, with neither, the whole application."""
+
+    question: str = Field(min_length=1, max_length=1000)
+    model: Optional[str] = None
+    module: Optional[str] = None
+
+
+@router.post("/veloiq/personalization-console/question")
+def ask_about_personalizations(request: Request, asked: PersonalizationQuestion):
+    """Return the answer to a question about the chosen model, module or whole application."""
+    return {"answer": answer_question_about_personalizations(
+        _listing_context(request), asked.question, model_name=asked.model, module_name=asked.module)}

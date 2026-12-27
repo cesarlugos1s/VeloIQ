@@ -389,6 +389,7 @@ def _render_data_references(body_text: str, entities: dict[str, EntityDefinition
 
 
 # spec: show-the-change-of-each-requirement-on-element-pages :: Change of each requirement
+# spec: show-the-change-of-each-requirement-on-element-pages :: Stages of one element
 def _show_changes_of_requirements(body_text: str, changes_of_requirement: dict[str, ChangesOfRequirement], links: LinkTargets, page_path: str) -> str:
     """Add, under each requirement heading, a line naming the change that added it and the changes that modified it."""
     if not changes_of_requirement:

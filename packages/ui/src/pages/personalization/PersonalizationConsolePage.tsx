@@ -11,6 +11,7 @@ import { SettingOutlined } from "@ant-design/icons";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAllModelsIncludingNonModelData } from "../../contexts/AllModelsContext";
 import { CollapsibleSidePanel, TonedPage, useRememberedFlag } from "../../components/PageStyling";
+import { AskAboutPersonalizations } from "./AskAboutPersonalizations";
 import { DescribeWhatYouWantPanel } from "./DescribeWhatYouWantPanel";
 import { PersonalizationHistoryPanel } from "./PersonalizationHistory";
 import { PersonalizationTransferPanel } from "./PersonalizationTransferPanel";
@@ -105,6 +106,9 @@ export const PersonalizationConsolePage: React.FC = () => {
                         </Button>
                     )}
                 </Space>
+                {content.can_ask_questions && (
+                    <AskAboutPersonalizations key={`question/${choice.model}|${choice.module}`} choice={choice} />
+                )}
                 {content.is_administrator && (
                     <PersonalizationTransferPanel key={`${choice.model ?? ""}/${chosenModule?.name ?? ""}`}
                         modelName={choice.model ?? null} moduleName={chosenModule?.name ?? null} />

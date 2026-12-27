@@ -29,6 +29,7 @@ def _resolve_project_root(project_root_option: str | None) -> Path:
 
 
 # spec: stamp-applied-changes-as-unreleased :: Stamp unreleased by default
+# spec: stamp-applied-changes-as-unreleased :: Stamp the named Product Version
 def _resolve_product_version(project_root: Path, product_version: str | None) -> str:
     """Return the Product Version the author named, or ``unreleased``.
 

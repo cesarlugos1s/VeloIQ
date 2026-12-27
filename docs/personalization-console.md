@@ -27,12 +27,36 @@ discovery, scanning or writing.
 
 `code_set_protection_badges` declares protections that are set in code, shown as badges on a model.
 
+## Ask a question
+
+With a language model available (the one **Describe the personalization to create** uses), a chosen model or module, and the whole
+application, have a question box, for every user. `POST /api/veloiq/personalization-console/question` sends the question and
+the type, name, status and details of the elements the user may read to the model, once. No chat, sentence or plan is created
+and nothing is stored. Each question costs language model tokens; the whole application costs the most.
+The answer is shown formatted from Markdown; images and links in it are not loaded or offered.
+
+These element types are described to the model; the others are answered by name and status:
+
+| Package | Element types |
+|---|---|
+| VeloIQ | Dashboard cells, saved views, named queries, role access policies |
+| IQVigilant | Answers, Exception Definitions, Actions, Mechanisms, deterministic plans, API tools, Vigilant process types |
+| Advanced Development | Journeys, Journey steps, Business Rules, Page Configurations and their templates, webhooks, data import mappings |
+| Integration Hub | Integration flows, catalog flows |
+
+Definitions are sent as stored, including filter values written in views, cells and queries. Credentials, result rows and
+imported files are not sent.
+
+To give the details of your elements, set `describe_personalization_elements` on your `PersonalizationElementProvider`:
+`(context, element_keys)` returns `{element_key: text}`. It is called only when a question is asked. The text must hold no
+secret and no record, and only what `context.user` may read. A type without it is answered by name and status.
+
 ## Language
 
 Server texts follow the language of the screen: the app's `index.html` sets `window.__appLocale` to the language it loaded.
 Apps created before this was added need that one line to match when their default language differs from the browser's.
 
-## Describe what you want
+## Describe the personalization to create
 
 Plans are stored in `veloiq_personalization_plan` and `veloiq_personalization_plan_item`. An application whose database is managed by Alembic (`veloiq db`) does not get them at startup: add `import veloiq_framework.personalization_console.personalization_plan_models` to `backend/alembic/env.py`, then run `veloiq db migrate -m "Add personalization plan tables"` and `veloiq db upgrade`.
 

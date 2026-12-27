@@ -10,6 +10,12 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import quote
 
+from veloiq_framework.personalization_console.describe_veloiq_personalizations import (
+    describe_dashboard_cells,
+    describe_named_queries,
+    describe_role_access_policies,
+    describe_saved_views,
+)
 from veloiq_framework.personalization_console.draft_veloiq_personalizations import (
     DASHBOARD_CELL_DRAFTING,
     HELP_PAGE_DRAFTING,
@@ -285,7 +291,7 @@ DATA_AND_ACCESS_GROUP = "Data and Access"
 VELOIQ_PERSONALIZATION_ELEMENT_PROVIDERS: tuple[PersonalizationElementProvider, ...] = (
     PersonalizationElementProvider(
         "veloiq_dashboard_cells", "Dashboard cells", PersonalizationLane.USER_INTERFACE, _list_dashboard_cells,
-        build_creation_url=lambda model_name, module_name: _with_query("/dashboard", model=model_name, module=module_name),
+        describe_personalization_elements=describe_dashboard_cells, build_creation_url=lambda model_name, module_name: _with_query("/dashboard", model=model_name, module=module_name),
         module_group=PAGES_AND_NAVIGATION_GROUP, drafting=DASHBOARD_CELL_DRAFTING, transfer=DASHBOARD_CELL_TRANSFER,
     ),
     PersonalizationElementProvider(
@@ -295,13 +301,13 @@ VELOIQ_PERSONALIZATION_ELEMENT_PROVIDERS: tuple[PersonalizationElementProvider, 
     ),
     PersonalizationElementProvider(
         "veloiq_saved_views", "Saved views", PersonalizationLane.USER_INTERFACE, _list_saved_views,
-        build_creation_url=lambda model_name, module_name: f"/{model_name}" if model_name else None,
+        describe_personalization_elements=describe_saved_views, build_creation_url=lambda model_name, module_name: f"/{model_name}" if model_name else None,
         drafting=SAVED_VIEW_DRAFTING, transfer=SAVED_VIEW_TRANSFER,
         module_group=PAGES_AND_NAVIGATION_GROUP,
     ),
     PersonalizationElementProvider(
         "veloiq_named_queries", "Named queries", PersonalizationLane.ANSWERS_AND_DATA, _list_named_queries,
-        module_group=DATA_AND_ACCESS_GROUP,
+        describe_personalization_elements=describe_named_queries, module_group=DATA_AND_ACCESS_GROUP,
     ),
     PersonalizationElementProvider(
         "veloiq_banners", "Banners", PersonalizationLane.USER_INTERFACE, _list_banners,
@@ -314,7 +320,7 @@ VELOIQ_PERSONALIZATION_ELEMENT_PROVIDERS: tuple[PersonalizationElementProvider, 
     ),
     PersonalizationElementProvider(
         "veloiq_role_access_policies", "Role access policies", PersonalizationLane.ACCESS, _list_role_access_policies,
-        build_creation_url=_role_access_policy_creation_url, administrators_only=True,
+        describe_personalization_elements=describe_role_access_policies, build_creation_url=_role_access_policy_creation_url, administrators_only=True,
         drafting=ROLE_ACCESS_POLICY_DRAFTING, transfer=ROLE_ACCESS_POLICY_TRANSFER,
         module_group=DATA_AND_ACCESS_GROUP,
     ),

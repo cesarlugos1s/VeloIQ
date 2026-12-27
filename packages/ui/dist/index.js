@@ -30922,6 +30922,55 @@ function usePersonalizationScope(choice) {
 var openInNewTab = (address) => {
   window.open(address, "_blank", "noopener");
 };
+var ReactMarkdown6 = React6.lazy(() => import('react-markdown').then((m) => ({ default: m.default })));
+var AskAboutPersonalizations = ({ choice }) => {
+  const apiUrl = core.useApiUrl();
+  const [question, setQuestion] = React6.useState("");
+  const [answer, setAnswer] = React6.useState("");
+  const [failure, setFailure] = React6.useState("");
+  const [asking, setAsking] = React6.useState(false);
+  const ask = async () => {
+    if (!question.trim() || asking) return;
+    setAsking(true);
+    setAnswer("");
+    setFailure("");
+    try {
+      const response = await httpClient.post(`${apiUrl}/veloiq/personalization-console/question`, {
+        question,
+        model: choice.model,
+        module: choice.model ? null : choice.module
+      });
+      setAnswer(response.data.answer);
+    } catch (error) {
+      setFailure(error?.response?.data?.detail ?? translate("The request could not be completed."));
+    } finally {
+      setAsking(false);
+    }
+  };
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "jm-panel-box", style: { padding: "4px 8px", marginBottom: 6 }, children: [
+    /* @__PURE__ */ jsxRuntime.jsxs(antd.Space.Compact, { style: { width: "100%" }, children: [
+      /* @__PURE__ */ jsxRuntime.jsx(
+        antd.Input.TextArea,
+        {
+          autoSize: { minRows: 1, maxRows: 4 },
+          maxLength: 1e3,
+          value: question,
+          placeholder: translate("Ask what the application does"),
+          onChange: (event) => setQuestion(event.target.value),
+          onPressEnter: (event) => {
+            if (!event.shiftKey) {
+              event.preventDefault();
+              void ask();
+            }
+          }
+        }
+      ),
+      /* @__PURE__ */ jsxRuntime.jsx(antd.Button, { type: "primary", loading: asking, disabled: !question.trim(), onClick: () => void ask(), children: translate("Ask") })
+    ] }),
+    answer && /* @__PURE__ */ jsxRuntime.jsx(React6.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(antd.Spin, { size: "small" }), children: /* @__PURE__ */ jsxRuntime.jsx("div", { style: { marginTop: 4 }, children: /* @__PURE__ */ jsxRuntime.jsx(ReactMarkdown6, { disallowedElements: ["img", "a"], unwrapDisallowed: true, children: answer }) }) }),
+    failure && /* @__PURE__ */ jsxRuntime.jsx(antd.Alert, { type: "error", showIcon: true, message: failure, style: { marginTop: 6 } })
+  ] });
+};
 var { Text: Text16 } = antd.Typography;
 var errorText = (error) => error?.response?.data?.detail ?? translate("The request could not be completed.");
 var stateLabel = (item) => {
@@ -31033,7 +31082,7 @@ var DescribeWhatYouWantPanel = ({ modelName, moduleName, onElementsChanged }) =>
         type: "error",
         showIcon: true,
         style: { marginBottom: 6 },
-        message: translate("Describe what you want could not be loaded.")
+        message: translate("The box to describe a personalization could not be loaded.")
       }
     );
   }
@@ -31042,7 +31091,7 @@ var DescribeWhatYouWantPanel = ({ modelName, moduleName, onElementsChanged }) =>
     antd.Card,
     {
       size: "small",
-      title: /* @__PURE__ */ jsxRuntime.jsx("span", { className: "jm-panel-title", children: translate("Describe what you want") }),
+      title: /* @__PURE__ */ jsxRuntime.jsx("span", { className: "jm-panel-title", children: translate("Describe the personalization to create") }),
       style: { marginBottom: 6 },
       styles: { header: { minHeight: 28, padding: "0 8px" }, body: { padding: "4px 8px" } },
       children: [
@@ -31825,6 +31874,7 @@ var PersonalizationConsolePage = () => {
         isWholeApplication && content.is_administrator && // spec: register-veloiq-personalization-element-types :: Platform settings
         /* @__PURE__ */ jsxRuntime.jsx(antd.Button, { size: "small", icon: /* @__PURE__ */ jsxRuntime.jsx(AntDIcons2.SettingOutlined, {}), onClick: () => navigate("/system-config"), children: translate("System Configuration") })
       ] }),
+      content.can_ask_questions && /* @__PURE__ */ jsxRuntime.jsx(AskAboutPersonalizations, { choice }, `question/${choice.model}|${choice.module}`),
       content.is_administrator && /* @__PURE__ */ jsxRuntime.jsx(
         PersonalizationTransferPanel,
         {

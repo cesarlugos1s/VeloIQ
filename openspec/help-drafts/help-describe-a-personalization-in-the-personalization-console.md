@@ -4,7 +4,7 @@ source-element: features/describe-a-personalization-in-the-personalization-conso
 status: draft
 screenshots: []
 ---
-# Describe what you want
+# Describe the personalization to create
 
 Write what you need in one sentence and the Personalization Console proposes what to configure. Only administrators see the box, and it needs a configured language model.
 

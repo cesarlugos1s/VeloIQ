@@ -14,7 +14,14 @@ origin:
   - authors-trace-each-change-from-proposal-to-release
   stories:
   - host-application-author-receives-the-specification-workflow
-implementation-status: planned
+implemented-by:
+  functions:
+  - backend/veloiq_framework/cli/new.py::_copy_scaffold
+implementation-status: implemented
+implemented-in-version: unreleased
+requirements-marked-by-hand: 1
+marked-by-hand-in:
+- dev_tools/copy_specification_workflow_into_scaffold.py
 ---
 # features/ship-specification-workflow-with-new-applications Specification
 

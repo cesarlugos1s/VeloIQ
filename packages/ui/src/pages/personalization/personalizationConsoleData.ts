@@ -45,6 +45,7 @@ export interface PersonalizationModule {
 
 export interface PersonalizationScopeContent {
     is_administrator: boolean;
+    can_ask_questions: boolean;
     modules: PersonalizationModule[];
     groups: PersonalizationGroup[];
     needs_attention_groups: PersonalizationGroup[];

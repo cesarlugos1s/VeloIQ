@@ -14,7 +14,11 @@ origin:
   - authors-trace-each-change-from-proposal-to-release
   stories:
   - author-finds-where-each-change-is-tracked
-implementation-status: planned
+implementation-status: implemented
+implemented-in-version: unreleased
+requirements-marked-by-hand: 2
+marked-by-hand-in:
+- docs/common-specification-workflow.md
 ---
 # features/document-where-each-change-is-tracked Specification
 

@@ -12,11 +12,8 @@ origin:
   - specify-the-registry-where-it-is-built
   stories:
   - developer-reads-the-registry-specification-in-the-framework
-implementation-status: partial
-features-implemented: 8
-features-total: 9
-features-missing:
-- manage-connections-with-secrets-and-a-connection-test
+implementation-status: implemented
+implemented-in-version: unreleased
 ---
 # capabilities/shared_connection_registry/shared-connection-and-operation-registry Specification
 

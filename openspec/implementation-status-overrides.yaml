@@ -85,3 +85,17 @@ features/configure-specification-editor-link:
   Document the editors:
     since: unreleased
     status: implemented
+features/document-where-each-change-is-tracked:
+  State the Product Version of a new change:
+    status: implemented
+    where: docs/common-specification-workflow.md
+    since: unreleased
+  State where each stage of a change is tracked:
+    status: implemented
+    where: docs/common-specification-workflow.md
+    since: unreleased
+features/ship-specification-workflow-with-new-applications:
+  Keep one source of the workflow text:
+    status: implemented
+    where: dev_tools/copy_specification_workflow_into_scaffold.py
+    since: unreleased

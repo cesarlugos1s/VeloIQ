@@ -32,6 +32,13 @@ def translated_module_name(module_name: str) -> str:
     """Return a module folder's name as the application menu shows it, translated."""
     return _(module_name.replace("_", " ").title())
 
+def _a_language_model_is_available() -> bool:
+    # Imported here: the plans module imports this one.
+    from veloiq_framework.personalization_console.manage_personalization_plans import find_personalization_language_model
+
+    return find_personalization_language_model() is not None
+
+
 #: Group of a type whose package declares none (a package older than the grouping).
 UNDECLARED_MODULE_GROUP = "Other"
 
@@ -107,6 +114,7 @@ def build_personalization_scope(context: PersonalizationListingContext, model_na
     groups.sort(key=lambda group: group_order.index(group["module_group"]))
     return {
         "is_administrator": access.is_administrator,
+        "can_ask_questions": _a_language_model_is_available(),
         "modules": readable_modules_and_models(access),
         "groups": groups,
         "needs_attention_groups": needs_attention_groups,

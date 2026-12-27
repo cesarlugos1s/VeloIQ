@@ -49,6 +49,7 @@ class ExtensionEndpointType:
 _registered_types: dict[str, ExtensionEndpointType] = {}
 
 
+# spec: manage-connections-with-secrets-and-a-connection-test :: Endpoint types of extension packages
 def register_extension_endpoint_type(definition: ExtensionEndpointType, base_endpoint_types: Optional[tuple[str, ...]] = None) -> None:
     """Register an endpoint type.
 

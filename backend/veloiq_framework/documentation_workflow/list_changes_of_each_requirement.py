@@ -35,6 +35,7 @@ def read_requirement_names_by_delta_kind(delta_text: str) -> dict[str, list[str]
 
 
 # spec: show-the-change-of-each-requirement-on-element-pages :: Change of each requirement
+# spec: show-the-change-of-each-requirement-on-element-pages :: Stages of one element
 def list_changes_of_each_requirement(archived_changes: list[tuple[str, Path]], element_type: str, element_name: str) -> dict[str, ChangesOfRequirement]:
     """Return, by requirement name, the archived change that added it and the ones that modified it.
 

@@ -3220,8 +3220,8 @@ msgstr "Se requiere acceso de administrador."
 msgid "Describe what you want."
 msgstr "Describa lo que desea."
 
-msgid "Describe what you want"
-msgstr "Describa lo que desea"
+msgid "Describe the personalization to create"
+msgstr "Describa la personalización que quiere crear"
 
 msgid "The request could not be completed."
 msgstr "No se pudo completar la solicitud."
@@ -3313,8 +3313,8 @@ msgstr "Datos y acceso"
 msgid "Other"
 msgstr "Otros"
 
-msgid "Describe what you want could not be loaded."
-msgstr "No se pudo cargar «Describa lo que desea»."
+msgid "The box to describe a personalization could not be loaded."
+msgstr "No se pudo cargar el cuadro para describir una personalización."
 
 msgid "Discard plan"
 msgstr "Descartar plan"
@@ -3435,3 +3435,18 @@ msgstr "No se pudo guardar"
 
 msgid "Modified"
 msgstr "Modificado"
+
+msgid "No language model is available."
+msgstr "No hay ningún modelo de lenguaje disponible."
+
+msgid "Not found."
+msgstr "No encontrado."
+
+msgid "The question could not be answered. The language model may need internet access."
+msgstr "No se pudo responder la pregunta. El modelo de lenguaje puede necesitar acceso a internet."
+
+msgid "Ask what the application does"
+msgstr "Pregunte qué hace la aplicación"
+
+msgid "Ask"
+msgstr "Preguntar"

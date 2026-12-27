@@ -23,12 +23,10 @@ implemented-by:
   - backend/veloiq_framework/shared_connection_registry/connection_secret_encryption.py::encrypt_secret
   - backend/veloiq_framework/shared_connection_registry/connection_test_call.py::test_rest_connection
   - backend/veloiq_framework/shared_connection_registry/database_connection_access.py::test_database_connection
+  - backend/veloiq_framework/shared_connection_registry/registry_extension_endpoint_types.py::register_extension_endpoint_type
   - backend/veloiq_framework/shared_connection_registry/registry_item_in_use_checks.py::ensure_item_is_not_in_use
-implementation-status: partial
-requirements-implemented: 8
-requirements-total: 9
-requirements-missing:
-- Endpoint types of extension packages
+implementation-status: implemented
+implemented-in-version: unreleased
 requirements-marked-by-hand: 3
 marked-by-hand-in: []
 ---

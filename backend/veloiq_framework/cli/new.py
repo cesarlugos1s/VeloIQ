@@ -277,6 +277,7 @@ def new(app_name: str, title: str | None, port: int, frontend_port: int,
 # Scaffold copying
 # ---------------------------------------------------------------------------
 
+# spec: ship-specification-workflow-with-new-applications :: Copy the specification workflow into a new application
 def _copy_scaffold(src_dir: Path, dest_dir: Path, tokens: dict[str, str]) -> None:
     """Recursively copy the scaffold directory, applying token substitution."""
     for src_path in src_dir.rglob("*"):

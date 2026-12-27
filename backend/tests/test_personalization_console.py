@@ -3,6 +3,7 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from fastapi import HTTPException
 
 from veloiq_framework.access import registry
 from veloiq_framework.extension import VeloIQExtension
@@ -14,6 +15,9 @@ from veloiq_framework.personalization_console import (
 )
 from veloiq_framework.personalization_console import build_personalization_map as map_builder
 from veloiq_framework.personalization_console import filter_personalization_elements_by_access as access_filter
+from veloiq_framework.personalization_console import answer_questions_about_personalizations as answering
+from veloiq_framework.personalization_console import list_personalization_inventory as inventory
+from veloiq_framework.personalization_console import manage_personalization_plans as plans
 from veloiq_framework.personalization_console import register_personalization_element_providers as registration
 from veloiq_framework.personalization_console import veloiq_personalization_element_providers as veloiq_providers
 from veloiq_framework.personalization_console.personalization_element_scopes import scopes_of_element
@@ -224,3 +228,115 @@ def test_the_map_is_drawn_from_top_to_bottom_with_the_user_interface_on_top(monk
     assert heights == sorted(heights, reverse=True) and len(set(heights)) == len(heights)
     assert len({tuple(position) for position in positions.values()}) == len(positions)
     assert result["width"] > positions["rules2"][0] - positions["rules0"][0]
+
+
+# ── Ask a question ──────────────────────────────────────────────────────────
+
+class _StubLanguageModel:
+    def __init__(self, failure=None):
+        self.failure = failure
+        self.calls = []
+
+    def answer_structured(self, instructions, request_text, answer_schema):
+        self.calls.append((instructions, request_text))
+        if self.failure:
+            raise self.failure
+        return answer_schema(answer="One rule checks it.")
+
+
+def _ask(monkeypatch, language_model, is_administrator=False, **scope):
+    monkeypatch.setattr(plans, "find_personalization_language_model", lambda: language_model)
+    for module in (answering, inventory):
+        monkeypatch.setattr(module, "PersonalizationReadAccess", lambda context: _StubAccess(is_administrator))
+    return answering.answer_question_about_personalizations(PersonalizationListingContext(), "What happens?", **scope)
+
+
+def test_a_question_is_answered_with_one_call_that_receives_only_readable_elements(sample_extension, monkeypatch):
+    language_model = _StubLanguageModel()
+    assert _ask(monkeypatch, language_model, model_name="open") == "One rule checks it."
+    [(instructions, question)] = language_model.calls
+    assert question == "What happens?"
+    assert "Open rule" in instructions and "Secret rule" not in instructions and "Shared rule" not in instructions
+    assert '["broken"]' in instructions
+
+
+@pytest.mark.parametrize("language_model, scope, status", [
+    (None, {"model_name": "open"}, 404),
+    (_StubLanguageModel(), {"model_name": "secret"}, 404),
+    (_StubLanguageModel(), {"module_name": "nowhere"}, 404),
+    (_StubLanguageModel(failure=ConnectionError("offline")), {"model_name": "open"}, 502),
+])
+def test_a_question_that_cannot_be_answered(sample_extension, monkeypatch, language_model, scope, status):
+    with pytest.raises(HTTPException) as refused:
+        _ask(monkeypatch, language_model, **scope)
+    assert refused.value.status_code == status
+    if status != 502 and language_model is not None:
+        assert language_model.calls == []
+
+
+def test_without_a_language_model_no_question_box_is_offered(client, auth):
+    address = "/api/veloiq/personalization-console"
+    assert client.get(f"{address}/scope", headers=auth).json()["can_ask_questions"] is False
+    assert client.post(f"{address}/question", headers=auth, json={"question": "?", "model": "x"}).status_code == 404
+
+
+def test_the_whole_application_is_asked_with_every_readable_element_and_its_details(monkeypatch):
+    asked_keys = []
+
+    def describe(context, element_keys):
+        asked_keys.extend(element_keys)
+        return {"1": "stock above maximum"}
+
+    def fail(context, element_keys):
+        raise RuntimeError("cannot describe")
+
+    class Extension(VeloIQExtension):
+        name = "described"
+        personalization_element_providers = [
+            _provider("alerts", [PersonalizationElement("1", "Excess"), PersonalizationElement("2", "Hidden", model_names=("secret",))],
+                      describe_personalization_elements=describe),
+            _provider("failing", [PersonalizationElement("3", "Other")], describe_personalization_elements=fail),
+        ]
+
+    monkeypatch.setattr(registry, "get_extensions", lambda: [Extension()])
+    monkeypatch.setattr(access_filter, "table_names_by_model_name", lambda: {"secret": "secret"})
+    monkeypatch.setattr(veloiq_providers, "VELOIQ_PERSONALIZATION_ELEMENT_PROVIDERS", ())
+    language_model = _StubLanguageModel()
+    _ask(monkeypatch, language_model)
+    [(instructions, _question)] = language_model.calls
+    assert asked_keys == ["1"]
+    assert "stock above maximum" in instructions and "Other" in instructions and "Hidden" not in instructions
+    assert 'because of a failure: ["failing"]' in instructions
+
+
+def test_views_cells_and_queries_say_what_they_are_defined_with(tmp_path, monkeypatch):
+    from sqlalchemy import literal, select as sql_select
+
+    from veloiq_framework.personalization_console import describe_veloiq_personalizations as describing
+
+    (tmp_path / "views_preferences.json").write_text(json.dumps({"user:all": {
+        "__dashboard__": {"tabs": [{"name": "Main", "cells": [{"id": "c1", "model": "task", "col": 3, "view_type": "table"}]}]},
+        "task": {"views": {"Open": {"Table": {"filters": {"status": "open"}}}}}}}), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    context = PersonalizationListingContext()
+    cell = json.loads(describing.describe_dashboard_cells(context, ["c1"])["c1"])
+    assert cell == {"model": "task", "view_type": "table", "tab": "Main"}
+    view = json.loads(describing.describe_saved_views(context, ["task:Open"])["task:Open"])
+    assert view["settings"]["Table"]["filters"] == {"status": "open"}
+
+    def open_orders(session, user):
+        """Orders still open."""
+        return sql_select(literal(1)).where(literal("open") == "open")
+
+    named_query = SimpleNamespace(name="open_orders", label="Open orders", query_factory=open_orders, fields=[],
+                                  default_sort=None, primary_model=SimpleNamespace(__tablename__="order"))
+    monkeypatch.setattr("veloiq_framework.queries.get_all_named_queries", lambda: [named_query])
+    text = json.loads(describing.describe_named_queries(context, ["open_orders"])["open_orders"])
+    assert text["description"] == "Orders still open." and "'open'" in text["statement"]
+
+
+def test_role_access_details_are_only_for_administrators():
+    from veloiq_framework.personalization_console import describe_veloiq_personalizations as describing
+
+    viewer = PersonalizationListingContext(user={"sub": "1", "roles": ["Viewer"]})
+    assert describing.describe_role_access_policies(viewer, ["1"]) == {}

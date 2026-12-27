@@ -1,7 +1,7 @@
 ---
 name: users-ask-what-the-application-does
 type: epic
-change: ask-about-personalizations-in-chat-from-the-personalization-console
+change: ask-about-personalizations-in-the-personalization-console
 created: '2026-12-26'
 ---
 ## Goal
@@ -18,5 +18,5 @@ No need to read each element to know what happens.
 
 ## Out of scope
 
-- Changing personalizations from the chat.
-- A chat of VeloIQ's own.
+- Changing personalizations by asking.
+- Asking from a chat, and keeping a history of questions.

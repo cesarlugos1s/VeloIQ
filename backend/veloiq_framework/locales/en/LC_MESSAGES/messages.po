@@ -3221,8 +3221,8 @@ msgstr "Administrator access is required."
 msgid "Describe what you want."
 msgstr "Describe what you want."
 
-msgid "Describe what you want"
-msgstr "Describe what you want"
+msgid "Describe the personalization to create"
+msgstr "Describe the personalization to create"
 
 msgid "The request could not be completed."
 msgstr "The request could not be completed."
@@ -3314,8 +3314,8 @@ msgstr "Data and Access"
 msgid "Other"
 msgstr "Other"
 
-msgid "Describe what you want could not be loaded."
-msgstr "Describe what you want could not be loaded."
+msgid "The box to describe a personalization could not be loaded."
+msgstr "The box to describe a personalization could not be loaded."
 
 msgid "Discard plan"
 msgstr "Discard plan"
@@ -3436,3 +3436,18 @@ msgstr "Save failed"
 
 msgid "Modified"
 msgstr "Modified"
+
+msgid "No language model is available."
+msgstr "No language model is available."
+
+msgid "Not found."
+msgstr "Not found."
+
+msgid "The question could not be answered. The language model may need internet access."
+msgstr "The question could not be answered. The language model may need internet access."
+
+msgid "Ask what the application does"
+msgstr "Ask what the application does"
+
+msgid "Ask"
+msgstr "Ask"

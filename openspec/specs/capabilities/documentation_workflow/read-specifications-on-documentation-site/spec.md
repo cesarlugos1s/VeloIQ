@@ -37,11 +37,8 @@ implemented-by:
   - backend/veloiq_framework/documentation_workflow/build_documentation_site.py::_split_leading_title
   - backend/veloiq_framework/documentation_workflow/build_documentation_site.py::_stage_panel_assets
   - backend/veloiq_framework/documentation_workflow/build_documentation_site.py::_theme_configuration
-implementation-status: partial
-features-implemented: 13
-features-total: 14
-features-missing:
-- show-the-change-of-each-requirement-on-element-pages
+implementation-status: implemented
+implemented-in-version: unreleased
 ---
 # capabilities/read-specifications-on-documentation-site Specification
 

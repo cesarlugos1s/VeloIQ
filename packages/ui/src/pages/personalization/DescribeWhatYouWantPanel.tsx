@@ -141,12 +141,12 @@ export const DescribeWhatYouWantPanel: React.FC<{
 
     if (loadingFailed && available === null) {
         return <Alert type="error" showIcon style={{ marginBottom: 6 }}
-            message={translate("Describe what you want could not be loaded.")} />;
+            message={translate("The box to describe a personalization could not be loaded.")} />;
     }
     if (available === null) return null;
 
     return (
-        <Card size="small" title={<span className="jm-panel-title">{translate("Describe what you want")}</span>}
+        <Card size="small" title={<span className="jm-panel-title">{translate("Describe the personalization to create")}</span>}
             style={{ marginBottom: 6 }} styles={{ header: { minHeight: 28, padding: "0 8px" }, body: { padding: "4px 8px" } }}>
             {!available && <Alert type="info" showIcon message={translate("A language model is required.")} />}
             <Space.Compact style={{ width: "100%" }}>

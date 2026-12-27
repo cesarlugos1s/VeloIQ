@@ -81,6 +81,8 @@ class PersonalizationElementProvider:
         element of the type, with its module, and not only the unattached ones.
     :param drafting: A :class:`~veloiq_framework.personalization_console.personalization_drafting_contracts.PersonalizationDraftingSupport`
         when Describe what you want can draft the type.
+    :param describe_personalization_elements: ``(context, element_keys) -> {element_key: text}`` saying what the elements do,
+        called only when a user asks a question, for elements that user may read. The text holds no secret and no record.
     :param module_group: Msgid of the licence module group of the type's module, as its package names it.
     :param transfer: A :class:`~veloiq_framework.personalization_console.personalization_transfer_contracts.PersonalizationTransferSupport`
         when the type can move between environments.
@@ -96,6 +98,8 @@ class PersonalizationElementProvider:
     list_all_in_whole_application: bool = False
     drafting: Any = None
     module_group: str = ""
+    # spec: ask-questions-about-personalizations-in-the-personalization-console :: Details of elements
+    describe_personalization_elements: Optional[Callable] = None
     transfer: Any = None
 
 

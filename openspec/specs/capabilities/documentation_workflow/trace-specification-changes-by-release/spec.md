@@ -10,13 +10,8 @@ origin:
   - trace-specification-changes-from-proposal-to-release
   epics: []
   stories: []
-implementation-status: partial
-features-implemented: 1
-features-total: 4
-features-missing:
-- document-where-each-change-is-tracked
-- ship-specification-workflow-with-new-applications
-- stamp-applied-changes-as-unreleased
+implementation-status: implemented
+implemented-in-version: unreleased
 ---
 # capabilities/documentation_workflow/trace-specification-changes-by-release Specification
 
