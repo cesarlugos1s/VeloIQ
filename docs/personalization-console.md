@@ -9,9 +9,9 @@ application, opens each item, and starts new ones. Administrators can add; other
   package that provides it. Cards start folded. Lists show name, models, modules and status. Open, Edit and a row click use a
   new tab.
 - **Coverage:** a crosstab of models by element type.
-- **Map:** a foldable section of Explore, for a chosen model or module: a chart with it in the centre, the module groups beside it and their
-  element types beyond, with counts; User Interface types are on the right. Types with no element are left out. Clicking an
-  element type opens its list below.
+- **Map:** a foldable section of Explore, for a chosen model or module: a chart drawn from top to bottom with it in the centre, the module groups above and
+  below it and their element types beyond, with counts; User Interface types are at the top. Types with no element are left
+  out. The section scrolls sideways on a narrow page. Clicking an element type opens its list below.
 
 ## Listing your own elements (extension packages)
 

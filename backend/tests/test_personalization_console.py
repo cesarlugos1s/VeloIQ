@@ -198,7 +198,29 @@ def test_the_map_colours_element_types_like_their_module_group(monkeypatch):
 
     colors = dict(graphs[0].nodes(data="color"))
     first, second, third = JM_CHART_COLORWAY[:3]
-    assert colors["actions"] == colors["views"] == colors["group:left:first"] == colors["group:right:first"] == first
+    assert colors["actions"] == colors["views"] == colors["group:bottom:first"] == colors["group:top:first"] == first
     # A group with nothing to show keeps its place in the palette, so the others do not change between models.
-    assert colors["rules"] == colors["group:left:third"] == third != second
+    assert colors["rules"] == colors["group:bottom:third"] == third != second
     assert colors["centre"] not in (first, third)
+
+
+def test_the_map_is_drawn_from_top_to_bottom_with_the_user_interface_on_top(monkeypatch):
+    def element_type(type_key, module_group, lane):
+        return SimpleNamespace(elements=["a"], provider=SimpleNamespace(
+            element_type_key=type_key, label=type_key, module_group=module_group, lane=lane))
+
+    element_types = [element_type(f"rules{number}", "behaviour", PersonalizationLane.BEHAVIOUR) for number in range(3)]
+    element_types.append(element_type("views", "interface", PersonalizationLane.USER_INTERFACE))
+    graphs = []
+    monkeypatch.setattr(map_builder, "list_readable_personalization_element_types", lambda *_: element_types)
+    monkeypatch.setattr(map_builder, "scopes_of_element", lambda *_: map_builder.scope_keys("open", None))
+    monkeypatch.setattr(map_builder, "plot_cause_effect_chart",
+                        lambda _self, _entity, graph, **_options: graphs.append(graph) or "")
+
+    result = map_builder.build_personalization_map(PersonalizationListingContext(), "Open", model_name="open")
+
+    positions = dict(graphs[0].nodes(data="position_xy"))
+    heights = [positions[key][1] for key in ("views", "group:top:interface", "centre", "group:bottom:behaviour", "rules0")]
+    assert heights == sorted(heights, reverse=True) and len(set(heights)) == len(heights)
+    assert len({tuple(position) for position in positions.values()}) == len(positions)
+    assert result["width"] > positions["rules2"][0] - positions["rules0"][0]

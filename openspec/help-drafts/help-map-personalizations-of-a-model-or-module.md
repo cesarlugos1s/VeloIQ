@@ -9,7 +9,7 @@ screenshots: []
 
 In the Explore view, open the **Map** section above the module groups to see how the chosen model or module is shaped. It is not shown for the whole application.
 
-- What shapes behaviour, data and access is on the left; what shapes the User Interface is on the right.
+- What shapes behaviour, data and access is at the bottom; what shapes the User Interface is at the top.
 - Next to the centre are the module groups, and beyond them their element types, each with its count.
 - Click an element type to open its list below.
 - Types with no element are not drawn. The section stays open or folded as you left it.

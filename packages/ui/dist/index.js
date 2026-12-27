@@ -31718,7 +31718,7 @@ var PersonalizationMapView = ({ choice, title, onOpenType }) => {
     return () => window.clearInterval(timer);
   }, [chart]);
   if (!chart) return /* @__PURE__ */ jsxRuntime.jsx(antd.Spin, {});
-  return /* @__PURE__ */ jsxRuntime.jsx("div", { ref: containerRef, children: /* @__PURE__ */ jsxRuntime.jsx(InlinePlotlyHtml, { html: chart.html, scaleToFit: false }) });
+  return /* @__PURE__ */ jsxRuntime.jsx("div", { ref: containerRef, style: { overflowX: "auto" }, children: /* @__PURE__ */ jsxRuntime.jsx("div", { style: { width: chart.width, margin: "0 auto" }, children: /* @__PURE__ */ jsxRuntime.jsx(InlinePlotlyHtml, { html: chart.html, scaleToFit: false }) }) });
 };
 var APPLICATION_KEY = "application";
 var PersonalizationScopePanel = ({ modules, allModels, choice, onChoose }) => {

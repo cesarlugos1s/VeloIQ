@@ -6333,7 +6333,7 @@ def plot_cause_effect_chart(
         , node_marker_symbol='circle'
         , plot_title='Benefit Realisation Map'
         , colorbar_label='Progress', render_plot = True
-        , navigate_on_click=False, show_colorbar=True, height=None, x_range=None):
+        , navigate_on_click=False, show_colorbar=True, height=None, x_range=None, y_range=None):
     """
     Creates HTML view content for a plot cause-effect chart with nodes and lines connecting the nodes,
     which are provided in the Graph and edge_labels.
@@ -6353,6 +6353,8 @@ def plot_cause_effect_chart(
     :param show_colorbar: False hides the colour bar, for a chart whose node colours name kinds instead of a progress.
     :param height: Height of the chart in pixels, for a caller that positions its nodes itself; None keeps the default.
     :param x_range: ``[minimum, maximum]`` of the hidden horizontal axis, to leave room for labels beside the nodes.
+
+    :param y_range: ``[minimum, maximum]`` of the hidden vertical axis, to set the room above and below the nodes.
 
     :return: plot_view_content, with the HTML view content of the plot cause-effect chart.
     """
@@ -6546,6 +6548,8 @@ def plot_cause_effect_chart(
         fig.update_layout(height=height)
     if x_range:
         fig.update_xaxes(range=x_range)
+    if y_range:
+        fig.update_yaxes(range=y_range)
 
     htmlembeddableplot = pyo.plot(fig, include_plotlyjs=False, output_type='div')
     if navigate_on_click:

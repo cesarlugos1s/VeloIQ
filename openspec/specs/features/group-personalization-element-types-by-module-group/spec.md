@@ -2,24 +2,27 @@
 name: group-personalization-element-types-by-module-group
 type: feature
 capability: personalization-console
-data-not-applicable: colors follow the declarations of the providers; nothing is stored
+data-not-applicable: only the placement of the map's nodes changes; nothing is stored
 created: '2026-12-26'
 created-in-version: unreleased
-last-changed: '2026-12-26'
+last-changed: '2026-12-27'
 last-changed-in-version: unreleased
 origin:
   changes:
   - group-personalization-element-types-by-module-group
   - show-the-personalization-map-in-the-explore-view
   - color-code-the-personalization-map-by-module-group
+  - draw-the-personalization-map-from-top-to-bottom
   epics:
   - administrators-browse-personalizations-by-module-group
   - users-see-the-map-beside-the-lists
   - users-read-the-personalization-map-at-a-glance
+  - users-read-the-personalization-map-from-top-to-bottom
   stories:
   - user-groups-element-types-by-module-group
   - user-opens-lists-from-the-map
   - user-tells-module-groups-apart-on-the-map
+  - user-reads-the-user-interface-at-the-top-of-the-map
 implemented-by:
   functions:
   - backend/veloiq_framework/personalization_console/build_personalization_map.py::_colors_of_module_groups
@@ -29,6 +32,7 @@ implemented-by:
   - backend/veloiq_framework/personalization_console/veloiq_personalization_element_providers.py::PAGES_AND_NAVIGATION_GROUP
   components:
   - packages/ui/src/pages/personalization/PersonalizationElementGroups.tsx::PersonalizationElementGroups
+  - packages/ui/src/pages/personalization/PersonalizationMapView.tsx::PersonalizationMapView
 implementation-status: implemented
 implemented-in-version: unreleased
 ---
@@ -48,15 +52,19 @@ The Explore tab of the Personalization Console SHALL group element types by the 
 - **THEN** Business Rules, Webhooks and Integration flows are each in their own package's group
 
 ### Requirement: Two levels on each side of the map
-The map SHALL have two levels on each side of the chosen model or module: next to the centre one node for each module group with the number of its elements on that side, and beyond it one node for each of its element types with that type's count. Element types of the User Interface kind SHALL be on the right and all others on the left; a module group with types of both SHALL appear on both sides.
+The map SHALL be drawn from top to bottom with two levels above and two levels below the chosen model or module: next to the centre one node for each module group with the number of its elements on that side, and beyond it one node for each of its element types with that type's count. Element types of the User Interface kind and their module groups SHALL be above the centre and all others below it; a module group with types of both SHALL appear on both sides.
+
+#### Scenario: Order of the levels
+- **WHEN** a model has Saved views and Business Rules
+- **THEN** from top to bottom the map shows Saved views, its module group, the model, the module group of Business Rules and Business Rules
 
 #### Scenario: Counts
 - **WHEN** a model has two Actions and one Exception Definition
-- **THEN** the left side shows Exception Management (3), then Actions (2) and Exception Definitions (1)
+- **THEN** below the model the map shows Exception Management (3), and below it Actions (2) and Exception Definitions (1)
 
 #### Scenario: Group on both sides
 - **WHEN** a module group provides Journeys and Page Configurations
-- **THEN** it appears on the left with Journeys and on the right with Page Configurations
+- **THEN** it appears below the model with Journeys and above it with Page Configurations
 
 ### Requirement: Only what differs in the lists
 The element lists of the Explore tab SHALL not show a Type, Lane or Module group column, since each list holds one element type and its group is the heading above it.
@@ -73,7 +81,11 @@ The map SHALL not show an element type that has no element for the chosen model 
 - **THEN** the map shows Actions and no Mechanisms node
 
 ### Requirement: Readable spacing on the map
-The map SHALL give each node its own room, so that no two nodes are drawn over each other: the chart SHALL grow taller with the number of element types, and long names SHALL wrap.
+The map SHALL give each node its own room, so that no two nodes or names are drawn over each other: the chart SHALL grow wider with the number of element types, the Map section SHALL scroll sideways when the page is narrower than the chart, and long names SHALL wrap.
+
+#### Scenario: Many element types on a narrow page
+- **WHEN** a model has more element types on one side than fit across the page
+- **THEN** the Map section scrolls sideways and no node covers another
 
 #### Scenario: Opening a type with many elements
 - **WHEN** a model has an element type with nine elements, among many types

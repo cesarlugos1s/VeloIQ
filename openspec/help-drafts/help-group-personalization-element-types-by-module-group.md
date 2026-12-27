@@ -9,7 +9,7 @@ screenshots: []
 
 Element types are grouped as the installed packages license them, under the name each package gives the group. VeloIQ's own types are under **Data and Access** or **Pages and Navigation**.
 
-A module group with both kinds of types appears on both sides of the map. The lists show what differs from row to row: name, models, modules and status.
+A module group with both kinds of types appears both above and below the centre of the map. The lists show what differs from row to row: name, models, modules and status.
 
 ## Actions
 

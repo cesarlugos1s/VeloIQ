@@ -17,7 +17,7 @@ export const PersonalizationMapView: React.FC<{
     choice: PersonalizationScopeChoice; title: string; onOpenType: (elementTypeKey: string) => void;
 }> = ({ choice, title, onOpenType }) => {
     const apiUrl = useApiUrl();
-    const [chart, setChart] = useState<{ html: string; nodes: { element_type_key: string | null }[] } | null>(null);
+    const [chart, setChart] = useState<{ html: string; width?: number; nodes: { element_type_key: string | null }[] } | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     // The click handler is bound once per chart, so it reads the page's latest callback from here.
     const openType = useRef(onOpenType);
@@ -56,9 +56,12 @@ export const PersonalizationMapView: React.FC<{
     }, [chart]);
 
     if (!chart) return <Spin />;
+    // spec: group-personalization-element-types-by-module-group :: Readable spacing on the map
     return (
-        <div ref={containerRef}>
-            <InlinePlotlyHtml html={chart.html} scaleToFit={false} />
+        <div ref={containerRef} style={{ overflowX: "auto" }}>
+            <div style={{ width: chart.width, margin: "0 auto" }}>
+                <InlinePlotlyHtml html={chart.html} scaleToFit={false} />
+            </div>
         </div>
     );
 };

@@ -2,6 +2,7 @@
 
 ## unreleased
 
+- draw-the-personalization-map-from-top-to-bottom (2026-12-27): modified features/group-personalization-element-types-by-module-group
 - color-code-the-personalization-map-by-module-group (2026-12-26): modified features/group-personalization-element-types-by-module-group
 - keep-framework-tables-in-generated-migrations (2026-12-26): added capabilities/database-migrations, features/keep-framework-tables-in-generated-migrations
 - keep-history-and-roll-back-in-the-personalization-console (2026-12-26): added entity-definitions/PersonalizationRevision, features/keep-history-and-roll-back-personalizations-in-the-personalization-console; modified capabilities/personalization-console
