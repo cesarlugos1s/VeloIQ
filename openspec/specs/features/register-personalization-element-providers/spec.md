@@ -67,6 +67,13 @@ Each Personalization Element listed by a provider SHALL have a key, a name, a st
 - **WHEN** a Personalization Element is attached to two models
 - **THEN** it is listed on both models and counted once in the total of their module
 
+### Requirement: Elements that are records of a model
+A Personalization Element Provider SHALL be able to name the model whose records are its Personalization Elements. Choosing that model or its module SHALL list, count and answer questions from every Personalization Element of the type that the user may see, in addition to the models and modules each one is attached to. Naming the model SHALL NOT change which Personalization Elements belong to the whole application.
+
+#### Scenario: Model that stores the elements
+- **WHEN** a user chooses the model that stores a type's records, and a Personalization Element of that type is attached to another model
+- **THEN** the Personalization Element is listed on both models
+
 ### Requirement: Elements of removed models or modules
 The system SHALL list a Personalization Element attached to a model or a module that no longer exists under a group of the whole application named Needs attention.
 

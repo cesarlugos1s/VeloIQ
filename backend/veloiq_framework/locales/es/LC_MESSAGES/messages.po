@@ -3107,7 +3107,7 @@ msgid "Number"
 msgstr "Número"
 
 msgid "Dashboard cells"
-msgstr "Celdas del panel"
+msgstr "Celdas del panel de control"
 
 msgid "Global search"
 msgstr "Búsqueda global"

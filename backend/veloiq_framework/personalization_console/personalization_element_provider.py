@@ -79,6 +79,8 @@ class PersonalizationElementProvider:
     :param administrators_only: Whether only administrators see the type.
     :param list_all_in_whole_application: Whether the whole application lists every
         element of the type, with its module, and not only the unattached ones.
+    :param record_model_name: Table name of the model whose records are the elements of the type, when there is one.
+        Choosing that model or its module lists every element, whatever the element is attached to.
     :param drafting: A :class:`~veloiq_framework.personalization_console.personalization_drafting_contracts.PersonalizationDraftingSupport`
         when Describe what you want can draft the type.
     :param describe_personalization_elements: ``(context, element_keys) -> {element_key: text}`` saying what the elements do,
@@ -101,6 +103,8 @@ class PersonalizationElementProvider:
     # spec: ask-questions-about-personalizations-in-the-personalization-console :: Details of elements
     describe_personalization_elements: Optional[Callable] = None
     transfer: Any = None
+    # spec: register-personalization-element-providers :: Elements that are records of a model
+    record_model_name: str = ""
 
 
 @dataclass(frozen=True)

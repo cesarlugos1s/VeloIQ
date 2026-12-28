@@ -133,6 +133,21 @@ def test_scopes_count_a_shared_element_once_in_its_module(sample_extension, monk
     assert scopes_of_element(element_type, removed) == ["model:removed", "needs_attention"]
 
 
+def test_records_of_a_model_are_listed_on_it_without_leaving_the_whole_application(monkeypatch):
+    from veloiq_framework.personalization_console import personalization_element_scopes
+    from veloiq_framework.personalization_console.filter_personalization_elements_by_access import (
+        ReadablePersonalizationElement, ReadablePersonalizationElementType)
+    monkeypatch.setattr(personalization_element_scopes, "module_key_for_model",
+                        lambda table_name: {"open": "host:sales", "rule": "host:rules"}.get(table_name))
+    element_type = ReadablePersonalizationElementType(_provider("rules", [], record_model_name="rule"))
+
+    alerting = ReadablePersonalizationElement(PersonalizationElement("1", "Alerting"), ["open"], [])
+    assert scopes_of_element(element_type, alerting) == [
+        "model:open", "model:rule", "module_models:host:sales", "module_models:host:rules"]
+    unattached = ReadablePersonalizationElement(PersonalizationElement("2", "Unattached"), [], [])
+    assert scopes_of_element(element_type, unattached) == ["model:rule", "module_models:host:rules", "application"]
+
+
 def test_veloiq_providers_read_the_stored_configurations(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path / "config").mkdir()
