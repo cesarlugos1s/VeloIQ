@@ -1,4 +1,5 @@
 """The Personalization Console's provider registry, access filtering, scopes, resources and map."""
+import configparser
 import json
 from types import SimpleNamespace
 
@@ -322,6 +323,15 @@ def test_the_whole_application_is_asked_with_every_readable_element_and_its_deta
     assert asked_keys == ["1"]
     assert "stock above maximum" in instructions and "Other" in instructions and "Hidden" not in instructions
     assert 'because of a failure: ["failing"]' in instructions
+
+
+def test_details_of_the_largest_types_are_left_out_of_an_inventory_over_the_size_limit(monkeypatch):
+    elements = [{"type": "large", "name": "a", "details": "x" * 500}, {"type": "small", "name": "b", "details": "kept"}]
+    config = configparser.ConfigParser()
+    config.read_dict({"personalization_console": {"question_inventory_max_characters": "200"}})
+    monkeypatch.setattr(answering, "jm_obtain_config", lambda: config)
+    assert answering._leave_out_details_over_the_size_limit(elements) == ["large"]
+    assert elements == [{"type": "large", "name": "a"}, {"type": "small", "name": "b", "details": "kept"}]
 
 
 def test_views_cells_and_queries_say_what_they_are_defined_with(tmp_path, monkeypatch):

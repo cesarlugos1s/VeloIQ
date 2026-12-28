@@ -51,6 +51,10 @@ To give the details of your elements, set `describe_personalization_elements` on
 `(context, element_keys)` returns `{element_key: text}`. It is called only when a question is asked. The text must hold no
 secret and no record, and only what `context.user` may read. A type without it is answered by name and status.
 
+The inventory sent with a question is kept within `question_inventory_max_characters` (section `[personalization_console]` of
+`jm_config.ini`, 400000 by default). Over it, the details of the types with the most text are left out; choosing a model or a
+module sends less.
+
 ## Language
 
 Server texts follow the language of the screen: the app's `index.html` sets `window.__appLocale` to the language it loaded.

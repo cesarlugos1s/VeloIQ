@@ -11,13 +11,17 @@ last-changed-in-version: unreleased
 origin:
   changes:
   - ask-about-personalizations-in-the-personalization-console
+  - answer-personalization-questions-within-a-size-limit
   epics:
   - users-ask-what-the-application-does
+  - questions-fit-the-language-model
   stories:
   - user-asks-what-happens-to-a-record
+  - user-asks-about-a-large-application
 implemented-by:
   functions:
   - backend/veloiq_framework/personalization_console/answer_questions_about_personalizations.py::_ask_the_language_model
+  - backend/veloiq_framework/personalization_console/answer_questions_about_personalizations.py::_leave_out_details_over_the_size_limit
   - backend/veloiq_framework/personalization_console/answer_questions_about_personalizations.py::answer_question_about_personalizations
   - backend/veloiq_framework/personalization_console/list_personalization_inventory.py::_details_of_elements
   - backend/veloiq_framework/personalization_console/list_personalization_inventory.py::list_personalization_inventory
@@ -94,3 +98,14 @@ When the language model call fails, the Personalization Console SHALL say that t
 #### Scenario: No connection
 - **WHEN** the language model cannot be reached
 - **THEN** the message is shown under the question box and the question is kept
+
+### Requirement: Size of the inventory
+The system SHALL keep the inventory it sends with a question within a configurable number of characters. Over that number, it SHALL leave out the details of one Personalization Element Type at a time, starting with the type whose details have the most text, until the inventory fits or no details are left. It SHALL keep the type, name and status of every Personalization Element, and SHALL tell the language model which types have no details because of the size, so that the answer can suggest choosing a model or a module.
+
+#### Scenario: Large application
+- **WHEN** the details of the whole application are over the number
+- **THEN** the question is answered with every name, without the details of the largest types
+
+#### Scenario: Small inventory
+- **WHEN** the inventory is within the number
+- **THEN** it is sent with all its details

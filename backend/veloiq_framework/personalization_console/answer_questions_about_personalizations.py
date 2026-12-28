@@ -5,6 +5,7 @@ Nothing is stored: no chat, sentence or plan is created.
 from __future__ import annotations
 
 import json
+from collections import Counter
 from typing import Optional
 
 from fastapi import HTTPException
@@ -16,7 +17,7 @@ from veloiq_framework.personalization_console.filter_personalization_elements_by
 from veloiq_framework.personalization_console.list_personalization_inventory import list_personalization_inventory
 from veloiq_framework.personalization_console.personalization_element_provider import PersonalizationListingContext
 from veloiq_framework.personalization_console.resolve_personalization_attachments import resolve_module_key
-from veloiq_framework.utils.data_mgmt_utils import jm_log
+from veloiq_framework.utils.data_mgmt_utils import jm_log, jm_obtain_config
 from veloiq_framework.utils.i18n_utils import _
 
 _INSTRUCTIONS = (
@@ -32,6 +33,31 @@ class PersonalizationAnswer(BaseModel):
     """The language model's answer."""
 
     answer: str = Field(description="The answer to the question, in Markdown.")
+
+
+# spec: ask-questions-about-personalizations-in-the-personalization-console :: Size of the inventory
+def _leave_out_details_over_the_size_limit(elements: list) -> list:
+    """Remove details, the largest Personalization Element Type first, until the elements fit the configured size.
+
+    :param elements: The inventory's elements, changed in place.
+    :returns: The labels of the types whose details were removed.
+    """
+    limit = jm_obtain_config().getint("personalization_console", "question_inventory_max_characters")
+    size = len(json.dumps(elements, ensure_ascii=False))
+    details_sizes = Counter()
+    for element in elements:
+        if "details" in element:
+            details_sizes[element["type"]] += len(json.dumps({"details": element["details"]}, ensure_ascii=False))
+    trimmed_types = []
+    for type_label, details_size in details_sizes.most_common():
+        if size <= limit:
+            break
+        for element in elements:
+            if element["type"] == type_label:
+                element.pop("details", None)
+        size -= details_size
+        trimmed_types.append(type_label)
+    return trimmed_types
 
 
 # spec: ask-questions-about-personalizations-in-the-personalization-console :: Answer from the inventory
@@ -62,11 +88,14 @@ def answer_question_about_personalizations(context: PersonalizationListingContex
     if not readable:
         raise HTTPException(status_code=404, detail=_("Not found."))
     inventory = list_personalization_inventory(context, model_name=model_name, module_name=module_name, with_details=True)
+    types_over_the_size_limit = _leave_out_details_over_the_size_limit(inventory["elements"])
     instructions = (f"{_INSTRUCTIONS}Chosen {subject}.\nElements: {json.dumps(inventory['elements'], ensure_ascii=False)}\n"
                     f"Types that could not be listed, so the inventory is incomplete for them: "
                     f"{json.dumps(inventory['types_not_listed'], ensure_ascii=False)}\n"
                     f"Types whose details are missing because of a failure: "
-                    f"{json.dumps(inventory['types_without_details'], ensure_ascii=False)}")
+                    f"{json.dumps(inventory['types_without_details'], ensure_ascii=False)}\n"
+                    f"Types whose details were left out because the inventory is too large; when the question needs them, "
+                    f"suggest choosing a model or a module: {json.dumps(types_over_the_size_limit, ensure_ascii=False)}")
     return _ask_the_language_model(language_model, instructions, question)
 
 
